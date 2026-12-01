@@ -1,3 +1,11 @@
+# study.builder v0.7.2
+
+The ten ready-made studies, built again. No row, column or key changed.
+
+- **One note inside each study.** ADSL's first-dose date said it fell back on "the enrolment date". The workflow was fixed in v0.7.1; the saved studies now say "enrollment" too. Compared value by value with the studies they replace, nothing else differs but the seconds each took to build.
+- **Same keys, new checksums.** A study's key is unchanged, so anything that names a study by its key still opens it. Each file's checksum in `studies/index.json` is new, so a copy kept elsewhere should be fetched again.
+- **The real R check has 25 minutes**, up from 15. It ran out once on v0.7.1 with no check failing.
+
 # study.builder v0.7.1
 
 Spelling and two notes of credit. No table, column or file changed.
