@@ -8,7 +8,7 @@ The simulator is not Gilead's release. It is their v2.1.0 with study designs, st
 
 Try it: https://jwildfire.github.io/study.builder/
 
-Status: experimental. v0.7.0 is the latest release. Every row is synthetic.
+Status: experimental. v0.7.1 is the latest release. Every row is synthetic.
 
 ## Three modules
 
@@ -305,7 +305,7 @@ The unit tests use a stand-in for R. `npm run test:r` builds studies with real R
 - Tests of the widget in a real browser. Real R is tested without one.
 - Moving the staging copy's changes (arms, lab results, ECGs, scores, events, the study profile) into gsm.datasim itself.
 
-## Licence
+## License
 
 Apache-2.0 for study.builder's own code.
 

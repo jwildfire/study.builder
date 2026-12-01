@@ -539,7 +539,7 @@ check(
 );
 const byArm = rowsAs(trial, 'analysis', 'AESummaryByArm');
 check(
-  'adverse events are summarised by arm: a row for each arm, class and term, and no arm’s share above 100',
+  'adverse events are summarized by arm: a row for each arm, class and term, and no arm’s share above 100',
   new Set(byArm.map((row) => row.ARM)).size === 3 &&
     byArm.every(
       (row) => Number(row.PERCENT) <= 100 && Number(row.PARTICIPANTS) <= Number(row.BIGN)

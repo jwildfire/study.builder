@@ -88,7 +88,7 @@ export const DOMAINS = Object.freeze(
       core: true,
       feeds: 'subject'
     },
-    { id: 'ENROLL', label: 'Enrolment', grain: 'One row per participant screened', core: true },
+    { id: 'ENROLL', label: 'Enrollment', grain: 'One row per participant screened', core: true },
     { id: 'VISIT', label: 'Visits', grain: 'One row per participant visit', on: true },
     {
       id: 'AE',
@@ -146,7 +146,7 @@ export const DOMAINS = Object.freeze(
     },
     { id: 'IE', label: 'Eligibility', grain: 'One row per eligibility criterion recorded' },
     { id: 'PK', label: 'Pharmacokinetics', grain: 'One row per PK sample time point' },
-    { id: 'Randomization', label: 'Randomisation', grain: 'One row per participant randomised' },
+    { id: 'Randomization', label: 'Randomization', grain: 'One row per participant randomized' },
     {
       id: 'OverallResponse',
       label: 'Overall response',

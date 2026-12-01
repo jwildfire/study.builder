@@ -51,7 +51,7 @@ export function protocolView({ el }, protocol, box) {
   // made before the attribution travelled with it included.
   const cdisc = String(source.file || '').includes('cdisc-org/DDF-RA');
   fact(
-    'Licence',
+    'License',
     [source.license, source.license_url].filter(Boolean).join(' · ') ||
       (cdisc ? 'CC-BY-4.0 · https://creativecommons.org/licenses/by/4.0/' : '')
   );

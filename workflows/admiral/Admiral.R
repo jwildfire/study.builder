@@ -7,6 +7,12 @@
 # Law template (inst/templates/ad_adlbhy.R, admiral 1.5.0) with only its input
 # and its last line changed.
 #
+# admiral is Copyright 2021 F. Hoffmann-La Roche AG and GlaxoSmithKline LLC,
+# licensed under the Apache License, Version 2.0:
+# https://github.com/pharmaverse/admiral/blob/main/LICENSE.md. The lines between
+# the two marks in `AdmiralADLBHY` are copied from that template; the changes
+# to it are the ones named above.
+#
 # The same functions run on pharmaversesdtm, which is how they are checked
 # against pharmaverseadam.
 

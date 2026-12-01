@@ -1,3 +1,11 @@
+# study.builder v0.7.1
+
+Spelling and two notes of credit. No table, column or file changed.
+
+- **Enrollment, with two L's.** The raw table list said "Enrolment", and two column labels said "Enrolment date". The Randomization table's label and the License fact on a protocol are American spelling too, as are the pages' footers.
+- **admiral's license.** `workflows/admiral/Admiral.R` says that the Hy's Law lines copied from admiral's template are under the Apache License 2.0, and links to it.
+- **Whose example data.** The Pharmaverse check page says the values it shows are pharmaverse's public example data.
+
 # study.builder v0.7.0
 
 Two new layers, made with pharmaverse packages and only when a study asks for them: SDTM by sdtm.oak, and ADaM by admiral off that SDTM. Nothing changed in the layers there were, in the feed or in any saved study.

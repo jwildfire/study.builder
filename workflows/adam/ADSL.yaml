@@ -65,4 +65,4 @@ columns:
   TRTSDT:
     label: Date of First Exposure to Treatment
     from: Raw_SUBJ.firstdosedate, Raw_SUBJ.enrolldt
-    how: 'Derived: the first dose date, or the enrolment date for a participant with no dose'
+    how: 'Derived: the first dose date, or the enrollment date for a participant with no dose'
