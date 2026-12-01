@@ -8,7 +8,7 @@ The simulator is not Gilead's release. It is their v2.1.0 with study designs, st
 
 Try it: https://jwildfire.github.io/study.builder/
 
-Status: experimental. v0.6.1 is the latest release. Every row is synthetic.
+Status: experimental. v0.7.0 is the latest release. Every row is synthetic.
 
 ## Three modules
 
@@ -35,20 +35,28 @@ study.builder is three things a reader uses, each with its parts. A page takes a
 
 ## Layers
 
-| Layer     | Id          | What it is                                                                                                              | Built by                                        |
-| --------- | ----------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| Raw       | `raw`       | One table per domain, as a study database gives them                                                                    | A modified copy of gsm.datasim 2.1.0            |
-| Raw.RBQM  | `raw.rbqm`  | The mapped tables that differ from raw; a copy of a raw table is dropped and the metrics read raw                       | gsm.mapping's own workflows                     |
-| ADaM      | `adam`      | Analysis-ready tables for charts of participants: ADSL, ADAE, ADVS                                                      | study.builder's workflows, in `workflows/adam/` |
-| Analysis  | `analysis`  | Statistics worked out from a data layer: gsm's eight site metrics from Raw.RBQM, and an adverse event summary from ADaM | gsm.kri's workflows, and `workflows/analysis/`  |
-| Reporting | `reporting` | Results in the shape a chart reads: gsm's Results, Bounds, Groups and Metrics                                           | gsm.reporting's workflows                       |
+| Layer          | Id             | What it is                                                                                                              | Built by                                                                        |
+| -------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Raw            | `raw`          | One table per domain, as a study database gives them                                                                    | A modified copy of gsm.datasim 2.1.0                                            |
+| Raw.RBQM       | `raw.rbqm`     | The mapped tables that differ from raw; a copy of a raw table is dropped and the metrics read raw                       | gsm.mapping's own workflows                                                     |
+| ADaM           | `adam`         | Analysis-ready tables for charts of participants: ADSL, ADAE, ADVS                                                      | study.builder's workflows, in `workflows/adam/`                                 |
+| SDTM           | `sdtm`         | Tabulation tables, a light form: DM, AE and LB. Made only when asked for                                                | [sdtm.oak](https://pharmaverse.github.io/sdtm.oak/), through `workflows/sdtm/`  |
+| ADaM (admiral) | `adam.admiral` | Analysis tables off that SDTM: ADSL, ADAE, ADLB and ADLBHY (Hy's Law). Made only when asked for                         | [admiral](https://pharmaverse.github.io/admiral/), through `workflows/admiral/` |
+| Analysis       | `analysis`     | Statistics worked out from a data layer: gsm's eight site metrics from Raw.RBQM, and an adverse event summary from ADaM | gsm.kri's workflows, and `workflows/analysis/`                                  |
+| Reporting      | `reporting`    | Results in the shape a chart reads: gsm's Results, Bounds, Groups and Metrics                                           | gsm.reporting's workflows                                                       |
 
-A layer made from another brings it: reporting brings analysis, and analysis brings Raw.RBQM and ADaM.
+A layer made from another brings it: reporting brings analysis, and analysis brings Raw.RBQM and ADaM. ADaM (admiral) brings SDTM.
 
 - Every step off raw is a [workr](https://github.com/Gilead-Public/workr) workflow: a YAML file with a spec (the tables and columns it reads) and steps. No table is derived by hand-written code.
 - A workflow runs only when every table it reads is there, so a study with no adverse events has no ADAE and nothing fails.
 - Each ADaM workflow has a `columns` block that says where every column it writes came from. That is the mapping the widget shows, and where custom column transformers will be edited.
-- The ADaM tables are a light form: enough for charts, not a submission. There is no SDTM layer yet.
+- The ADaM tables are a light form: enough for charts, not a submission.
+- The two pharmaverse layers are left out unless a study asks for them (`layers: ['raw.rbqm', 'adam', 'adam.admiral']`, or press them in the builder). They sit beside the ADaM layer and change nothing in it: a chart that reads `adam` reads what it read before.
+  - Each of their workflows has one step, which calls a function in the R file beside it (`Sdtm.R`, `Admiral.R`). The functions name every sdtm.oak and admiral call they make; `AdmiralADLBHY` is admiral's own Hy's Law template.
+  - The first build with them fetches sdtm.oak and admiral, about 10 MB more. A study that does not ask for them fetches nothing more.
+  - Three domains only. The simulator has no exposure, disposition or death data, so the variables admiral derives from those are not made. There is no define.xml, no transport file and no supplemental qualifier.
+  - The code is checked against pharmaverse's own example data: see [the pharmaverse check](https://jwildfire.github.io/study.builder/pharmaverse.html), which lists every variable that differs and why.
+  - The ready-made studies do not have these layers yet.
 - Analysis and Reporting belong to no one domain. The analysis layer already reads two data layers: gsm's site metrics read Raw.RBQM, and the adverse event summary reads ADaM.
 
 ## Metadata
@@ -280,6 +288,7 @@ A connection is anything with `run(name, { args })` that resolves to `{ status: 
 npm install
 npm test          # unit tests, with a stand-in for R
 npm run test:r    # builds studies with real R (webR under Node); downloads about 55 MB
+npm run test:r:pharmaverse  # builds the SDTM and admiral layers with real R, and compares with pharmaverse's data
 npm run serve     # build _site/ and serve it at http://127.0.0.1:8650/
 npm run format
 ```
@@ -290,7 +299,7 @@ The unit tests use a stand-in for R. `npm run test:r` builds studies with real R
 
 ## Not done yet
 
-- An SDTM layer between raw and ADaM, and more analysis and reporting workflows than the two sets here.
+- More SDTM domains than DM, AE and LB (exposure and disposition first, which need the simulator to make them), the charts reading admiral's tables, and more analysis and reporting workflows than the two sets here.
 - Custom column transformers: letting a user edit how a column is made. The workflows' `columns` blocks and the mapping view are where they will live.
 - An R wrapper (an htmlwidget).
 - Tests of the widget in a real browser. Real R is tested without one.

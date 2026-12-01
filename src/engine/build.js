@@ -151,7 +151,9 @@ export function createBuilder({
         args: {
           simulator: SIMULATOR,
           ...(read.args.domains.includes('VS') ? { vitals: VITALS } : {}),
-          ...(read.args.layers.includes('adam') ? { workflows: WORKFLOWS } : {}),
+          ...(read.args.layers.some((id) => ['adam', 'sdtm', 'adam.admiral'].includes(id))
+            ? { workflows: WORKFLOWS }
+            : {}),
           ...(read.args.layers.includes('analysis') ? { kri: KRI } : {}),
           ...(read.args.layers.includes('reporting') ? { reporting: REPORTING } : {}),
           ...read.args,

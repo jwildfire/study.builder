@@ -81,18 +81,27 @@ export const WORKFLOW_FILES = [
   "workflows/adam/ADQS.yaml",
   "workflows/adam/ADSL.yaml",
   "workflows/adam/ADVS.yaml",
+  "workflows/admiral/ADAE.yaml",
+  "workflows/admiral/ADLB.yaml",
+  "workflows/admiral/ADLBHY.yaml",
+  "workflows/admiral/ADSL.yaml",
   "workflows/analysis/AESummary.yaml",
   "workflows/analysis/AESummaryByArm.yaml",
-  "workflows/analysis/EfficacySummary.yaml"
+  "workflows/analysis/EfficacySummary.yaml",
+  "workflows/sdtm/AE.yaml",
+  "workflows/sdtm/DM.yaml",
+  "workflows/sdtm/LB.yaml"
 ];
 
 /** The R files beside them: a function a workflow’s step calls by name, where a query cannot do the step. */
 export const WORKFLOW_HELPERS = [
-  "workflows/analysis/EfficacyModel.R"
+  "workflows/admiral/Admiral.R",
+  "workflows/analysis/EfficacyModel.R",
+  "workflows/sdtm/Sdtm.R"
 ];
 
 /** A stamp of every file R fetches: it changes when any of them does. */
-export const FILES_STAMP = "2fbe11119473";
+export const FILES_STAMP = "f71faa074550";
 
 /** What each copy was copied from. */
 export const COPIED_FROM = {

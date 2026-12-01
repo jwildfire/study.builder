@@ -158,18 +158,28 @@ describe('what R is given', () => {
     expect(options.files.map((file) => file.path)).toContain(
       '/study.builder/vendor/gsm.mapping-vitals/workflow/1_mappings/VS.yaml'
     );
-    expect(options.files.slice(-10).map((file) => file.path)).toEqual([
+    expect(options.files.slice(-19).map((file) => file.path)).toEqual([
       '/study.builder/workflows/adam/ADAE.yaml',
       '/study.builder/workflows/adam/ADEG.yaml',
       '/study.builder/workflows/adam/ADLB.yaml',
       '/study.builder/workflows/adam/ADQS.yaml',
       '/study.builder/workflows/adam/ADSL.yaml',
       '/study.builder/workflows/adam/ADVS.yaml',
+      '/study.builder/workflows/admiral/ADAE.yaml',
+      '/study.builder/workflows/admiral/ADLB.yaml',
+      '/study.builder/workflows/admiral/ADLBHY.yaml',
+      '/study.builder/workflows/admiral/ADSL.yaml',
       '/study.builder/workflows/analysis/AESummary.yaml',
       '/study.builder/workflows/analysis/AESummaryByArm.yaml',
       '/study.builder/workflows/analysis/EfficacySummary.yaml',
-      // The one R file beside them: the function the efficacy workflow's model step calls.
-      '/study.builder/workflows/analysis/EfficacyModel.R'
+      '/study.builder/workflows/sdtm/AE.yaml',
+      '/study.builder/workflows/sdtm/DM.yaml',
+      '/study.builder/workflows/sdtm/LB.yaml',
+      // The R files beside them: the functions the pharmaverse layers' steps call, and the one
+      // the efficacy workflow's model step calls.
+      '/study.builder/workflows/admiral/Admiral.R',
+      '/study.builder/workflows/analysis/EfficacyModel.R',
+      '/study.builder/workflows/sdtm/Sdtm.R'
     ]);
     // gsm's metric and reporting workflows, and the one R file the reporting needs.
     const paths = options.files.map((file) => file.path);
@@ -518,6 +528,7 @@ describe('the loader on a page', () => {
     expect([...document.querySelectorAll('.sb h3')].map((h) => h.textContent)).toEqual([
       'The trial',
       'Layers: each is built from the one before it',
+      'Pharmaverse: SDTM and ADaM by sdtm.oak and admiral',
       'Raw domains: 12 of 20',
       'Assumptions: who leaves early, and adverse events by arm',
       'What you will get'
@@ -525,7 +536,7 @@ describe('the loader on a page', () => {
     expect(q('[name="participants"]').value).toBe('150');
     expect(q('[data-phase="P2"]').getAttribute('aria-pressed')).toBe('true');
     expect([...document.querySelectorAll('.sb-layer')].map((layer) => layer.dataset.layer)).toEqual(
-      ['raw', 'raw.rbqm', 'adam', 'analysis', 'reporting']
+      ['raw', 'raw.rbqm', 'adam', 'analysis', 'reporting', 'sdtm', 'adam.admiral']
     );
     expect(q('[data-layer="raw"]').disabled).toBe(true);
     expect(q('.sb-warn').textContent).toContain('First build in this browser');
@@ -550,7 +561,13 @@ describe('the loader on a page', () => {
     expect(q('[data-domain="SUBJ"]').disabled).toBe(true);
     q('[data-domain="AE"]').click();
     expect(handle.settings().domains).not.toContain('AE');
-    expect(q('.sb h3:nth-of-type(3)').textContent).toBe('Raw domains: 11 of 20');
+    expect(q('.sb h3:nth-of-type(4)').textContent).toBe('Raw domains: 11 of 20');
+    // A pharmaverse layer is left out until pressed, and admiral's ADaM brings its SDTM.
+    expect(q('[data-layer="sdtm"]').getAttribute('aria-pressed')).toBe('false');
+    q('[data-layer="adam.admiral"]').click();
+    expect(handle.settings().layers).toEqual(['raw.rbqm', 'adam', 'adam.admiral', 'analysis']);
+    expect(q('[data-layer="sdtm"]').getAttribute('aria-pressed')).toBe('true');
+    expect(q('[data-layer="sdtm"]').disabled).toBe(true);
   });
 
   it('says every problem with the settings and asks nothing of R', async () => {

@@ -1,0 +1,56 @@
+# ADaM subject-level table, from SDTM DM, with admiral. One row per participant
+# in DM, screened or enrolled. The step calls AdmiralADSL(), in Admiral.R beside
+# this file, which names each admiral call it makes.
+meta:
+  Type: Admiral
+  ID: ADSL
+  Description: Subject-level analysis table, by admiral
+  Priority: 1
+  File: adsl.csv
+  Keys: [USUBJID]
+  Domain: subject
+spec:
+  SDTM_DM:
+    USUBJID:
+      type: character
+    ARM:
+      type: character
+    ACTARM:
+      type: character
+    RFXSTDTC:
+      type: character
+steps:
+  - output: Admiral_ADSL
+    name: AdmiralADSL
+    params:
+      dfDM: SDTM_DM
+# Where each column came from. study.builder reads this block; workr does not.
+columns:
+  USUBJID:
+    label: Unique Subject Identifier
+    from: DM.USUBJID
+    how: 'Copied, with every other DM variable but DOMAIN'
+  TRT01P:
+    label: Planned Treatment for Period 01
+    from: DM.ARM
+    how: 'Copied'
+  TRT01A:
+    label: Actual Treatment for Period 01
+    from: DM.ACTARM
+    how: 'Copied'
+  TRTSDT:
+    label: Date of First Exposure to Treatment
+    from: DM.RFXSTDTC
+    how: 'Derived (admiral derive_vars_dt)'
+  SAFFL:
+    label: Safety Population Flag
+    from: DM.RFXSTDTC
+    how: 'Y for a participant who was dosed, N otherwise'
+  AGEGR1:
+    label: Pooled Age Group 1
+    from: DM.AGE
+    how: 'Derived: <18, 18-64 or >64'
+  RFICDT:
+    label: Date of Informed Consent
+    from: DM.RFICDTC
+    how: 'Derived (admiral derive_vars_dt)'

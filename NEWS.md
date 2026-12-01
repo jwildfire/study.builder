@@ -1,3 +1,26 @@
+# study.builder v0.7.0
+
+Two new layers, made with pharmaverse packages and only when a study asks for them: SDTM by sdtm.oak, and ADaM by admiral off that SDTM. Nothing changed in the layers there were, in the feed or in any saved study.
+
+- **SDTM (`sdtm`).** DM, AE and LB, from the raw tables, by [sdtm.oak](https://pharmaverse.github.io/sdtm.oak/) 0.2.0. Sex, race and the yes or no answers are mapped to CDISC's code lists; dates are ISO 8601 text; sequence numbers and study days are sdtm.oak's.
+- **ADaM by admiral (`adam.admiral`).** ADSL, ADAE, ADLB and ADLBHY, by [admiral](https://pharmaverse.github.io/admiral/) 1.5.0. ADLBHY is admiral's own Hy's Law template: each ALT, AST and bilirubin result with its flag, and one row a participant saying whether an enzyme rise was followed within 14 days by a bilirubin rise.
+- **Beside the ADaM layer, not in place of it.** The light ADaM tables (`adam`) are as they were, column for column. A page or chart that reads them needs no change.
+- **Only when asked for.** Press SDTM or ADaM (admiral) in the builder, or name them in `layers`. The first such build fetches the two packages, about 10 MB more; any other study fetches nothing more.
+- **Checked against pharmaverse's data.** `npm run test:r:pharmaverse` runs the same functions on pharmaverseraw and pharmaversesdtm and compares with pharmaversesdtm and pharmaverseadam, using diffdf. The site has the result on a page, [Pharmaverse check](https://jwildfire.github.io/study.builder/pharmaverse.html): every variable that differs, on how many rows, and why. The Hy's Law flags agree on every row compared.
+- **A workflow each, with one step.** `workflows/sdtm/` and `workflows/admiral/` hold a YAML file a table and one R file of functions. A step calls a function, since admiral and sdtm.oak take expressions a YAML file cannot carry.
+
+## What it is not
+
+- Three domains. There is no exposure, disposition or death data in the simulator, so admiral's variables from those are not made.
+- No define.xml, transport file or supplemental qualifier, and no tables or listings.
+- The ready-made studies were not rebuilt: none has these layers yet.
+- No one has reviewed the tables for a submission. Every row is synthetic.
+
+## For a page that copied v0.6.1
+
+- Nothing a host uses changed. Copy `dist/` again to offer the two layers in the builder.
+- `LAYERS` has two more entries, each marked `standard: false`; `DEFAULT_LAYERS` is unchanged.
+
 # study.builder v0.6.1
 
 Names on the site. Nothing changed in the app's functions, the feed or any study.

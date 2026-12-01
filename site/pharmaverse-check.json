@@ -1,0 +1,1518 @@
+{
+  "format": "study.builder/pharmaverse-check/1",
+  "packages": [
+    {
+      "name": "sdtm.oak",
+      "version": "0.2.0"
+    },
+    {
+      "name": "admiral",
+      "version": "1.5.0"
+    },
+    {
+      "name": "diffdf",
+      "version": "1.1.2"
+    },
+    {
+      "name": "pharmaverseraw",
+      "version": "0.1.1"
+    },
+    {
+      "name": "pharmaversesdtm",
+      "version": "1.5.0"
+    },
+    {
+      "name": "pharmaverseadam",
+      "version": "1.3.0"
+    }
+  ],
+  "tables": [
+    {
+      "id": "DM",
+      "made_by": "SdtmDM on pharmaverseraw::dm_raw",
+      "against": "pharmaversesdtm::dm",
+      "keys": ["USUBJID"],
+      "note": "The raw table has no dosing or end-of-study dates, so the reference dates (RFSTDTC and the rest) are not made and not compared.",
+      "rows_mine": 306,
+      "rows_theirs": 306,
+      "rows_compared": 306,
+      "rows_only_mine": 0,
+      "rows_only_theirs": 0,
+      "keys_held_twice": 0,
+      "not_in_theirs": [],
+      "not_made_here": [
+        "RFSTDTC",
+        "RFENDTC",
+        "RFXSTDTC",
+        "RFXENDTC",
+        "RFPENDTC",
+        "DTHDTC",
+        "DTHFL",
+        "BRTHDTC",
+        "DMDY",
+        "ARMNRS",
+        "ACTARMUD"
+      ],
+      "variables": [
+        {
+          "variable": "STUDYID",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "DOMAIN",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "SUBJID",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "RFICDTC",
+          "rows": 306,
+          "differ": 254,
+          "example": "pharmaverse has NA, this has 2013-12-26 (USUBJID 01-701-1015)",
+          "why": "pharmaversesdtm leaves the consent date empty for most participants; the raw table has one for all, and it is copied."
+        },
+        {
+          "variable": "SITEID",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AGE",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AGEU",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "SEX",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "RACE",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ETHNIC",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ARMCD",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ARM",
+          "rows": 306,
+          "differ": 168,
+          "example": "pharmaverse has Xanomeline High Dose, this has Xan High (USUBJID 01-701-1028)",
+          "why": "The raw table writes the arms short (Xan High); pharmaversesdtm spells them out (Xanomeline High Dose)."
+        },
+        {
+          "variable": "ACTARMCD",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ACTARM",
+          "rows": 306,
+          "differ": 168,
+          "example": "pharmaverse has Xanomeline High Dose, this has Xan High (USUBJID 01-701-1028)",
+          "why": "As ARM."
+        },
+        {
+          "variable": "COUNTRY",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "DMDTC",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        }
+      ]
+    },
+    {
+      "id": "AE",
+      "made_by": "SdtmAE on pharmaverseraw::ae_raw",
+      "against": "pharmaversesdtm::ae",
+      "keys": ["USUBJID", "AEDECOD", "AESTDTC", "NTH"],
+      "note": "Events are matched on participant, coded term and start date. AESEQ is compared, not used to match.",
+      "rows_mine": 1191,
+      "rows_theirs": 1191,
+      "rows_compared": 1165,
+      "rows_only_mine": 26,
+      "rows_only_theirs": 26,
+      "keys_held_twice": 0,
+      "not_in_theirs": [],
+      "not_made_here": [
+        "AESPID",
+        "AELLT",
+        "AELLTCD",
+        "AEPTCD",
+        "AEHLT",
+        "AEHLTCD",
+        "AEHLGT",
+        "AEHLGTCD",
+        "AEBDSYCD",
+        "AESOC",
+        "AESOCCD",
+        "AEACN",
+        "AEREL",
+        "AEOUT",
+        "AESCAN",
+        "AESCONG",
+        "AESDISAB",
+        "AESDTH",
+        "AESHOSP",
+        "AESLIFE",
+        "AESOD",
+        "AEDTC"
+      ],
+      "variables": [
+        {
+          "variable": "STUDYID",
+          "rows": 1165,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "DOMAIN",
+          "rows": 1165,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AESEQ",
+          "rows": 1165,
+          "differ": 555,
+          "example": "pharmaverse has 3, this has 4 (USUBJID 01-701-1023, AEDECOD ATRIOVENTRICULAR BLOCK SECOND DEGREE, AESTDTC 2012-08-26, NTH 1)",
+          "why": "pharmaversesdtm numbers a participant’s events in an order of its own; here they are numbered by start date and term."
+        },
+        {
+          "variable": "AETERM",
+          "rows": 1165,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AEBODSYS",
+          "rows": 1165,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AESEV",
+          "rows": 1165,
+          "differ": 2,
+          "example": "pharmaverse has MODERATE, this has MILD (USUBJID 01-701-1023, AEDECOD ERYTHEMA, AESTDTC 2012-08-07, NTH 2)",
+          "why": "Two events whose severity in the raw table is not the one in pharmaversesdtm."
+        },
+        {
+          "variable": "AESER",
+          "rows": 1165,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AEENDTC",
+          "rows": 1165,
+          "differ": 2,
+          "example": "pharmaverse has NA, this has 2012-08-30 (USUBJID 01-701-1023, AEDECOD ERYTHEMA, AESTDTC 2012-08-07, NTH 2)",
+          "why": "Two events with an end date in the raw table and none in pharmaversesdtm."
+        },
+        {
+          "variable": "AESTDY",
+          "rows": 1165,
+          "differ": 1,
+          "example": "pharmaverse has 366, this has 1 (USUBJID 01-716-1063, AEDECOD HYPERHIDROSIS, AESTDTC 2013-05-09, NTH 1)",
+          "why": "One event whose study day pharmaversesdtm has a year out."
+        },
+        {
+          "variable": "AEENDY",
+          "rows": 1165,
+          "differ": 2,
+          "example": "pharmaverse has NA, this has 26 (USUBJID 01-701-1023, AEDECOD ERYTHEMA, AESTDTC 2012-08-07, NTH 2)",
+          "why": "The same two events."
+        }
+      ]
+    },
+    {
+      "id": "ADSL",
+      "made_by": "AdmiralADSL on pharmaversesdtm::dm",
+      "against": "pharmaverseadam::adsl",
+      "keys": ["USUBJID"],
+      "note": "pharmaverse's ADSL is built from exposure, disposition and death data too; only what DM alone gives is made here.",
+      "rows_mine": 306,
+      "rows_theirs": 306,
+      "rows_compared": 306,
+      "rows_only_mine": 0,
+      "rows_only_theirs": 0,
+      "keys_held_twice": 0,
+      "not_in_theirs": ["ARMNRS", "ACTARMUD", "RFICDT"],
+      "not_made_here": [
+        "SCRFDT",
+        "FRVDT",
+        "DTHADY",
+        "LDDTHELD",
+        "LDDTHGR1",
+        "DTH30FL",
+        "DTHA30FL",
+        "DTHDOM",
+        "DTHB30FL",
+        "REGION1",
+        "RACEGR1",
+        "TRTSDTM",
+        "TRTSTMF",
+        "TRTEDT",
+        "TRTEDTM",
+        "TRTETMF",
+        "EOSSTT",
+        "EOSDT",
+        "RANDDT",
+        "LSTALVDT",
+        "TRTDURD",
+        "DTHDT",
+        "DTHDTF",
+        "DTHCAUS",
+        "DTHCGR1"
+      ],
+      "variables": [
+        {
+          "variable": "STUDYID",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "SUBJID",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "RFSTDTC",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "RFENDTC",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "RFXSTDTC",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "RFXENDTC",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "RFICDTC",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "RFPENDTC",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "DTHDTC",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "DTHFL",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "SITEID",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "BRTHDTC",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AGE",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AGEU",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "SEX",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "RACE",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ETHNIC",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ARMCD",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ARM",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ACTARMCD",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ACTARM",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "COUNTRY",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "DMDTC",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "DMDY",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "TRT01P",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "TRT01A",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "TRTSDT",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "SAFFL",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AGEGR1",
+          "rows": 306,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        }
+      ]
+    },
+    {
+      "id": "ADAE",
+      "made_by": "AdmiralADAE on pharmaversesdtm::ae and that ADSL",
+      "against": "pharmaverseadam::adae",
+      "keys": ["USUBJID", "AESEQ"],
+      "note": "",
+      "rows_mine": 1191,
+      "rows_theirs": 1191,
+      "rows_compared": 1191,
+      "rows_only_mine": 0,
+      "rows_only_theirs": 0,
+      "keys_held_twice": 0,
+      "not_in_theirs": ["AOCCPFL"],
+      "not_made_here": [
+        "SUBJID",
+        "COUNTRY",
+        "RFSTDTC",
+        "RFENDTC",
+        "RFXSTDTC",
+        "RFXENDTC",
+        "RFPENDTC",
+        "SCRFDT",
+        "FRVDT",
+        "DTHDTC",
+        "DTHADY",
+        "DTHFL",
+        "LDDTHELD",
+        "LDDTHGR1",
+        "DTH30FL",
+        "DTHA30FL",
+        "DTHDOM",
+        "DTHB30FL",
+        "REGION1",
+        "DMDTC",
+        "DMDY",
+        "AGEU",
+        "AGEGR1",
+        "RACEGR1",
+        "ETHNIC",
+        "ARMCD",
+        "ACTARMCD",
+        "TRTSDTM",
+        "TRTSTMF",
+        "TRTEDT",
+        "TRTEDTM",
+        "TRTETMF",
+        "EOSSTT",
+        "EOSDT",
+        "RFICDTC",
+        "RANDDT",
+        "LSTALVDT",
+        "TRTDURD",
+        "DTHDT",
+        "DTHDTF",
+        "DTHCAUS",
+        "DTHCGR1",
+        "ASTDTM",
+        "ASTTMF",
+        "AENDTM",
+        "AENTMF",
+        "AOCCIFL",
+        "AREL",
+        "LDOSEDTM",
+        "DOSEON",
+        "DOSEU"
+      ],
+      "variables": [
+        {
+          "variable": "STUDYID",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "DOMAIN",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AESPID",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AETERM",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AELLT",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AELLTCD",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AEDECOD",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AEPTCD",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AEHLT",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AEHLTCD",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AEHLGT",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AEHLGTCD",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AEBODSYS",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AEBDSYCD",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AESOC",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AESOCCD",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AESEV",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AESER",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AEACN",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AEREL",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AEOUT",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AESCAN",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AESCONG",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AESDISAB",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AESDTH",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AESHOSP",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AESLIFE",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AESOD",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AEDTC",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AESTDTC",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AEENDTC",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AESTDY",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AEENDY",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "TRTSDT",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "TRT01P",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "TRT01A",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "SAFFL",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "SITEID",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AGE",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "SEX",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "RACE",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ARM",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ACTARM",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ASTDT",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ASTDTF",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AENDT",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AENDTF",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ASTDY",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AENDY",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ADURN",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ADURU",
+          "rows": 1191,
+          "differ": 718,
+          "example": "pharmaverse has days, this has DAYS (USUBJID 01-701-1015, AESEQ 3)",
+          "why": "admiral 1.5.0 writes the unit in capitals (DAYS); pharmaverseadam was made when it wrote days."
+        },
+        {
+          "variable": "TRTEMFL",
+          "rows": 1191,
+          "differ": 4,
+          "example": "pharmaverse has NA, this has Y (USUBJID 01-705-1303, AESEQ 1)",
+          "why": "pharmaverseadam ends the treatment emergent window 30 days after the last dose; with no exposure data here, an event on or after day one is treatment emergent."
+        },
+        {
+          "variable": "ASEV",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ASEVN",
+          "rows": 1191,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        }
+      ]
+    },
+    {
+      "id": "ADLB",
+      "made_by": "AdmiralADLB on pharmaversesdtm::lb and that ADSL",
+      "against": "pharmaverseadam::adlb",
+      "keys": ["USUBJID", "LBSEQ"],
+      "note": "pharmaverse's rows that it derived (a DTYPE, or no LBSEQ) are left out: this makes one row per lab result.",
+      "rows_mine": 59580,
+      "rows_theirs": 59580,
+      "rows_compared": 59580,
+      "rows_only_mine": 0,
+      "rows_only_theirs": 0,
+      "keys_held_twice": 0,
+      "not_in_theirs": [],
+      "not_made_here": [
+        "SUBJID",
+        "COUNTRY",
+        "RFSTDTC",
+        "RFENDTC",
+        "RFXSTDTC",
+        "RFXENDTC",
+        "RFPENDTC",
+        "SCRFDT",
+        "FRVDT",
+        "DTHDTC",
+        "DTHADY",
+        "DTHFL",
+        "LDDTHELD",
+        "LDDTHGR1",
+        "DTH30FL",
+        "DTHA30FL",
+        "DTHDOM",
+        "DTHB30FL",
+        "ASEQ",
+        "REGION1",
+        "DMDTC",
+        "DMDY",
+        "AGEU",
+        "AGEGR1",
+        "RACEGR1",
+        "ETHNIC",
+        "ARMCD",
+        "ACTARMCD",
+        "TRTSDTM",
+        "TRTSTMF",
+        "TRTEDT",
+        "TRTEDTM",
+        "TRTETMF",
+        "EOSSTT",
+        "EOSDT",
+        "RFICDTC",
+        "RANDDT",
+        "LSTALVDT",
+        "TRTDURD",
+        "DTHDT",
+        "DTHDTF",
+        "DTHCAUS",
+        "DTHCGR1",
+        "PARAMN",
+        "BASEC",
+        "BASETYPE",
+        "R2BASE",
+        "R2ANRLO",
+        "SHIFT1",
+        "SHIFT2",
+        "ATOXGR",
+        "BTOXGR",
+        "ATOXGRL",
+        "ATOXGRH",
+        "BTOXGRL",
+        "BTOXGRH",
+        "ATOXDSCL",
+        "ATOXDSCH",
+        "ANL01FL",
+        "LVOTFL"
+      ],
+      "variables": [
+        {
+          "variable": "STUDYID",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "DOMAIN",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "LBTESTCD",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "LBTEST",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "LBCAT",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "LBORRES",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "LBORRESU",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "LBORNRLO",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "LBORNRHI",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "LBSTRESC",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "LBSTRESN",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "LBSTRESU",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "LBSTNRLO",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "LBSTNRHI",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "LBNRIND",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "LBBLFL",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "VISITNUM",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "VISIT",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "VISITDY",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "LBDTC",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "LBDY",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "TRTSDT",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "TRT01P",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "TRT01A",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "SAFFL",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "SITEID",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AGE",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "SEX",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "RACE",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ARM",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ACTARM",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ADT",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ADY",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "PARAMCD",
+          "rows": 59580,
+          "differ": 8271,
+          "example": "pharmaverse has ALKPH, this has ALP (USUBJID 01-701-1015, LBSEQ 2)",
+          "why": "pharmaverseadam renames some test codes (ALP to ALKPH); here the code is LBTESTCD."
+        },
+        {
+          "variable": "PARAM",
+          "rows": 59580,
+          "differ": 14385,
+          "example": "pharmaverse has Creatinine Kinase (U/L), this has Creatine Kinase (U/L) (USUBJID 01-701-1015, LBSEQ 11)",
+          "why": "pharmaverseadam writes its own parameter names; here it is the test name with its unit."
+        },
+        {
+          "variable": "PARCAT1",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AVAL",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AVALC",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ANRLO",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ANRHI",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AVISIT",
+          "rows": 59580,
+          "differ": 59580,
+          "example": "pharmaverse has Baseline, this has SCREENING 1 (USUBJID 01-701-1015, LBSEQ 1)",
+          "why": "pharmaverseadam derives analysis visits (Baseline, Week 2); here the visit is copied."
+        },
+        {
+          "variable": "AVISITN",
+          "rows": 59580,
+          "differ": 9245,
+          "example": "pharmaverse has 0, this has 1 (USUBJID 01-701-1015, LBSEQ 1)",
+          "why": "As AVISIT."
+        },
+        {
+          "variable": "TRTP",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "TRTA",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "DTYPE",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ANRIND",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ABLFL",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "BASE",
+          "rows": 59580,
+          "differ": 56,
+          "example": "pharmaverse has 2.312, this has NA (USUBJID 01-701-1015, LBSEQ 78)",
+          "why": "pharmaverseadam takes baseline by its analysis visit; here it is the last result on or before day one."
+        },
+        {
+          "variable": "BNRIND",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "CHG",
+          "rows": 59580,
+          "differ": 1039,
+          "example": "pharmaverse has -2.292, this has NA (USUBJID 01-701-1015, LBSEQ 78)",
+          "why": "Follows from BASE and from which rows count as after baseline."
+        },
+        {
+          "variable": "PCHG",
+          "rows": 59580,
+          "differ": 983,
+          "example": "pharmaverse has -99.13495, this has NA (USUBJID 01-701-1015, LBSEQ 78)",
+          "why": "As CHG."
+        },
+        {
+          "variable": "R2ANRHI",
+          "rows": 59580,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ONTRTFL",
+          "rows": 59580,
+          "differ": 4349,
+          "example": "pharmaverse has NA, this has Y (USUBJID 01-701-1023, LBSEQ 73)",
+          "why": "pharmaverseadam ends the on-treatment window at the last dose; there is no exposure data here."
+        }
+      ]
+    },
+    {
+      "id": "ADLBHY",
+      "made_by": "AdmiralADLBHY on that ADLB",
+      "against": "pharmaverseadam::adlbhy",
+      "keys": ["USUBJID", "PARAMCD", "LBSEQ"],
+      "note": "pharmaverse's table was made from a small sample of participants; the comparison is on the rows both have.",
+      "rows_mine": 5696,
+      "rows_theirs": 251,
+      "rows_compared": 251,
+      "rows_only_mine": 5445,
+      "rows_only_theirs": 0,
+      "keys_held_twice": 0,
+      "not_in_theirs": [],
+      "not_made_here": [],
+      "variables": [
+        {
+          "variable": "STUDYID",
+          "rows": 251,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "TRT01A",
+          "rows": 251,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "PARAM",
+          "rows": 251,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ADT",
+          "rows": 251,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AVISIT",
+          "rows": 251,
+          "differ": 240,
+          "example": "pharmaverse has Baseline, this has SCREENING 1 (USUBJID 01-701-1015, PARAMCD ALT, LBSEQ 3)",
+          "why": "As in ADLB: pharmaverseadam derives analysis visits; here the visit is copied."
+        },
+        {
+          "variable": "ADY",
+          "rows": 251,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AVAL",
+          "rows": 251,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "ANRHI",
+          "rows": 251,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "CRIT1",
+          "rows": 251,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "CRIT1FL",
+          "rows": 251,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        },
+        {
+          "variable": "AVALC",
+          "rows": 251,
+          "differ": 0,
+          "example": "",
+          "why": ""
+        }
+      ]
+    }
+  ]
+}

@@ -171,12 +171,42 @@ builder_load <- function(simulator) {
 builder_layers <- list(
   list(id = "raw.rbqm", label = "Raw.RBQM", type = "Mapped"),
   list(id = "adam", label = "ADaM", type = "ADaM"),
+  list(id = "sdtm", label = "SDTM", type = "SDTM"),
+  list(id = "adam.admiral", label = "ADaM (admiral)", type = "Admiral"),
   list(id = "analysis", label = "Analysis", type = "Analysis"),
   list(id = "reporting", label = "Reporting", type = "Reporting")
 )
 
 # A layer that is made from another's tables: asking for it brings the other.
-builder_layer_needs <- list(analysis = c("raw.rbqm", "adam"), reporting = "analysis")
+builder_layer_needs <- list(
+  analysis = c("raw.rbqm", "adam"), reporting = "analysis", adam.admiral = "sdtm"
+)
+
+# The pharmaverse layers: SDTM by sdtm.oak, and ADaM by admiral off that SDTM.
+# Each is a folder of workr workflows whose steps call functions kept in an R
+# file beside them, and each needs packages that no other layer does.
+builder_pharmaverse <- list(
+  sdtm = list(folder = "sdtm", packages = "sdtm.oak"),
+  adam.admiral = list(folder = "admiral", packages = "admiral")
+)
+
+# See that a layer's packages are there, and fetch them when R is webR and they
+# are not: a study that does not ask for the layer never downloads them.
+.builder_need <- function(packages, layer) {
+  missing <- packages[!vapply(packages, requireNamespace, logical(1), quietly = TRUE)]
+  if (length(missing) && requireNamespace("webr", quietly = TRUE)) {
+    try(suppressMessages(webr::install(missing, repos = "https://repo.r-wasm.org", quiet = TRUE)), silent = TRUE)
+    missing <- missing[!vapply(missing, requireNamespace, logical(1), quietly = TRUE)]
+  }
+  if (length(missing)) {
+    stop(
+      "The ", layer, " layer needs the R package", if (length(missing) > 1) "s" else "", " ",
+      paste(missing, collapse = " and "), ", which could not be loaded.",
+      call. = FALSE
+    )
+  }
+  invisible(TRUE)
+}
 
 # The workflows of a list whose inputs are all there. A workflow may read
 # another's output (Type_ID), so the list is walked in order of priority.
@@ -447,10 +477,13 @@ builder_layer_needs <- list(analysis = c("raw.rbqm", "adam"), reporting = "analy
 #'   (VS.yaml), whose spec gsm.datasim's vital signs generator is given.
 #'   Needed when `domains` holds "VS".
 #' @param layers The layers wanted besides raw: "raw.rbqm" (gsm's mapped
-#'   tables), "adam", "analysis" and "reporting". A layer made from
-#'   another brings it.
+#'   tables), "adam", "analysis" and "reporting", and two that are made only
+#'   when asked for: "sdtm" (SDTM tables by sdtm.oak) and "adam.admiral"
+#'   (ADaM tables by admiral, off that SDTM). A layer made from another
+#'   brings it.
 #' @param workflows The folder that holds study.builder's own workflows (its
-#'   `adam` and `analysis` folders). Needed when `layers` holds "adam".
+#'   `adam`, `analysis`, `sdtm` and `admiral` folders). Needed when `layers`
+#'   holds "adam", "sdtm" or "adam.admiral".
 #' @param kri,reporting The folders that hold the copies of gsm.kri's metric
 #'   workflows and gsm.reporting's reporting workflows. Needed for the
 #'   analysis and the reporting layer.
@@ -604,6 +637,8 @@ builder_run <- function(
 
   # One snapshot, through every layer asked for. gsm.datasim made each
   # snapshot; the same workflows are run on whichever is asked for.
+  # The packages a pharmaverse layer used, for the study's record of what made it.
+  used_packages <- character(0)
   one <- function(index) {
     snapshot <- study$raw_data[[index]]
 
@@ -676,6 +711,20 @@ builder_run <- function(
           strPath = file.path(workflows, "adam"), strPackage = NULL
         ))
         built <- .builder_layer(layer, found, data)
+      } else if (layer$id %in% names(builder_pharmaverse)) {
+        if (is.null(workflows)) {
+          stop("The ", layer$label, " layer needs study.builder's workflows (workflows).", call. = FALSE)
+        }
+        its <- builder_pharmaverse[[layer$id]]
+        .builder_need(its$packages, layer$label)
+        used_packages <<- union(used_packages, its$packages)
+        # A workflow step calls a function kept beside the workflows.
+        for (file in list.files(file.path(workflows, its$folder), pattern = "\\.R$", full.names = TRUE)) {
+          sys.source(file, envir = globalenv())
+        }
+        built <- .builder_layer(layer, suppressMessages(workr::MakeWorkflowList(
+          strPath = file.path(workflows, its$folder), strPackage = NULL
+        )), data)
       } else if (layer$id == "analysis") {
         if (is.null(kri) || is.null(workflows)) {
           stop("The analysis layer needs gsm.kri's workflows (kri) and study.builder's (workflows).", call. = FALSE)
@@ -733,6 +782,7 @@ builder_run <- function(
       stats::setNames(nm = c("gsm.mapping", "gsm.core", "gsm.reporting", "workr")),
       function(package) as.character(utils::packageVersion(package))
     ),
+    lapply(stats::setNames(nm = used_packages), function(package) as.character(utils::packageVersion(package))),
     list(R = paste(R.version$major, R.version$minor, sep = "."))
   )
 

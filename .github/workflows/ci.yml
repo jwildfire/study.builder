@@ -43,3 +43,4 @@ jobs:
       - run: npm ci
       - run: npm run test:r
       - run: npm run test:r:protocols
+      - run: npm run test:r:pharmaverse

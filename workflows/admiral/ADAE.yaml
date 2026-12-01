@@ -1,0 +1,89 @@
+# ADaM adverse events table, from SDTM AE and ADSL, with admiral. One row per
+# event. The step calls AdmiralADAE(), in Admiral.R beside this file.
+meta:
+  Type: Admiral
+  ID: ADAE
+  Description: Adverse events analysis table, by admiral
+  Priority: 2
+  File: adae.csv
+  Keys: [USUBJID, AESEQ]
+  Domain: events
+spec:
+  SDTM_AE:
+    USUBJID:
+      type: character
+    AESEQ:
+      type: integer
+    AEDECOD:
+      type: character
+    AESTDTC:
+      type: character
+  Admiral_ADSL:
+    USUBJID:
+      type: character
+    TRTSDT:
+      type: Date
+steps:
+  - output: Admiral_ADAE
+    name: AdmiralADAE
+    params:
+      dfAE: SDTM_AE
+      dfADSL: Admiral_ADSL
+# Where each column came from. study.builder reads this block; workr does not.
+columns:
+  USUBJID:
+    label: Unique Subject Identifier
+    from: AE.USUBJID
+    how: 'Copied, with every other AE variable'
+  AESEQ:
+    label: Sequence Number
+    from: AE.AESEQ
+    how: 'Copied'
+  TRTSDT:
+    label: Date of First Exposure to Treatment
+    from: ADSL.TRTSDT
+    how: "Joined from the participant's row (admiral derive_vars_merged)"
+  ASTDT:
+    label: Analysis Start Date
+    from: AE.AESTDTC
+    how: 'Derived; a missing day or month is imputed to the first (admiral derive_vars_dt)'
+  ASTDTF:
+    label: Analysis Start Date Imputation Flag
+    from: AE.AESTDTC
+    how: 'Which part of the date was imputed, if any'
+  AENDT:
+    label: Analysis End Date
+    from: AE.AEENDTC
+    how: 'Derived; a missing day or month is imputed to the last (admiral derive_vars_dt)'
+  AENDTF:
+    label: Analysis End Date Imputation Flag
+    from: AE.AEENDTC
+    how: 'Which part of the date was imputed, if any'
+  ASTDY:
+    label: Analysis Start Relative Day
+    from: ASTDT, ADSL.TRTSDT
+    how: 'Derived (admiral derive_vars_dy)'
+  AENDY:
+    label: Analysis End Relative Day
+    from: AENDT, ADSL.TRTSDT
+    how: 'Derived (admiral derive_vars_dy)'
+  ADURN:
+    label: Analysis Duration (N)
+    from: ASTDT, AENDT
+    how: 'Derived: days from start to end, counting both (admiral derive_vars_duration)'
+  ADURU:
+    label: Analysis Duration Units
+    from:
+    how: 'Set by admiral'
+  TRTEMFL:
+    label: Treatment Emergent Analysis Flag
+    from: ASTDT, ADSL.TRTSDT
+    how: 'Y for an event that began on or after day one (admiral derive_var_trtemfl)'
+  ATOXGR:
+    label: Analysis Toxicity Grade
+    from: AE.AETOXGR
+    how: 'Copied'
+  AOCCPFL:
+    label: 1st Occurrence of Preferred Term Flag
+    from: AEDECOD, ASTDT
+    how: "Y for a participant's first treatment emergent event of each term (admiral derive_var_extreme_flag)"

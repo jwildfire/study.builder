@@ -1,0 +1,128 @@
+# SDTM lab results, from the raw labs table, with sdtm.oak. One row per
+# participant, visit and test that has a result. The step calls SdtmLB(), in
+# Sdtm.R beside this file.
+meta:
+  Type: SDTM
+  ID: LB
+  Description: Lab results
+  Priority: 3
+  File: lb.csv
+  Keys: [USUBJID, LBSEQ]
+  Domain: findings
+spec:
+  Raw_LB:
+    subjid:
+      type: character
+    visnam:
+      type: character
+    lbtstnam:
+      type: character
+    lbresn:
+      type: numeric
+  Raw_VISIT:
+    visit:
+      type: character
+    visit_dt:
+      type: Date
+  SDTM_DM:
+    USUBJID:
+      type: character
+    RFSTDTC:
+      type: character
+steps:
+  - output: SDTM_LB
+    name: SdtmLB
+    params:
+      dfRaw: Raw_LB
+      dfDM: SDTM_DM
+      dfVisit: Raw_VISIT
+# Where each column came from. study.builder reads this block; workr does not.
+columns:
+  STUDYID:
+    label: Study Identifier
+    from: Raw_LB.studyid
+    how: 'Copied'
+  DOMAIN:
+    label: Domain Abbreviation
+    from:
+    how: 'Set to LB'
+  USUBJID:
+    label: Unique Subject Identifier
+    from: Raw_LB.subjid
+    how: 'Copied'
+  LBSEQ:
+    label: Sequence Number
+    from: Raw_LB.lb_dt
+    how: "Derived: the result's place among the participant's results, by test, date and visit (sdtm.oak derive_seq)"
+  LBTESTCD:
+    label: Lab Test or Examination Short Name
+    from: Raw_LB.lbtstnam
+    how: "Derived: CDISC's short name for the tests SdtmLabCode() knows (ALT, AST, BILI and so on), with a U before it for a urine test; for any other test, the capitals and digits of its name, eight at most"
+  LBTEST:
+    label: Lab Test or Examination Name
+    from: Raw_LB.lbtstnam
+    how: 'Copied'
+  LBCAT:
+    label: Category for Lab Test
+    from: Raw_LB.battrnam
+    how: 'Copied'
+  LBORRES:
+    label: Result or Finding in Original Units
+    from: Raw_LB.lbresn
+    how: 'Copied'
+  LBORRESU:
+    label: Original Units
+    from: Raw_LB.lbresu
+    how: 'Copied'
+  LBORNRLO:
+    label: Reference Range Lower Limit in Orig Unit
+    from: Raw_LB.lbnrlo
+    how: 'Copied'
+  LBORNRHI:
+    label: Reference Range Upper Limit in Orig Unit
+    from: Raw_LB.lbnrhi
+    how: 'Copied'
+  LBSTRESC:
+    label: Character Result/Finding in Std Format
+    from: Raw_LB.lbresn
+    how: 'The result as reported: the simulator reports each test in one unit, so nothing is converted'
+  LBSTRESN:
+    label: Numeric Result/Finding in Standard Units
+    from: Raw_LB.lbresn
+    how: 'The result as a number'
+  LBSTRESU:
+    label: Standard Units
+    from: Raw_LB.lbresu
+    how: 'Copied'
+  LBSTNRLO:
+    label: Reference Range Lower Limit-Std Units
+    from: Raw_LB.lbnrlo
+    how: 'Copied'
+  LBSTNRHI:
+    label: Reference Range Upper Limit-Std Units
+    from: Raw_LB.lbnrhi
+    how: 'Copied'
+  LBNRIND:
+    label: Reference Range Indicator
+    from: Raw_LB.lbresn, Raw_LB.lbnrlo, Raw_LB.lbnrhi
+    how: 'Derived: LOW below the lower limit, HIGH above the upper limit, NORMAL otherwise'
+  LBTOXGR:
+    label: Standard Toxicity Grade
+    from: Raw_LB.toxgrg_nsv
+    how: 'Copied'
+  VISITNUM:
+    label: Visit Number
+    from: Raw_VISIT.visit_dt
+    how: "Derived: the visit's place in the order of first visit dates across the study, as the light ADaM tables have it"
+  VISIT:
+    label: Visit Name
+    from: Raw_LB.visnam
+    how: 'Copied'
+  LBDTC:
+    label: Date/Time of Specimen Collection
+    from: Raw_LB.lb_dt
+    how: 'Copied as ISO 8601 text (sdtm.oak assign_datetime)'
+  LBDY:
+    label: Study Day of Specimen Collection
+    from: Raw_LB.lb_dt, DM.RFSTDTC
+    how: 'Derived (sdtm.oak derive_study_day)'

@@ -61,7 +61,9 @@ export async function startR() {
       ...(read.args.domains.includes('VS')
         ? { vitals: options.files.find((file) => file.path.endsWith('/VS.yaml')).path }
         : {}),
-      ...(read.args.layers.includes('adam') ? { workflows: '/study.builder/workflows' } : {}),
+      ...(read.args.layers.some((id) => ['adam', 'sdtm', 'adam.admiral'].includes(id))
+        ? { workflows: '/study.builder/workflows' }
+        : {}),
       ...(read.args.layers.includes('analysis') ? { kri: '/study.builder/vendor/gsm.kri' } : {}),
       ...(read.args.layers.includes('reporting')
         ? { reporting: '/study.builder/vendor/gsm.reporting' }

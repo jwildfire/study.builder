@@ -648,6 +648,18 @@ export function builderScreen(app) {
       pipe,
       el('p', 'sb-soft', 'Press a layer to leave it out. A layer another is built from stays in.')
     );
+    // The pharmaverse layers, a second line off raw: left out unless pressed.
+    const pharmaverse = el('div', 'sb-pipe');
+    pharmaverse.append(layer('sdtm'), arrow(), layer('adam.admiral'));
+    main.append(
+      el('h3', null, 'Pharmaverse: SDTM and ADaM by sdtm.oak and admiral'),
+      pharmaverse,
+      el(
+        'p',
+        'sb-soft',
+        'Left out unless you press one. Three domains, built off raw beside the layers above: DM, AE and LB, then ADSL, ADAE, ADLB and a Hy’s Law table. The first build with them fetches about 10 MB more.'
+      )
+    );
 
     // The raw domains, as chips.
     const inStudy = new Set(withNeeds([...s.chosen]));

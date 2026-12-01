@@ -1,0 +1,120 @@
+# ADaM lab results table, from SDTM LB and ADSL, with admiral. One row per
+# participant, visit and test. The step calls AdmiralADLB(), in Admiral.R
+# beside this file.
+meta:
+  Type: Admiral
+  ID: ADLB
+  Description: Lab results analysis table, by admiral
+  Priority: 3
+  File: adlb.csv
+  Keys: [USUBJID, LBSEQ]
+  Domain: bds
+spec:
+  SDTM_LB:
+    USUBJID:
+      type: character
+    LBSEQ:
+      type: integer
+    LBTESTCD:
+      type: character
+    LBSTRESN:
+      type: numeric
+    LBDTC:
+      type: character
+  Admiral_ADSL:
+    USUBJID:
+      type: character
+    TRTSDT:
+      type: Date
+steps:
+  - output: Admiral_ADLB
+    name: AdmiralADLB
+    params:
+      dfLB: SDTM_LB
+      dfADSL: Admiral_ADSL
+# Where each column came from. study.builder reads this block; workr does not.
+columns:
+  USUBJID:
+    label: Unique Subject Identifier
+    from: LB.USUBJID
+    how: 'Copied, with every other LB variable'
+  LBSEQ:
+    label: Sequence Number
+    from: LB.LBSEQ
+    how: 'Copied'
+  ADT:
+    label: Analysis Date
+    from: LB.LBDTC
+    how: 'Derived (admiral derive_vars_dt)'
+  ADY:
+    label: Analysis Relative Day
+    from: ADT, ADSL.TRTSDT
+    how: 'Derived (admiral derive_vars_dy)'
+  PARAMCD:
+    label: Parameter Code
+    from: LB.LBTESTCD
+    how: 'Copied'
+  PARAM:
+    label: Parameter
+    from: LB.LBTEST, LB.LBSTRESU
+    how: "The test's name with its unit in brackets"
+  PARCAT1:
+    label: Parameter Category 1
+    from: LB.LBCAT
+    how: 'Copied'
+  AVAL:
+    label: Analysis Value
+    from: LB.LBSTRESN
+    how: 'Copied'
+  AVALC:
+    label: Analysis Value (C)
+    from: LB.LBSTRESC
+    how: 'The character result, for a result that is not a number'
+  ANRLO:
+    label: Analysis Normal Range Lower Limit
+    from: LB.LBSTNRLO
+    how: 'Copied'
+  ANRHI:
+    label: Analysis Normal Range Upper Limit
+    from: LB.LBSTNRHI
+    how: 'Copied'
+  ANRIND:
+    label: Analysis Reference Range Indicator
+    from: AVAL, ANRLO, ANRHI
+    how: 'Derived (admiral derive_var_anrind)'
+  AVISIT:
+    label: Analysis Visit
+    from: LB.VISIT
+    how: 'Copied'
+  AVISITN:
+    label: Analysis Visit (N)
+    from: LB.VISITNUM
+    how: 'Copied'
+  ABLFL:
+    label: Baseline Record Flag
+    from: ADT, ADSL.TRTSDT
+    how: 'Y for the last result on or before day one, for each participant and test (admiral derive_var_extreme_flag)'
+  BASE:
+    label: Baseline Value
+    from: AVAL, ABLFL
+    how: 'The value of the baseline record (admiral derive_var_base)'
+  BNRIND:
+    label: Baseline Reference Range Indicator
+    from: ANRIND, ABLFL
+    how: 'The indicator of the baseline record (admiral derive_var_base)'
+  CHG:
+    label: Change from Baseline
+    from: AVAL, BASE
+    how: 'Derived for a result after day one (admiral derive_var_chg)'
+  PCHG:
+    label: Percent Change from Baseline
+    from: AVAL, BASE
+    how: 'Derived for a result after day one (admiral derive_var_pchg)'
+  R2ANRHI:
+    label: Ratio to Analysis Range Upper Limit
+    from: AVAL, ANRHI
+    how: 'The value over the upper limit of normal (admiral derive_var_analysis_ratio)'
+  ONTRTFL:
+    label: On Treatment Record Flag
+    from: ADT, ADSL.TRTSDT
+    how: 'Y for a result on or after day one'

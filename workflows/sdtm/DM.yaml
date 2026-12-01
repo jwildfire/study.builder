@@ -1,0 +1,100 @@
+# SDTM demographics, from the raw participants table, with sdtm.oak. One row per
+# participant, screened or enrolled. The step calls SdtmDM(), in Sdtm.R beside
+# this file, which names each sdtm.oak call it makes.
+meta:
+  Type: SDTM
+  ID: DM
+  Description: Demographics
+  Priority: 1
+  File: dm.csv
+  Keys: [USUBJID]
+  Domain: subject
+spec:
+  Raw_SUBJ:
+    subjid:
+      type: character
+    studyid:
+      type: character
+    invid:
+      type: character
+    sex:
+      type: character
+    race:
+      type: character
+    arm:
+      type: character
+steps:
+  - output: SDTM_DM
+    name: SdtmDM
+    params:
+      dfRaw: Raw_SUBJ
+# Where each column came from. study.builder reads this block; workr does not.
+columns:
+  STUDYID:
+    label: Study Identifier
+    from: Raw_SUBJ.studyid
+    how: 'Copied (sdtm.oak assign_no_ct)'
+  DOMAIN:
+    label: Domain Abbreviation
+    from:
+    how: 'Set to DM'
+  USUBJID:
+    label: Unique Subject Identifier
+    from: Raw_SUBJ.subjid
+    how: "Copied: the simulator's participant id is already unique"
+  SUBJID:
+    label: Subject Identifier for the Study
+    from: Raw_SUBJ.subjid
+    how: 'Copied'
+  RFSTDTC:
+    label: Subject Reference Start Date/Time
+    from: Raw_SUBJ.firstdosedate
+    how: 'The date of first dose: study days count from it. Empty for a participant who was not dosed'
+  RFXSTDTC:
+    label: Date/Time of First Study Treatment
+    from: Raw_SUBJ.firstdosedate
+    how: 'Copied as ISO 8601 text (sdtm.oak assign_datetime)'
+  RFICDTC:
+    label: Date/Time of Informed Consent
+    from: Raw_SUBJ.enrolldt
+    how: 'The enrollment date, which is the nearest the simulator has to a consent date'
+  SITEID:
+    label: Study Site Identifier
+    from: Raw_SUBJ.invid
+    how: 'Copied'
+  AGE:
+    label: Age
+    from: Raw_SUBJ.agerep
+    how: 'Copied (sdtm.oak assign_no_ct)'
+  AGEU:
+    label: Age Units
+    from:
+    how: 'Set to YEARS'
+  SEX:
+    label: Sex
+    from: Raw_SUBJ.sex
+    how: "Mapped to CDISC's code list C66731 (sdtm.oak assign_ct)"
+  RACE:
+    label: Race
+    from: Raw_SUBJ.race
+    how: "Mapped to CDISC's code list C74457 (sdtm.oak assign_ct)"
+  ARMCD:
+    label: Planned Arm Code
+    from: Raw_SUBJ.arm
+    how: "Derived: the first letters of the arm's words, eight at most; SCRNFAIL for a participant with no arm"
+  ARM:
+    label: Description of Planned Arm
+    from: Raw_SUBJ.arm
+    how: 'Copied; Screen Failure for a participant with no arm'
+  ACTARMCD:
+    label: Actual Arm Code
+    from: Raw_SUBJ.arm, Raw_SUBJ.firstdosedate
+    how: "The planned arm's code for a participant who was dosed; NOTTRT for one enrolled and not dosed"
+  ACTARM:
+    label: Description of Actual Arm
+    from: Raw_SUBJ.arm, Raw_SUBJ.firstdosedate
+    how: 'The planned arm for a participant who was dosed; Not Treated for one enrolled and not dosed'
+  COUNTRY:
+    label: Country
+    from: Raw_SUBJ.country
+    how: 'Copied as the simulator writes it, which is not an ISO 3166 code'

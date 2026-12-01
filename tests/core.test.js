@@ -106,9 +106,16 @@ describe('settings', () => {
       'adam'
     ]);
     expect(readSettings({ layers: [] }).args.layers).toEqual([]);
-    expect(readSettings({ layers: ['sdtm'] }).problems).toEqual([
-      'Not a layer study.builder makes: sdtm.'
+    expect(readSettings({ layers: ['tlf'] }).problems).toEqual([
+      'Not a layer study.builder makes: tlf.'
     ]);
+    // The pharmaverse layers are made only when asked for, and admiral's ADaM brings its SDTM.
+    expect(readSettings({}).args.layers).not.toContain('sdtm');
+    expect(readSettings({ layers: ['adam.admiral'] }).args.layers).toEqual([
+      'sdtm',
+      'adam.admiral'
+    ]);
+    expect(readSettings({ layers: ['adam', 'sdtm'] }).args.layers).toEqual(['adam', 'sdtm']);
   });
 
   it('name every problem, each in a sentence', () => {
@@ -299,9 +306,16 @@ describe('study.builder’s workflows, of every layer', () => {
       'ADaM_ADQS',
       'ADaM_ADSL',
       'ADaM_ADVS',
+      'Admiral_ADAE',
+      'Admiral_ADLB',
+      'Admiral_ADLBHY',
+      'Admiral_ADSL',
       'Analysis_AESummary',
       'Analysis_AESummaryByArm',
-      'Analysis_EfficacySummary'
+      'Analysis_EfficacySummary',
+      'SDTM_AE',
+      'SDTM_DM',
+      'SDTM_LB'
     ]);
     for (const workflow of ownWorkflows) {
       for (const [column, line] of Object.entries(workflow.columns)) {

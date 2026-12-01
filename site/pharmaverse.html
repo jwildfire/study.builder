@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pharmaverse check · study.builder</title>
+    <meta
+      name="description"
+      content="study.builder's SDTM and ADaM steps, run on pharmaverse's example data and compared with what pharmaverse publishes."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./site.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1><a href="./">study.builder</a></h1>
+        <span>v{{version}} · experimental</span>
+        <nav aria-label="study.builder">
+          <a href="./">Home</a>
+          <a href="./studies.html">Study list</a>
+          <a href="./builder.html">Study builder</a>
+          <a href="./study.html">Study viewer</a>
+          <a href="./pharmaverse.html" aria-current="page">Pharmaverse check</a>
+          <a href="https://github.com/jwildfire/study.builder">GitHub</a>
+        </nav>
+      </header>
+
+      <section class="tool">
+        <h2>Pharmaverse check</h2>
+        <p>
+          study.builder can build two more layers when asked: SDTM tables by
+          <a href="https://pharmaverse.github.io/sdtm.oak/">sdtm.oak</a> (DM, AE, LB) and ADaM
+          tables by <a href="https://pharmaverse.github.io/admiral/">admiral</a> off that SDTM
+          (ADSL, ADAE, ADLB and ADLBHY, admiral's Hy's Law table). This page is the check of the
+          code that makes them.
+        </p>
+        <p>
+          The same functions are run on pharmaverse's own example inputs, and what comes out is
+          compared, with <a href="https://gowerc.github.io/diffdf/">diffdf</a>, with what
+          pharmaverse publishes. Only the variables both tables have are compared, on the rows both
+          have. Every variable that differs is listed with the reason. No one has reviewed these
+          tables for a submission: it is a light form, for charts and for teaching.
+        </p>
+        <p class="next">
+          To build a study with these layers, press SDTM or ADaM (admiral) in the
+          <a href="./builder.html">study builder</a>.
+        </p>
+      </section>
+
+      <style>
+        .pv table {
+          border-collapse: collapse;
+          width: 100%;
+          margin: 0.5rem 0 1.5rem;
+          font-size: 0.9rem;
+        }
+        .pv th,
+        .pv td {
+          text-align: left;
+          padding: 0.3rem 0.6rem 0.3rem 0;
+          border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+          vertical-align: top;
+        }
+        .pv td.n,
+        .pv th.n {
+          text-align: right;
+          font-variant-numeric: tabular-nums;
+          white-space: nowrap;
+        }
+        .pv h3 {
+          margin: 1.75rem 0 0.25rem;
+        }
+        .pv .soft {
+          opacity: 0.75;
+        }
+        .pv .scroll {
+          overflow-x: auto;
+        }
+        .pv details {
+          margin: 0.25rem 0 1rem;
+        }
+        .pv code {
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: 0.85em;
+        }
+      </style>
+      <div id="pharmaverse" class="pv"><p class="soft">Reading the check…</p></div>
+      <noscript>This page needs JavaScript to show the check.</noscript>
+      <script>
+        (async () => {
+          const host = document.getElementById('pharmaverse');
+          const el = (tag, text, cls) => {
+            const e = document.createElement(tag);
+            if (text !== undefined) e.textContent = text;
+            if (cls) e.className = cls;
+            return e;
+          };
+          const table = (head, rows) => {
+            const wrap = el('div', undefined, 'scroll'),
+              t = el('table'),
+              h = el('tr');
+            head.forEach((c) => h.append(el('th', c.label, c.n ? 'n' : '')));
+            t.append(h);
+            rows.forEach((r) => {
+              const tr = el('tr');
+              r.forEach((v, i) => tr.append(el('td', String(v), head[i].n ? 'n' : '')));
+              t.append(tr);
+            });
+            wrap.append(t);
+            return wrap;
+          };
+          let report;
+          try {
+            report = await (await fetch('./pharmaverse-check.json')).json();
+          } catch (e) {
+            host.replaceChildren(el('p', 'The check could not be read.'));
+            return;
+          }
+          host.replaceChildren();
+          host.append(el('h3', 'At a glance'));
+          host.append(
+            table(
+              [
+                { label: 'Table' },
+                { label: 'Made by' },
+                { label: 'Compared with' },
+                { label: 'Rows compared', n: 1 },
+                { label: 'Variables compared', n: 1 },
+                { label: 'The same on every row', n: 1 },
+                { label: 'Differ', n: 1 }
+              ],
+              report.tables.map((t) => {
+                const d = t.variables.filter((v) => v.differ > 0).length;
+                return [
+                  t.id,
+                  t.made_by,
+                  t.against,
+                  t.rows_compared.toLocaleString('en-US'),
+                  t.variables.length,
+                  t.variables.length - d,
+                  d
+                ];
+              })
+            )
+          );
+          host.append(
+            el(
+              'p',
+              'Made with ' + report.packages.map((p) => p.name + ' ' + p.version).join(', ') + '.',
+              'soft'
+            )
+          );
+          for (const t of report.tables) {
+            host.append(el('h3', t.id));
+            const said = [
+              t.made_by + ', compared with ' + t.against + '.',
+              'Rows: ' +
+                t.rows_mine.toLocaleString('en-US') +
+                ' made here, ' +
+                t.rows_theirs.toLocaleString('en-US') +
+                ' in pharmaverse’s, ' +
+                t.rows_compared.toLocaleString('en-US') +
+                ' matched on ' +
+                t.keys.join(', ') +
+                '.'
+            ];
+            if (t.rows_only_mine || t.rows_only_theirs)
+              said.push(
+                t.rows_only_mine.toLocaleString('en-US') +
+                  ' made here have no match, and ' +
+                  t.rows_only_theirs.toLocaleString('en-US') +
+                  ' of pharmaverse’s have none.'
+              );
+            if (t.note) said.push(t.note);
+            host.append(el('p', said.join(' ')));
+            const differing = t.variables.filter((v) => v.differ > 0);
+            if (differing.length)
+              host.append(
+                table(
+                  [
+                    { label: 'Variable that differs' },
+                    { label: 'Rows', n: 1 },
+                    { label: 'Why' },
+                    { label: 'An example' }
+                  ],
+                  differing.map((v) => [
+                    v.variable,
+                    v.differ.toLocaleString('en-US') + ' of ' + v.rows.toLocaleString('en-US'),
+                    v.why || 'Not explained',
+                    v.example
+                  ])
+                )
+              );
+            else host.append(el('p', 'No variable differs.'));
+            const same = el('details');
+            same.append(
+              el(
+                'summary',
+                t.variables.length - differing.length + ' variables the same on every row'
+              )
+            );
+            same.append(
+              el(
+                'p',
+                t.variables
+                  .filter((v) => !v.differ)
+                  .map((v) => v.variable)
+                  .join(', ')
+              )
+            );
+            host.append(same);
+            if (t.not_made_here.length) {
+              const not = el('details');
+              not.append(
+                el(
+                  'summary',
+                  t.not_made_here.length + ' variables pharmaverse has that are not made here'
+                )
+              );
+              not.append(el('p', t.not_made_here.join(', ')));
+              host.append(not);
+            }
+          }
+          host.append(el('h3', 'What is not checked'));
+          const ul = el('ul');
+          [
+            'LB at the SDTM step: pharmaverse’s raw example data has no labs. The lab tables are checked from SDTM onward.',
+            'A study’s own tables: the check is of the code, on pharmaverse’s data. A simulated study has fewer variables than pharmaverse’s, since the simulator has no exposure, disposition or death data.',
+            'define.xml, transport files, supplemental qualifiers, tables and listings: none is made.'
+          ].forEach((x) => ul.append(el('li', x)));
+          host.append(ul);
+        })();
+      </script>
+
+      <footer>
+        Everything runs in this browser, and no study data is sent anywhere; building a study
+        downloads R and its packages from webr.r-wasm.org and repo.r-wasm.org. Data is simulated by
+        <a href="https://github.com/jwildfire/gsm.datasim/tree/safety-results-2.1"
+          >a modified copy</a
+        >
+        of <a href="https://github.com/Gilead-Public/gsm.datasim">gsm.datasim</a> 2.1.0: the
+        additions are not Gilead's. Example protocols: content based on
+        <a href="https://github.com/cdisc-org/DDF-RA">DDF-RA (GitHub)</a>, used under the
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a> licence, read and cut
+        down here.
+      </footer>
+    </main>
+  </body>
+</html>

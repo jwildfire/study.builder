@@ -173,7 +173,8 @@ export const DOMAINS = Object.freeze(
 
 /**
  * The layers of a study. Raw is the root: every other layer is built off it by
- * workflows. `optional` layers are made unless the caller says otherwise.
+ * workflows. `optional` layers are made unless the caller says otherwise,
+ * but for one marked `standard: false`, which is made only when asked for.
  */
 export const LAYERS = Object.freeze([
   Object.freeze({
@@ -196,6 +197,23 @@ export const LAYERS = Object.freeze([
     about:
       'Analysis-ready tables for charts of participants, by study.builder’s workflows. Each column says where it came from.',
     optional: true
+  }),
+  Object.freeze({
+    id: 'sdtm',
+    label: 'SDTM',
+    about:
+      'Tabulation tables by pharmaverse’s sdtm.oak: DM, AE and LB, from the raw tables. A light form, made only when asked for; it fetches sdtm.oak the first time.',
+    optional: true,
+    standard: false
+  }),
+  Object.freeze({
+    id: 'adam.admiral',
+    label: 'ADaM (admiral)',
+    about:
+      'Analysis tables by pharmaverse’s admiral, off that SDTM: ADSL, ADAE, ADLB and its Hy’s Law table. They sit beside the ADaM layer and replace nothing in it. Made only when asked for.',
+    optional: true,
+    standard: false,
+    needs: Object.freeze(['sdtm'])
   }),
   Object.freeze({
     id: 'analysis',
@@ -239,7 +257,7 @@ export function withLayerNeeds(chosen) {
 
 /** The layers built off raw unless the caller says otherwise. */
 export const DEFAULT_LAYERS = Object.freeze(
-  LAYERS.filter((layer) => layer.optional).map((layer) => layer.id)
+  LAYERS.filter((layer) => layer.optional && layer.standard !== false).map((layer) => layer.id)
 );
 
 /** The standard files that can be made, with the domain each is made from. */

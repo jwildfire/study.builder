@@ -1,0 +1,61 @@
+# ADaM table for Hy's Law, from ADLB, by admiral's own template
+# (inst/templates/ad_adlbhy.R). It holds each ALT, AST and bilirubin result
+# with a flag for a rise (ALT or AST at least 3 times the upper limit of
+# normal; bilirubin at least 2 times), and one row per participant, PARAMCD
+# HYSLAW, that is Y when an enzyme rise was followed within 14 days by a
+# bilirubin rise. The step calls AdmiralADLBHY(), in Admiral.R beside this file.
+meta:
+  Type: Admiral
+  ID: ADLBHY
+  Description: Lab analysis table for Hy's Law, by admiral
+  Priority: 4
+  File: adlbhy.csv
+  Keys: [USUBJID, PARAMCD, LBSEQ]
+  Domain: bds
+spec:
+  Admiral_ADLB:
+    USUBJID:
+      type: character
+    PARAMCD:
+      type: character
+    AVAL:
+      type: numeric
+    ANRHI:
+      type: numeric
+    ADT:
+      type: Date
+steps:
+  - output: Admiral_ADLBHY
+    name: AdmiralADLBHY
+    params:
+      dfADLB: Admiral_ADLB
+# Where each column came from. study.builder reads this block; workr does not.
+columns:
+  USUBJID:
+    label: Unique Subject Identifier
+    from: ADLB.USUBJID
+    how: 'Copied'
+  LBSEQ:
+    label: Sequence Number
+    from: ADLB.LBSEQ
+    how: "Copied; empty for the participant's HYSLAW row"
+  PARAMCD:
+    label: Parameter Code
+    from: ADLB.PARAMCD
+    how: "ALT, AST or BILI, copied; HYSLAW for the participant's row"
+  PARAM:
+    label: Parameter
+    from: ADLB.PARAM
+    how: 'Copied; for HYSLAW, what the flag means'
+  CRIT1:
+    label: Analysis Criterion 1
+    from: PARAMCD
+    how: 'Which rise the flag is for'
+  CRIT1FL:
+    label: Criterion 1 Evaluation Result Flag
+    from: AVAL, ANRHI
+    how: 'Y when the value is at least 3 times the upper limit (ALT, AST) or 2 times (bilirubin), N otherwise (admiral derive_vars_crit_flag)'
+  AVALC:
+    label: Analysis Value (C)
+    from: CRIT1FL
+    how: 'For HYSLAW: Y when an ALT or AST rise was followed within 14 days by a bilirubin rise (admiral derive_vars_joined, derive_param_exist_flag)'

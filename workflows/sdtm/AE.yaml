@@ -1,0 +1,93 @@
+# SDTM adverse events, from the raw adverse events table, with sdtm.oak. One row
+# per event. The step calls SdtmAE(), in Sdtm.R beside this file.
+meta:
+  Type: SDTM
+  ID: AE
+  Description: Adverse events
+  Priority: 2
+  File: ae.csv
+  Keys: [USUBJID, AESEQ]
+  Domain: events
+spec:
+  Raw_AE:
+    subjid:
+      type: character
+    mdrpt_nsv:
+      type: character
+    mdrsoc_nsv:
+      type: character
+    aeser:
+      type: character
+  SDTM_DM:
+    USUBJID:
+      type: character
+    RFSTDTC:
+      type: character
+steps:
+  - output: SDTM_AE
+    name: SdtmAE
+    params:
+      dfRaw: Raw_AE
+      dfDM: SDTM_DM
+# Where each column came from. study.builder reads this block; workr does not.
+columns:
+  STUDYID:
+    label: Study Identifier
+    from: Raw_AE.studyid
+    how: 'Copied'
+  DOMAIN:
+    label: Domain Abbreviation
+    from:
+    how: 'Set to AE'
+  USUBJID:
+    label: Unique Subject Identifier
+    from: Raw_AE.subjid
+    how: 'Copied'
+  AESEQ:
+    label: Sequence Number
+    from: Raw_AE.aest_dt
+    how: "Derived: the event's place among the participant's events, by start date and term (sdtm.oak derive_seq)"
+  AETERM:
+    label: Reported Term for the Adverse Event
+    from: Raw_AE.mdrpt_nsv
+    how: 'Copied: the simulator has the coded term only'
+  AEDECOD:
+    label: Dictionary-Derived Term
+    from: Raw_AE.mdrpt_nsv
+    how: 'Copied'
+  AEBODSYS:
+    label: Body System or Organ Class
+    from: Raw_AE.mdrsoc_nsv
+    how: 'Copied'
+  AESER:
+    label: Serious Event
+    from: Raw_AE.aeser
+    how: "Mapped to CDISC's code list C66742 (sdtm.oak assign_ct)"
+  AEREL:
+    label: Causality
+    from: Raw_AE.aerel
+    how: 'Copied: Y or N, as the simulator has it'
+  AETOXGR:
+    label: Standard Toxicity Grade
+    from: Raw_AE.aetoxgr
+    how: 'Copied'
+  AESTDTC:
+    label: Start Date/Time of Adverse Event
+    from: Raw_AE.aest_dt
+    how: 'Copied as ISO 8601 text (sdtm.oak assign_datetime)'
+  AEENDTC:
+    label: End Date/Time of Adverse Event
+    from: Raw_AE.aeen_dt, Raw_AE.aeongo
+    how: 'Copied as ISO 8601 text; empty for an event still going on'
+  AESTDY:
+    label: Study Day of Start of Adverse Event
+    from: Raw_AE.aest_dt, DM.RFSTDTC
+    how: 'Derived (sdtm.oak derive_study_day); empty for a participant who was not dosed'
+  AEENDY:
+    label: Study Day of End of Adverse Event
+    from: Raw_AE.aeen_dt, DM.RFSTDTC
+    how: 'Derived (sdtm.oak derive_study_day)'
+  AEENRTPT:
+    label: End Relative to Reference Time Point
+    from: Raw_AE.aeongo
+    how: 'ONGOING for an event still going on'
