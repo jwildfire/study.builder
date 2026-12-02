@@ -65,6 +65,10 @@ export const GSM_FILES = [
   "vendor/gsm.kri/workflow/2_metrics/kri0005.yaml",
   "vendor/gsm.kri/workflow/2_metrics/kri0006.yaml",
   "vendor/gsm.kri/workflow/2_metrics/kri0007.yaml",
+  "vendor/gsm.kri/workflow/2_metrics/kri0008.yaml",
+  "vendor/gsm.kri/workflow/2_metrics/kri0009.yaml",
+  "vendor/gsm.kri/workflow/2_metrics/kri0010.yaml",
+  "vendor/gsm.kri/workflow/2_metrics/kri0011.yaml",
   "vendor/gsm.kri/workflow/2_metrics/kri0012.yaml",
   "vendor/gsm.kri/R/util-Report.R",
   "vendor/gsm.reporting/workflow/3_reporting/Results.yaml",
@@ -101,7 +105,7 @@ export const WORKFLOW_HELPERS = [
 ];
 
 /** A stamp of every file R fetches: it changes when any of them does. */
-export const FILES_STAMP = "6e8573562300";
+export const FILES_STAMP = "7337bd33b481";
 
 /** What each copy was copied from. */
 export const COPIED_FROM = {

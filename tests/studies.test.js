@@ -39,7 +39,7 @@ describe('the studies feed', () => {
     // Every entry is a configuration; a build is a fact on some of them.
     // Every ready-made one has its build kept: five from settings, five on a protocol.
     expect(FEED.studies.filter((entry) => entry.build).map((entry) => entry.kind)).toEqual([
-      ...Array(5).fill('settings'),
+      ...Array(6).fill('settings'),
       ...Array(5).fill('protocol')
     ]);
     // A protocol's saved study is simulated, and its name says so.
@@ -108,7 +108,7 @@ describe('the studies feed', () => {
     expect(got.map((entry) => entry.kind)).toEqual(Array(5).fill('protocol'));
     const built = await listStudies('x', { fetch: async () => answer(FEED), built: true });
     expect(built.map((entry) => entry.id)).toEqual(FEED.studies.map((entry) => entry.id));
-    expect(built).toHaveLength(10);
+    expect(built).toHaveLength(11);
     await expect(
       listStudies('x', { fetch: async () => ({ ok: false, status: 404 }) })
     ).rejects.toThrow(/could not be fetched: the page answered 404/);
@@ -225,7 +225,7 @@ describe('the study picker', () => {
     expect(document.querySelector('[role=status]').textContent).toBe('Fetching the studies…');
     await handle.ready;
     expect(fetched).toHaveBeenCalledWith('https://example.org/sb/studies/index.json');
-    expect(handle.studies().map((entry) => entry.mark)).toEqual(Array(10).fill('Data ready'));
+    expect(handle.studies().map((entry) => entry.mark)).toEqual(Array(11).fill('Data ready'));
     handle.destroy();
     const none = mountPicker('#p', { fetch: async () => ({ ok: false, status: 500 }) });
     await none.ready;

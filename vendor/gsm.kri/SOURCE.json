@@ -51,6 +51,30 @@
       "bytes": 2386
     },
     {
+      "file": "workflow/2_metrics/kri0008.yaml",
+      "source": "inst/workflow/2_metrics/kri0008.yaml",
+      "sha256": "56f384ed740b49b357a899de84821821cdf976fb3fff9dfe23ddbf3a224b302d",
+      "bytes": 2360
+    },
+    {
+      "file": "workflow/2_metrics/kri0009.yaml",
+      "source": "inst/workflow/2_metrics/kri0009.yaml",
+      "sha256": "b08eda9c62e4978456f6cb91088452ba2663e8e3c7d535ead011c7269962fb98",
+      "bytes": 2574
+    },
+    {
+      "file": "workflow/2_metrics/kri0010.yaml",
+      "source": "inst/workflow/2_metrics/kri0010.yaml",
+      "sha256": "3e7caa20449a1af6a7542ab70fb95efd1e557a588f184e69be9c2d97249e7f49",
+      "bytes": 2308
+    },
+    {
+      "file": "workflow/2_metrics/kri0011.yaml",
+      "source": "inst/workflow/2_metrics/kri0011.yaml",
+      "sha256": "342c718a4e458327d0eff5741e3615fcabeae4781003688878f109bf1eb432c2",
+      "bytes": 2298
+    },
+    {
       "file": "workflow/2_metrics/kri0012.yaml",
       "source": "inst/workflow/2_metrics/kri0012.yaml",
       "sha256": "cbd774c1c967daffd3fadc352d83bd3d1372351e42a524f56a342f32279d0bc6",

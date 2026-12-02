@@ -637,6 +637,30 @@ check(
   reportingOnly.layers[3].tables.map((table) => table.id).join(' ')
 );
 
+// With data queries, data entry and data changes, gsm's four data quality metrics run beside the other eight.
+const monitoring = await build({
+  participants: 60,
+  sites: 6,
+  months: 4,
+  seed: 1,
+  domains: ['VISIT', 'AE', 'LB', 'PD', 'STUDCOMP', 'SDRGCOMP', 'QUERY', 'DATAENT', 'DATACHG']
+});
+const monitored = monitoring.layers[3].tables
+  .filter((table) => /^kri\d+$/.test(table.id))
+  .map((table) => table.id);
+check(
+  'a study with queries, data entry and data changes has all twelve site metrics, the four data quality ones among them',
+  monitored.length === 12 &&
+    ['kri0008', 'kri0009', 'kri0010', 'kri0011'].every((id) => monitored.includes(id)),
+  monitored.join(' ')
+);
+check(
+  'the query rate counts queries over data points, read from the mapped tables',
+  monitoring.table('analysis', 'kri0008').made.from.join().includes('QUERY') &&
+    monitoring.table('analysis', 'kri0008').made.from.join().includes('DATACHG'),
+  monitoring.table('analysis', 'kri0008').made.from.join()
+);
+
 // 5. R refuses what the page refuses.
 let refused = '';
 try {

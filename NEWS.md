@@ -1,3 +1,12 @@
+# study.builder v0.8.0
+
+gsm's four data quality metrics, and a ready-made study that holds them. No other saved study changed: same keys, same checksums.
+
+- **Twelve site metrics, where there were eight.** Query rate, delayed query resolution, delayed data entry and data change rate are added (`kri0008` to `kri0011`). They are gsm.kri v1.7.0's own workflow files, copied byte for byte. A metric runs when the study has the tables it reads, so these four run only in a study built with data queries, data entry and data changes; any other study still gets eight.
+- **A study for monitoring (`cdisc-pilot-monitoring`).** The CDISC pilot protocol's design and seed, with those three tables: 7,072 queries, 28,288 data entry rows and 113,152 data changes. All twelve metrics run at each of its 7 monthly snapshots. The file is 5.8 MB, against 2.3 MB for the pilot protocol study.
+- **It is not the pilot protocol study with tables added.** The extra tables change what the simulator draws, so its sites and participants are different ones. Anything that names the pilot protocol study by its key is unaffected.
+- **Read this before using the four new metrics.** The simulator makes these three tables alike at every site: the query rate is exactly 6.25% everywhere, and no site is flagged on any of the four at any snapshot. They show that the workflows run. They do not yet show a site that stands out, and their levels are not lifelike (about three queries in four are counted as open over 30 days).
+
 # study.builder v0.7.2
 
 The ten ready-made studies, built again. No row, column or key changed.
