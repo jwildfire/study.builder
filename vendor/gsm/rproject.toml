@@ -1,0 +1,16 @@
+[project]
+name = "library"
+r_version = "4.4"
+
+repositories = [
+    {alias = "PPM", url = "https://packagemanager.posit.co/cran/latest"}
+]
+
+dependencies = [
+    { name = "gsm.core", git = "https://github.com/Gilead-Public/gsm.core.git", commit = "1b851ab45c15acbcccd38e087676c252a3465852" },
+    { name = "gsm.mapping", git = "https://github.com/Gilead-Public/gsm.mapping.git", commit = "25d6a082da95f2675fb8980b5ab6cfd51d634fd1" },
+    { name = "gsm.kri", git = "https://github.com/Gilead-Public/gsm.kri.git", commit = "470b1d8e79ffc9860f3d061204c7f05da7695c4e" },
+    { name = "gsm.reporting", git = "https://github.com/Gilead-Public/gsm.reporting.git", commit = "b3fa1339f900c5093a1e6553bdf4892d608fe389" },
+    { name = "gsm.qtl", git = "https://github.com/Gilead-Public/gsm.qtl.git", commit = "10d61781495e7b15231860b2f7879c6e00b792d0" }
+]
+

@@ -1,0 +1,4405 @@
+{
+  "about": "Every workflow in vendor/gsm/workflows, one row each. Written by scripts/gsm-manifest.R; do not edit. browser_r is read from the functions a workflow names, not from a run.",
+  "cut": "2026-12-01",
+  "with": {
+    "package": "workr",
+    "version": "1.1.0",
+    "how": "R/snapshot.R, R/utils-github.R, R/utils-toml.R and R/utils-workflows.R evaluated from a checkout; workr was not installed"
+  },
+  "packages": [
+    {
+      "org": "Gilead-Public",
+      "package": "gsm.core",
+      "version": "1.3.1",
+      "repository": "https://github.com/Gilead-Public/gsm.core",
+      "url": "https://github.com/Gilead-Public/gsm.core/archive/1b851ab45c15acbcccd38e087676c252a3465852.tar.gz",
+      "sha": "1b851ab45c15acbcccd38e087676c252a3465852"
+    },
+    {
+      "org": "Gilead-Public",
+      "package": "gsm.mapping",
+      "version": "1.1.6",
+      "repository": "https://github.com/Gilead-Public/gsm.mapping",
+      "url": "https://github.com/Gilead-Public/gsm.mapping/archive/25d6a082da95f2675fb8980b5ab6cfd51d634fd1.tar.gz",
+      "sha": "25d6a082da95f2675fb8980b5ab6cfd51d634fd1"
+    },
+    {
+      "org": "Gilead-Public",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "repository": "https://github.com/Gilead-Public/gsm.kri",
+      "url": "https://github.com/Gilead-Public/gsm.kri/archive/470b1d8e79ffc9860f3d061204c7f05da7695c4e.tar.gz",
+      "sha": "470b1d8e79ffc9860f3d061204c7f05da7695c4e"
+    },
+    {
+      "org": "Gilead-Public",
+      "package": "gsm.reporting",
+      "version": "1.1.7",
+      "repository": "https://github.com/Gilead-Public/gsm.reporting",
+      "url": "https://github.com/Gilead-Public/gsm.reporting/archive/b3fa1339f900c5093a1e6553bdf4892d608fe389.tar.gz",
+      "sha": "b3fa1339f900c5093a1e6553bdf4892d608fe389"
+    },
+    {
+      "org": "Gilead-Public",
+      "package": "gsm.qtl",
+      "version": "1.4.0",
+      "repository": "https://github.com/Gilead-Public/gsm.qtl",
+      "url": "https://github.com/Gilead-Public/gsm.qtl/archive/10d61781495e7b15231860b2f7879c6e00b792d0.tar.gz",
+      "sha": "10d61781495e7b15231860b2f7879c6e00b792d0"
+    }
+  ],
+  "read_for_browser_r": {
+    "built": [
+      {
+        "package": "workr",
+        "version": "1.1.0"
+      },
+      {
+        "package": "gsm.core",
+        "version": "1.3.1"
+      },
+      {
+        "package": "gsm.mapping",
+        "version": "1.1.6"
+      },
+      {
+        "package": "gsm.reporting",
+        "version": "1.1.7"
+      }
+    ],
+    "with_r": [
+      "base",
+      "stats",
+      "utils",
+      "methods"
+    ],
+    "with_gsm_core": [
+      "dplyr",
+      "tidyr",
+      "purrr"
+    ],
+    "copied_r": [
+      {
+        "file": "vendor/gsm.kri/R/util-Report.R",
+        "sha256": "e361f682d3738e76c0f99f140306a0390b34bcd4a22b8f44b561f1b7c7331815"
+      }
+    ]
+  },
+  "outside": [
+    {
+      "copy": "vendor/gsm.mapping-vitals/workflow/1_mappings/VS.yaml",
+      "from": "gsm.mapping v1.3.0",
+      "why": "The vital signs mapping first appears in gsm.mapping 1.2.0; the manifest's gsm.mapping is 1.1.6, the one built for browser R."
+    }
+  ],
+  "workflows": [
+    {
+      "file": "0_other/disc_reasons.yaml",
+      "phase": "0_other",
+      "package": "gsm.qtl",
+      "version": "1.4.0",
+      "id": "disc_reasons",
+      "type": "additional mapping",
+      "level": null,
+      "name": null,
+      "abbreviation": null,
+      "active": true,
+      "reads": [],
+      "raw": [],
+      "writes": "additional mapping_disc_reasons",
+      "calls": [
+        {
+          "function": "c",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "0c63b8b182c73ce83f85eb33aff1fbbebb4261a762ca7ff3f492a788cf6ed589",
+      "bytes": 398,
+      "source_sha256": "89daede52a03b25e5051569bf365a93e9681b906b3ddacc1a373fdd4b107c36b",
+      "source_bytes": 397
+    },
+    {
+      "file": "1_mappings/AE.yaml",
+      "phase": "1_mappings",
+      "package": "gsm.mapping",
+      "version": "1.1.6",
+      "id": "AE",
+      "type": "Mapped",
+      "level": null,
+      "name": "Adverse Event Data Mapping",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Raw_AE",
+          "columns": [
+            "studyid",
+            "subjid",
+            "aeser",
+            "aest_dt",
+            "aeen_dt",
+            "mdrpt_nsv",
+            "mdrsoc_nsv",
+            "aetoxgr",
+            "aeongo",
+            "aerel",
+            "mincreated_dts"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_AE"
+      ],
+      "writes": "Mapped_AE",
+      "calls": [
+        {
+          "function": "=",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "c85e607bca52277ed99f5c8924673fe50f6d84fd59cdbf13e364af8b8a12e9e2",
+      "bytes": 574,
+      "source_sha256": "83f40131a96dcc3b0bcf2a4e04cfb358e4ac278d9b03a705239b4c0e80069e4e",
+      "source_bytes": 573
+    },
+    {
+      "file": "1_mappings/AntiCancer.yaml",
+      "phase": "1_mappings",
+      "package": "gsm.mapping",
+      "version": "1.1.6",
+      "id": "AntiCancer",
+      "type": "Mapped",
+      "level": null,
+      "name": "Anti-Cancer Data Mapping",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Raw_AntiCancer",
+          "columns": [
+            "studyid",
+            "subjid",
+            "cmtrt",
+            "cmst_dt"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_AntiCancer"
+      ],
+      "writes": "Mapped_AntiCancer",
+      "calls": [
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "c573e683602f418522719b4044ed2c7ca63f9d95afcbf77a33ccb5186d61ef9b",
+      "bytes": 526,
+      "source_sha256": "6b3b68333abaa868c7ba1e583c57e7b4f3ac2bb0a1a454017fd9a2cd646b2b4b",
+      "source_bytes": 525
+    },
+    {
+      "file": "1_mappings/Baseline.yaml",
+      "phase": "1_mappings",
+      "package": "gsm.mapping",
+      "version": "1.1.6",
+      "id": "Baseline",
+      "type": "Mapped",
+      "level": null,
+      "name": "Baseline Data Mapping",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Raw_Baseline",
+          "columns": [
+            "studyid",
+            "subjid",
+            "scan_dt"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_Baseline"
+      ],
+      "writes": "Mapped_Baseline",
+      "calls": [
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "234c69b0ccf2259387e8222cd870e0d7c63d8a704166c3bdbc1e7fdad4b4e3bf",
+      "bytes": 404,
+      "source_sha256": "8ee0eac31578e5ecf9c9659d489b7ffc7ccdf6c1bea036637c5ed136152206ab",
+      "source_bytes": 403
+    },
+    {
+      "file": "1_mappings/Consents.yaml",
+      "phase": "1_mappings",
+      "package": "gsm.mapping",
+      "version": "1.1.6",
+      "id": "Consents",
+      "type": "Mapped",
+      "level": null,
+      "name": "Consent Data Mapping",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Raw_Consents",
+          "columns": [
+            "studyid",
+            "subjid",
+            "cons_dt",
+            "constype",
+            "conscat"
+          ]
+        },
+        {
+          "table": "Mapped_STUDCOMP",
+          "columns": [
+            "studyid",
+            "invid",
+            "subjid",
+            "compyn",
+            "compreas",
+            "mincreated_dts"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_Consents",
+        "Raw_STUDCOMP"
+      ],
+      "writes": "Mapped_Consents",
+      "calls": [
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "complete_consents",
+          "package": "gsm.endpoints"
+        }
+      ],
+      "browser_r": {
+        "runs": "no",
+        "why": "It calls gsm.endpoints::complete_consents. gsm.endpoints is not built for browser R."
+      },
+      "sha256": "e7eea7b93b157ebb49620e2580350e15d13dac42a40bb0769326ace5d29ed472",
+      "bytes": 932,
+      "source_sha256": "9c33b93acdef92eb5c958926efe5ab3b04a44ed97dafda0029f5209b74f6f312",
+      "source_bytes": 931
+    },
+    {
+      "file": "1_mappings/COUNTRY.yaml",
+      "phase": "1_mappings",
+      "package": "gsm.mapping",
+      "version": "1.1.6",
+      "id": "COUNTRY",
+      "type": "Mapped",
+      "level": null,
+      "name": "Country Data Mapping",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "studyid",
+            "country",
+            "invid",
+            "subjid"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_SUBJ"
+      ],
+      "writes": "Mapped_COUNTRY",
+      "calls": [
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "MakeLongMeta",
+          "package": "gsm.mapping"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "3b5b99eebda03cc42a8aa24269bf519d798b2d23d585e1dce350110f2107a96d",
+      "bytes": 636,
+      "source_sha256": "70e4d86db8b9821d36059f5cb4d0035d389645e3a9821b7c323dd8138deacee6",
+      "source_bytes": 635
+    },
+    {
+      "file": "1_mappings/DATACHG.yaml",
+      "phase": "1_mappings",
+      "package": "gsm.mapping",
+      "version": "1.1.6",
+      "id": "DATACHG",
+      "type": "Mapped",
+      "level": null,
+      "name": "Data Changes Data Mapping",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Raw_DATACHG",
+          "columns": [
+            "studyid",
+            "subject_nsv",
+            "n_changes",
+            "visit_date"
+          ]
+        },
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "studyid",
+            "subjid",
+            "subject_nsv"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_DATACHG",
+        "Raw_SUBJ"
+      ],
+      "writes": "Mapped_DATACHG",
+      "calls": [
+        {
+          "function": "select",
+          "package": "dplyr"
+        },
+        {
+          "function": "left_join",
+          "package": "dplyr"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "4596560c84be7ab876bcc7305e3b645447dfcb6540b4df8587caa67c44ca4141",
+      "bytes": 787,
+      "source_sha256": "530d0d0df90b30b8a04637d0dbe6b8c7b9a909f76ea62d67016f5cd403323a25",
+      "source_bytes": 786
+    },
+    {
+      "file": "1_mappings/DATAENT.yaml",
+      "phase": "1_mappings",
+      "package": "gsm.mapping",
+      "version": "1.1.6",
+      "id": "DATAENT",
+      "type": "Mapped",
+      "level": null,
+      "name": "Data Entry Data Mapping",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Raw_DATAENT",
+          "columns": [
+            "studyid",
+            "subject_nsv",
+            "data_entry_lag",
+            "visit_date"
+          ]
+        },
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "studyid",
+            "subjid",
+            "subject_nsv"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_DATAENT",
+        "Raw_SUBJ"
+      ],
+      "writes": "Mapped_DATAENT",
+      "calls": [
+        {
+          "function": "select",
+          "package": "dplyr"
+        },
+        {
+          "function": "left_join",
+          "package": "dplyr"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "793b74a3f7e12b9b2c4c01494a6d99e602b48753c949b735fdf57622f7a9219c",
+      "bytes": 790,
+      "source_sha256": "66f956a566bc2ada4915ee7ca1b7f2e9231808295d9213dc83ba1492d8d14103",
+      "source_bytes": 789
+    },
+    {
+      "file": "1_mappings/Death.yaml",
+      "phase": "1_mappings",
+      "package": "gsm.mapping",
+      "version": "1.1.6",
+      "id": "Death",
+      "type": "Mapped",
+      "level": null,
+      "name": "Death Data Mapping",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Raw_Death",
+          "columns": [
+            "studyid",
+            "subjid",
+            "death_dt",
+            "deathcls"
+          ]
+        },
+        {
+          "table": "Mapped_STUDCOMP",
+          "columns": [
+            "studyid",
+            "invid",
+            "subjid",
+            "compyn",
+            "compreas",
+            "mincreated_dts"
+          ]
+        },
+        {
+          "table": "Mapped_OverallResponse",
+          "columns": [
+            "studyid",
+            "subjid",
+            "response_folder",
+            "ovrlresp",
+            "rs_dt"
+          ]
+        },
+        {
+          "table": "Mapped_Randomization",
+          "columns": [
+            "studyid",
+            "subjid",
+            "rgmn_dt"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_Death",
+        "Raw_OverallResponse",
+        "Raw_Randomization",
+        "Raw_STUDCOMP"
+      ],
+      "writes": "Mapped_Death",
+      "calls": [
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "complete_death",
+          "package": "gsm.mapping"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "75a9673d1d0d9ce2bb9daa4d0732a537bfdbdb9f5ec013fbd4efe3e4aae1894b",
+      "bytes": 1252,
+      "source_sha256": "fe5c5f42f5ba24b0b618f5bf5e14e710c7a439d3b791183346fa902a8ed1f3c5",
+      "source_bytes": 1251
+    },
+    {
+      "file": "1_mappings/ENROLL.yaml",
+      "phase": "1_mappings",
+      "package": "gsm.mapping",
+      "version": "1.1.6",
+      "id": "ENROLL",
+      "type": "Mapped",
+      "level": null,
+      "name": "Enrollment Data Mapping",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Raw_ENROLL",
+          "columns": [
+            "studyid",
+            "invid",
+            "country",
+            "subjid",
+            "subjectid",
+            "enrollyn",
+            "enroll_dt"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_ENROLL"
+      ],
+      "writes": "Mapped_ENROLL",
+      "calls": [
+        {
+          "function": "=",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "c727ce87e0f52f70403b31c78921a7f5fc6ad9be6853fe7adf843d60bb4c46c6",
+      "bytes": 454,
+      "source_sha256": "d3e0302605ff3c87a5bca73021c55a56df8a983504496ada90e7d2d8a394d6ba",
+      "source_bytes": 453
+    },
+    {
+      "file": "1_mappings/EXCLUSION.yaml",
+      "phase": "1_mappings",
+      "package": "gsm.mapping",
+      "version": "1.1.6",
+      "id": "EXCLUSION",
+      "type": "Mapped",
+      "level": null,
+      "name": "Combining IE and PD data to create QTL participant level dataset",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_IE",
+          "columns": [
+            "studyid",
+            "subjid",
+            "tiver",
+            "ietest",
+            "ietestcd",
+            "ieorres",
+            "iecat_custom",
+            "ie_violation"
+          ]
+        },
+        {
+          "table": "Mapped_ENROLL",
+          "columns": [
+            "studyid",
+            "subjectid",
+            "subjid",
+            "invid",
+            "enrollyn",
+            "country"
+          ]
+        },
+        {
+          "table": "Mapped_PD",
+          "columns": [
+            "studyid",
+            "subjid",
+            "dvterm",
+            "dvdecod",
+            "deemedimportant",
+            "dvdtm"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_ENROLL",
+        "Raw_IE",
+        "Raw_PD"
+      ],
+      "writes": "Mapped_EXCLUSION",
+      "calls": [
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "left_join",
+          "package": "dplyr"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "31eb096b5907fbb0fa9454f995eada53be6b12d5ab96cdffba500f6d05cac8cd",
+      "bytes": 2349,
+      "source_sha256": "d9b578c55150facb418232164d7fbf3c60fa7be944b9c1f3bde426ca15fcd72c",
+      "source_bytes": 2348
+    },
+    {
+      "file": "1_mappings/IE.yaml",
+      "phase": "1_mappings",
+      "package": "gsm.mapping",
+      "version": "1.1.6",
+      "id": "IE",
+      "type": "Mapped",
+      "level": null,
+      "name": "Inclusion/Exclusion Criteria Data Mapping",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Raw_IE",
+          "columns": [
+            "studyid",
+            "subjid",
+            "tiver",
+            "ietest",
+            "ietestcd",
+            "ieorres",
+            "iecat"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_IE"
+      ],
+      "writes": "Mapped_IE",
+      "calls": [
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "2049e87afb2c9869cceabf23c9e5f484d0f0c14237de8bc8004ec09f8167dff4",
+      "bytes": 1089,
+      "source_sha256": "0901df3a4a4071cbcceda1cc5d8a7ffcfbd82b99d353f06f275a28152a1dcc26",
+      "source_bytes": 1088
+    },
+    {
+      "file": "1_mappings/LB.yaml",
+      "phase": "1_mappings",
+      "package": "gsm.mapping",
+      "version": "1.1.6",
+      "id": "LB",
+      "type": "Mapped",
+      "level": null,
+      "name": "Lab Data Mapping",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Raw_LB",
+          "columns": [
+            "studyid",
+            "subjid",
+            "toxgrg_nsv",
+            "lb_dt"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_LB"
+      ],
+      "writes": "Mapped_LB",
+      "calls": [
+        {
+          "function": "=",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "8dab1a1390f7ced78097b6b1fe2d4ca4ddc2ef80425664ed376a457a71d2d0ab",
+      "bytes": 320,
+      "source_sha256": "9699babd87d616cbeff928d7392e720eb9ec1d69cb77c5f7f5d0187c1d98fd41",
+      "source_bytes": 319
+    },
+    {
+      "file": "1_mappings/OverallResponse.yaml",
+      "phase": "1_mappings",
+      "package": "gsm.mapping",
+      "version": "1.1.6",
+      "id": "OverallResponse",
+      "type": "Mapped",
+      "level": null,
+      "name": "Overall Response Data Mapping",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Raw_OverallResponse",
+          "columns": [
+            "studyid",
+            "subjid",
+            "response_folder",
+            "ovrlresp",
+            "rs_dt"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_OverallResponse"
+      ],
+      "writes": "Mapped_OverallResponse",
+      "calls": [
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "d376a3588d6c2a7e68afb052577f17fe76ea5ba42a5fbaab3918a9a703130a05",
+      "bytes": 571,
+      "source_sha256": "626ddc2f403dfcd0cf7a17e0e6f64f790c852bc04347b91534281771829ab6a9",
+      "source_bytes": 570
+    },
+    {
+      "file": "1_mappings/PD.yaml",
+      "phase": "1_mappings",
+      "package": "gsm.mapping",
+      "version": "1.1.6",
+      "id": "PD",
+      "type": "Mapped",
+      "level": null,
+      "name": "Protocol Deviation Data Mapping",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Raw_PD",
+          "columns": [
+            "studyid",
+            "subjid",
+            "deemedimportant",
+            "dvdecod",
+            "dvterm",
+            "dvdtm"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_PD"
+      ],
+      "writes": "Mapped_PD",
+      "calls": [
+        {
+          "function": "=",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "ecc80bf5c4e3637e8193d6cc6e7389ac2fb44ec31d13980a9b1cd63f2ceb869d",
+      "bytes": 548,
+      "source_sha256": "d2a64ab188db8749db3d724a84bfb2916f023d3daff869dd11c40ff41f5f9358",
+      "source_bytes": 547
+    },
+    {
+      "file": "1_mappings/PK.yaml",
+      "phase": "1_mappings",
+      "package": "gsm.mapping",
+      "version": "1.1.6",
+      "id": "PK",
+      "type": "Mapped",
+      "level": null,
+      "name": "PK Data Mapping",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Raw_PK",
+          "columns": [
+            "studyid",
+            "subjid",
+            "visit",
+            "pkdat",
+            "pktpt",
+            "pkperf"
+          ]
+        },
+        {
+          "table": "Mapped_VISIT",
+          "columns": [
+            "studyid",
+            "subjid",
+            "visit",
+            "visit_dt"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_PK",
+        "Raw_VISIT"
+      ],
+      "writes": "Mapped_PK",
+      "calls": [
+        {
+          "function": "left_join",
+          "package": "dplyr"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "c3cf6f3791013f23215cc4cf0824aa92e243f9862f635af1ebb8893c6178d784",
+      "bytes": 839,
+      "source_sha256": "6d4029c939a8a79af355deee11e01814add59f813183b4b1445a80e047fcbbca",
+      "source_bytes": 838
+    },
+    {
+      "file": "1_mappings/QUERY.yaml",
+      "phase": "1_mappings",
+      "package": "gsm.mapping",
+      "version": "1.1.6",
+      "id": "QUERY",
+      "type": "Mapped",
+      "level": null,
+      "name": "Query Data Mapping",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Raw_QUERY",
+          "columns": [
+            "studyid",
+            "subject_nsv",
+            "querystatus",
+            "queryage",
+            "created"
+          ]
+        },
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "studyid",
+            "subjid",
+            "subject_nsv"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_QUERY",
+        "Raw_SUBJ"
+      ],
+      "writes": "Mapped_QUERY",
+      "calls": [
+        {
+          "function": "select",
+          "package": "dplyr"
+        },
+        {
+          "function": "left_join",
+          "package": "dplyr"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "47768b96a3937634d6c26ca0370478c4df9f425f16408498dfece34f67b4f3cc",
+      "bytes": 807,
+      "source_sha256": "32491e1ed7cd6611d3622b1e4983116f9259b5b14b923aa91c4d8cee2ec7dcd3",
+      "source_bytes": 806
+    },
+    {
+      "file": "1_mappings/Randomization.yaml",
+      "phase": "1_mappings",
+      "package": "gsm.mapping",
+      "version": "1.1.6",
+      "id": "Randomization",
+      "type": "Mapped",
+      "level": null,
+      "name": "Randomization Data Mapping",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Raw_Randomization",
+          "columns": [
+            "studyid",
+            "invid",
+            "subjid",
+            "rgmn_dt",
+            "status",
+            "country"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_Randomization"
+      ],
+      "writes": "Mapped_Randomization",
+      "calls": [
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "e2fb72110032893e44717f801c9815d8d3231139637cb399c492acf3eb538d1e",
+      "bytes": 606,
+      "source_sha256": "86094c3fb77ccab720f28695049b37c79a2a84680b3abe4dd3d50529c19ab8f3",
+      "source_bytes": 605
+    },
+    {
+      "file": "1_mappings/SDRGCOMP.yaml",
+      "phase": "1_mappings",
+      "package": "gsm.mapping",
+      "version": "1.1.6",
+      "id": "SDRGCOMP",
+      "type": "Mapped",
+      "level": null,
+      "name": "Study Drug Completion Data Mapping",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Raw_SDRGCOMP",
+          "columns": [
+            "studyid",
+            "subjid",
+            "sdrgyn",
+            "phase",
+            "mincreated_dts"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_SDRGCOMP"
+      ],
+      "writes": "Mapped_SDRGCOMP",
+      "calls": [
+        {
+          "function": "=",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "1158c85122ecca05e449232d616c0e961611a0061cba8311551a79dce2e721f8",
+      "bytes": 410,
+      "source_sha256": "c27d8d9ac88b432a0c6e37048131fe09c5432c473c95d5b3a5b0ffdd2658f9b5",
+      "source_bytes": 409
+    },
+    {
+      "file": "1_mappings/SITE.yaml",
+      "phase": "1_mappings",
+      "package": "gsm.mapping",
+      "version": "1.1.6",
+      "id": "SITE",
+      "type": "Mapped",
+      "level": null,
+      "name": "SITE Data Mapping",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Raw_SITE",
+          "columns": [
+            "studyid",
+            "invid",
+            "InvestigatorFirstName",
+            "InvestigatorLastName",
+            "site_status",
+            "City",
+            "State",
+            "Country",
+            "site_active_dt"
+          ]
+        },
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "studyid",
+            "invid",
+            "subjid"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_SITE",
+        "Raw_SUBJ"
+      ],
+      "writes": "Mapped_SITE",
+      "calls": [
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "MakeLongMeta",
+          "package": "gsm.mapping"
+        },
+        {
+          "function": "bind_rows",
+          "package": "dplyr"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "b982559f906e925a7110acd482d4ad617280c5d37aa7ee59bed837eac8cb65ac",
+      "bytes": 1536,
+      "source_sha256": "83087c2bb5b7afd9abb354b636afe48eeb5ead1e83f72eed85dced4cb760e2e7",
+      "source_bytes": 1535
+    },
+    {
+      "file": "1_mappings/STUDCOMP.yaml",
+      "phase": "1_mappings",
+      "package": "gsm.mapping",
+      "version": "1.1.6",
+      "id": "STUDCOMP",
+      "type": "Mapped",
+      "level": null,
+      "name": "Study Completion Data Mapping",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Raw_STUDCOMP",
+          "columns": [
+            "studyid",
+            "invid",
+            "subjid",
+            "compyn",
+            "compreas",
+            "mincreated_dts"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_STUDCOMP"
+      ],
+      "writes": "Mapped_STUDCOMP",
+      "calls": [
+        {
+          "function": "=",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "0c4250e83c1a3ebe3ad6b5b38db61d5409ffe19bcfca6a9a6f188b20c76475a6",
+      "bytes": 442,
+      "source_sha256": "2aa856b4e59583564937dc451a3fb198eb8e38bcf9ffc21e5f4863c5feecb8a7",
+      "source_bytes": 441
+    },
+    {
+      "file": "1_mappings/STUDY.yaml",
+      "phase": "1_mappings",
+      "package": "gsm.mapping",
+      "version": "1.1.6",
+      "id": "STUDY",
+      "type": "Mapped",
+      "level": null,
+      "name": "STUDY Data Mapping",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Raw_STUDY",
+          "columns": [
+            "studyid",
+            "nickname",
+            "protocol_title",
+            "status",
+            "num_plan_site",
+            "num_plan_subj",
+            "act_fpfv",
+            "est_fpfv",
+            "est_lplv",
+            "est_lpfv",
+            "db_lock_dt",
+            "therapeutic_area",
+            "protocol_indication",
+            "phase",
+            "product"
+          ]
+        },
+        {
+          "table": "Raw_SUBJ",
+          "columns": [
+            "studyid",
+            "invid",
+            "subjid",
+            "enrollyn"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_STUDY",
+        "Raw_SUBJ"
+      ],
+      "writes": "Mapped_STUDY",
+      "calls": [
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "MakeLongMeta",
+          "package": "gsm.mapping"
+        },
+        {
+          "function": "left_join",
+          "package": "dplyr"
+        },
+        {
+          "function": "CalculatePercentage",
+          "package": "gsm.mapping"
+        },
+        {
+          "function": "bind_rows",
+          "package": "dplyr"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "c4bd3949cd8985b06f55a81cf199fa6e164838b18b21127c0281c19067881a3a",
+      "bytes": 2613,
+      "source_sha256": "3902723c7c9ac69af76510081420b2044306e48ab352301de238d433ebd99be8",
+      "source_bytes": 2612
+    },
+    {
+      "file": "1_mappings/SUBJ.yaml",
+      "phase": "1_mappings",
+      "package": "gsm.mapping",
+      "version": "1.1.6",
+      "id": "SUBJ",
+      "type": "Mapped",
+      "level": null,
+      "name": "Subject Data Mapping",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Raw_SUBJ",
+          "columns": [
+            "studyid",
+            "invid",
+            "country",
+            "subjid",
+            "subject_nsv",
+            "enrollyn",
+            "timeonstudy",
+            "firstparticipantdate",
+            "firstdosedate",
+            "timeontreatment",
+            "agerep",
+            "sex",
+            "race",
+            "mincreated_dts"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_SUBJ"
+      ],
+      "writes": "Mapped_SUBJ",
+      "calls": [
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "68e1625cd4cffa00536021fec3cadcd8de606cb8b03cbe16acc3f1e8cff0c2fb",
+      "bytes": 752,
+      "source_sha256": "a3e6556057545aea37ad8ccd4d8d7b8eac3932b3ed86b8918d209660bd1753ae",
+      "source_bytes": 751
+    },
+    {
+      "file": "1_mappings/VISIT.yaml",
+      "phase": "1_mappings",
+      "package": "gsm.mapping",
+      "version": "1.1.6",
+      "id": "VISIT",
+      "type": "Mapped",
+      "level": null,
+      "name": "Visit Data Mapping",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Raw_VISIT",
+          "columns": [
+            "studyid",
+            "subjid",
+            "visit_dt",
+            "visit",
+            "invid"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_VISIT"
+      ],
+      "writes": "Mapped_VISIT",
+      "calls": [
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "c878a92fd2b1513ea9de9362a89d78b33f7b7dda29be6e478efd16f39293867b",
+      "bytes": 461,
+      "source_sha256": "9e97d2e6343b2baea88a087af26f71b1b1a7080bd569aefacdd3cb31495a1a3c",
+      "source_bytes": 460
+    },
+    {
+      "file": "2_metrics/cou0001.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "cou0001",
+      "type": "Analysis",
+      "level": "Country",
+      "name": "Adverse Event Rate",
+      "abbreviation": "AE",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_AE",
+          "columns": [
+            "subjid"
+          ]
+        },
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "country",
+            "timeonstudy"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_AE",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_cou0001",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_NormalApprox",
+          "package": null
+        },
+        {
+          "function": "Flag_NormalApprox",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "36d88efd56fe8099146b924b1547ac3dfda607e1103dead909121cba49c6a4f0",
+      "bytes": 1846,
+      "source_sha256": "86b439dc7f627224ad5ef556de75eae07c286f555ba7c468c51371b4a5476ad8",
+      "source_bytes": 1845
+    },
+    {
+      "file": "2_metrics/cou0002.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "cou0002",
+      "type": "Analysis",
+      "level": "Country",
+      "name": "Serious Adverse Event Rate",
+      "abbreviation": "SAE",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_AE",
+          "columns": [
+            "subjid",
+            "aeser"
+          ]
+        },
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "country",
+            "timeonstudy"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_AE",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_cou0002",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_NormalApprox",
+          "package": null
+        },
+        {
+          "function": "Flag_NormalApprox",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "0122257709c191cb6f5d43fb3d99f525e37ec98f58a16898a23091376874e9fd",
+      "bytes": 2027,
+      "source_sha256": "2b3a0c18b8c0a480cbdc3ecccd50f098d96461e422155dccf84975d61954d924",
+      "source_bytes": 2026
+    },
+    {
+      "file": "2_metrics/cou0003.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "cou0003",
+      "type": "Analysis",
+      "level": "Country",
+      "name": "Non-Important Protocol Deviation Rate",
+      "abbreviation": "PD",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_PD",
+          "columns": [
+            "subjid",
+            "deemedimportant"
+          ]
+        },
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "country",
+            "timeonstudy"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_PD",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_cou0003",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_NormalApprox",
+          "package": null
+        },
+        {
+          "function": "Flag_NormalApprox",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "a9500af00a6852fa6d5cba772247255e9d2dfc6d4a811b98ad4ea86af112a7dc",
+      "bytes": 2087,
+      "source_sha256": "915c92cdf8e8560eb497730a918e7e7de7dbc3ff7624d3cfa5ddf6b66e9e9a3e",
+      "source_bytes": 2086
+    },
+    {
+      "file": "2_metrics/cou0004.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "cou0004",
+      "type": "Analysis",
+      "level": "Country",
+      "name": "Important Protocol Deviation Rate",
+      "abbreviation": "IPD",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_PD",
+          "columns": [
+            "subjid",
+            "deemedimportant"
+          ]
+        },
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "country",
+            "timeonstudy"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_PD",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_cou0004",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_NormalApprox",
+          "package": null
+        },
+        {
+          "function": "Flag_NormalApprox",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "0d27d43c802918ac418e0a61953213044de11ca1064731467d01e226b085e8b1",
+      "bytes": 2075,
+      "source_sha256": "535d8f950b6de46efb2454f2104332a553dfddc736b05541f9450d85a7810c23",
+      "source_bytes": 2074
+    },
+    {
+      "file": "2_metrics/cou0005.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "cou0005",
+      "type": "Analysis",
+      "level": "Country",
+      "name": "Grade 3+ Lab Abnormality Rate",
+      "abbreviation": "LB",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "country"
+          ]
+        },
+        {
+          "table": "Mapped_LB",
+          "columns": [
+            "subjid",
+            "toxgrg_nsv"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_LB",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_cou0005",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_NormalApprox",
+          "package": null
+        },
+        {
+          "function": "Flag_NormalApprox",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "115c5a89d0412ba413abeafba629bc2f85bc1d7b77d044a770045a96a3566629",
+      "bytes": 2273,
+      "source_sha256": "5aea9a38b4fddb701fdcbbbd0e9d51f4b3c80a3cc17587d3d7b41de22efd641e",
+      "source_bytes": 2272
+    },
+    {
+      "file": "2_metrics/cou0006.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "cou0006",
+      "type": "Analysis",
+      "level": "Country",
+      "name": "Study Discontinuation Rate",
+      "abbreviation": "SDSC",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "country"
+          ]
+        },
+        {
+          "table": "Mapped_STUDCOMP",
+          "columns": [
+            "subjid",
+            "compyn"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_STUDCOMP",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_cou0006",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_NormalApprox",
+          "package": null
+        },
+        {
+          "function": "Flag_NormalApprox",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "e916aceb9e32565d87da3461a7c142f9ce5d2817030ab1df7f7dcc1d88f28a0d",
+      "bytes": 2109,
+      "source_sha256": "d8e7e708bb08e34dfefd17823ae759275ed34c2439f7279df42255215f5d4591",
+      "source_bytes": 2108
+    },
+    {
+      "file": "2_metrics/cou0007.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "cou0007",
+      "type": "Analysis",
+      "level": "Country",
+      "name": "Treatment Discontinuation Rate",
+      "abbreviation": "TDSC",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "country"
+          ]
+        },
+        {
+          "table": "Mapped_SDRGCOMP",
+          "columns": [
+            "subjid",
+            "sdrgyn",
+            "phase"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_SDRGCOMP",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_cou0007",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_NormalApprox",
+          "package": null
+        },
+        {
+          "function": "Flag_NormalApprox",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "c0cfaea2abfcd30b598a61f95dc3852ac69f04d2e51ecef2bfd4be802eddd06b",
+      "bytes": 2174,
+      "source_sha256": "12b799c68d38486240b877c86a89199aacfcf7163141066b7c31ddc8b16dcc50",
+      "source_bytes": 2173
+    },
+    {
+      "file": "2_metrics/cou0008.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "cou0008",
+      "type": "Analysis",
+      "level": "Country",
+      "name": "Query Rate",
+      "abbreviation": "QRY",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_QUERY",
+          "columns": [
+            "subjid",
+            "querystatus"
+          ]
+        },
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "country"
+          ]
+        },
+        {
+          "table": "Mapped_DATACHG",
+          "columns": [
+            "subjid"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_DATACHG",
+        "Raw_QUERY",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_cou0008",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_NormalApprox",
+          "package": null
+        },
+        {
+          "function": "Flag_NormalApprox",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "0543e326ce8afd58046505faeecac7016e4b48387c8f5822260760805fac24d9",
+      "bytes": 2150,
+      "source_sha256": "e96bb301bb46208ced39feb2cbeacf61c303ad6fea4231fc628fa9e8678506a8",
+      "source_bytes": 2149
+    },
+    {
+      "file": "2_metrics/cou0009.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "cou0009",
+      "type": "Analysis",
+      "level": "Country",
+      "name": "Delayed Query Resolution Rate",
+      "abbreviation": "OQRY",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "country"
+          ]
+        },
+        {
+          "table": "Mapped_QUERY",
+          "columns": [
+            "subjid",
+            "querystatus",
+            "queryage"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_QUERY",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_cou0009",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_NormalApprox",
+          "package": null
+        },
+        {
+          "function": "Flag_NormalApprox",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "9494ebedb8b294b1b195ba8a6a2d2aaba1b29e530e3125641ba5747b09960a8f",
+      "bytes": 2364,
+      "source_sha256": "3bd8319ed9c4bd9dc08ad354aee3eb36d5c2ee21e6f493f24f7debf38f8dda3d",
+      "source_bytes": 2363
+    },
+    {
+      "file": "2_metrics/cou0010.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "cou0010",
+      "type": "Analysis",
+      "level": "Country",
+      "name": "Delayed Data Entry Rate",
+      "abbreviation": "ODAT",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "country"
+          ]
+        },
+        {
+          "table": "Mapped_DATAENT",
+          "columns": [
+            "subjid",
+            "data_entry_lag"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_DATAENT",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_cou0010",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_NormalApprox",
+          "package": null
+        },
+        {
+          "function": "Flag_NormalApprox",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "1b5ea31fbc29307da9a726fd7ea59fa489400b771dbf119a536e6b562c49d69c",
+      "bytes": 2111,
+      "source_sha256": "8ecc43e06a6cea261e1f40692c46aa17583345209a6802533e80a92a3724fde2",
+      "source_bytes": 2110
+    },
+    {
+      "file": "2_metrics/cou0011.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "cou0011",
+      "type": "Analysis",
+      "level": "Country",
+      "name": "Data Change Rate",
+      "abbreviation": "CDAT",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "country"
+          ]
+        },
+        {
+          "table": "Mapped_DATACHG",
+          "columns": [
+            "subjid",
+            "n_changes"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_DATACHG",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_cou0011",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_NormalApprox",
+          "package": null
+        },
+        {
+          "function": "Flag_NormalApprox",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "0f0edda3e7a179de6b638830e9587e0d8fe59c12cb26d35787b976b034ca12f1",
+      "bytes": 2101,
+      "source_sha256": "10eb8e487b94f99ffef2133a869d8d2ab214d137696cbc81b9c4f296ac5eb378",
+      "source_bytes": 2100
+    },
+    {
+      "file": "2_metrics/cou0012.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "cou0012",
+      "type": "Analysis",
+      "level": "Country",
+      "name": "Screen Failure Rate",
+      "abbreviation": "SF",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_ENROLL",
+          "columns": [
+            "subjectid",
+            "country",
+            "enrollyn"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_ENROLL"
+      ],
+      "writes": "Analysis_cou0012",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_NormalApprox",
+          "package": null
+        },
+        {
+          "function": "Flag_NormalApprox",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "aa6885df8dc0e46b0576c507b4dcccfade4eea0c24eb3943d5c46b97239a2cfb",
+      "bytes": 1930,
+      "source_sha256": "27eb86f021fdd692bbf10193280478e653de04902a2afe3d5670185245d093a7",
+      "source_bytes": 1929
+    },
+    {
+      "file": "2_metrics/cou0013.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "cou0013",
+      "type": "Analysis",
+      "level": "Country",
+      "name": "PK Collection Compliance Rate",
+      "abbreviation": "PK",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "country"
+          ]
+        },
+        {
+          "table": "Mapped_PK",
+          "columns": [
+            "subjid",
+            "pkperf"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_PK",
+        "Raw_SUBJ",
+        "Raw_VISIT"
+      ],
+      "writes": "Analysis_cou0013",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_Identity",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Flag",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "27ebeefe46e2af9d0fcb869de7442149cf0db0b89156d5c5d2d89a5e0dfd0433",
+      "bytes": 2085,
+      "source_sha256": "6b7aa40649adb358e64466abe251fa0176df2d54c3a997753ec03a6d03e39789",
+      "source_bytes": 2084
+    },
+    {
+      "file": "2_metrics/cou0014.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "cou0014",
+      "type": "Analysis",
+      "level": "Country",
+      "name": "Ineligibility",
+      "abbreviation": "IE",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_EXCLUSION",
+          "columns": [
+            "subjid",
+            "subjectid",
+            "Source",
+            "studyid",
+            "invid",
+            "country",
+            "eligibility_criteria",
+            "ie_violation"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_ENROLL",
+        "Raw_IE",
+        "Raw_PD"
+      ],
+      "writes": "Analysis_cou0014",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_Identity",
+          "package": null
+        },
+        {
+          "function": "Flag",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "facc14eab2536f65beaf8b05e183b3136a7257c26a400faecb39cab9fb77ec91",
+      "bytes": 2577,
+      "source_sha256": "6786918d6375576d7475b5bfe2c7178ea0f9e8059759f987bc255f5a668a1677",
+      "source_bytes": 2576
+    },
+    {
+      "file": "2_metrics/cou0015.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "cou0015",
+      "type": "Analysis",
+      "level": "Country",
+      "name": "Premature Death Rate",
+      "abbreviation": "DTH90",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_Death",
+          "columns": [
+            "subjid",
+            "death_dy"
+          ]
+        },
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "country"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_Death",
+        "Raw_OverallResponse",
+        "Raw_Randomization",
+        "Raw_STUDCOMP",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_cou0015",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "paste0",
+          "package": "base"
+        },
+        {
+          "function": "RunQuery",
+          "package": null
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_Identity",
+          "package": null
+        },
+        {
+          "function": "Flag",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "728658e65f98b172d2bb9c6f682e7afe3de365590b1bbe8173194577fb9b6c9d",
+      "bytes": 2233,
+      "source_sha256": "3c2249f1a74b286072a42090c405253600435d5fd95a482bb0f6a75ed8b80567",
+      "source_bytes": 2232
+    },
+    {
+      "file": "2_metrics/kri0001.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "kri0001",
+      "type": "Analysis",
+      "level": "Site",
+      "name": "Adverse Event Rate",
+      "abbreviation": "AE",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_AE",
+          "columns": [
+            "subjid"
+          ]
+        },
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "invid",
+            "timeonstudy"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_AE",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_kri0001",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_NormalApprox",
+          "package": null
+        },
+        {
+          "function": "Flag",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "6628bfa95c2287ac8d100bf25aeceb76bdf56509382aeed74ed39198e0e3c57b",
+      "bytes": 2181,
+      "source_sha256": "a25e831f1c81283e8c0d54922dcdb2beb4a019e1bdb469dbc730f71368a1a33d",
+      "source_bytes": 2180
+    },
+    {
+      "file": "2_metrics/kri0002.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "kri0002",
+      "type": "Analysis",
+      "level": "Site",
+      "name": "Serious Adverse Event Rate",
+      "abbreviation": "SAE",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_AE",
+          "columns": [
+            "subjid",
+            "aeser"
+          ]
+        },
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "invid",
+            "timeonstudy"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_AE",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_kri0002",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_NormalApprox",
+          "package": null
+        },
+        {
+          "function": "Flag_NormalApprox",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "66e93a467249dcc17c9a740310aa600bf381c6af7c6c222bc9930358bebff091",
+      "bytes": 2373,
+      "source_sha256": "944d934d5810ce37b2d43ae7e56b8abe5f270d630dd824ab0e44de2be11ed9d3",
+      "source_bytes": 2372
+    },
+    {
+      "file": "2_metrics/kri0003.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "kri0003",
+      "type": "Analysis",
+      "level": "Site",
+      "name": "Non-Important Protocol Deviation Rate",
+      "abbreviation": "PD",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_PD",
+          "columns": [
+            "subjid",
+            "deemedimportant"
+          ]
+        },
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "invid",
+            "timeonstudy"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_PD",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_kri0003",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_NormalApprox",
+          "package": null
+        },
+        {
+          "function": "Flag_NormalApprox",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "35fbeaeae11babb75670c2ec1da14d4e24be68317b34541fcf945d37ebbe8473",
+      "bytes": 2434,
+      "source_sha256": "644ae43348ac8160a60958a742b26c2402145c43c3f19a8d958a3090c3e5a857",
+      "source_bytes": 2433
+    },
+    {
+      "file": "2_metrics/kri0004.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "kri0004",
+      "type": "Analysis",
+      "level": "Site",
+      "name": "Important Protocol Deviation Rate",
+      "abbreviation": "IPD",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_PD",
+          "columns": [
+            "subjid",
+            "deemedimportant"
+          ]
+        },
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "invid",
+            "timeonstudy"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_PD",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_kri0004",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_NormalApprox",
+          "package": null
+        },
+        {
+          "function": "Flag_NormalApprox",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "6da860d05d8b75c4c940b09b241bee051eef4b4f84e0a8ebb15ca4c2d281f442",
+      "bytes": 2423,
+      "source_sha256": "d9a55c5bbe06b5aa2511dba5b5258bb4ccfcbb7ac9bb9a689c60c03250eda3c3",
+      "source_bytes": 2422
+    },
+    {
+      "file": "2_metrics/kri0005.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "kri0005",
+      "type": "Analysis",
+      "level": "Site",
+      "name": "Grade 3+ Lab Abnormality Rate",
+      "abbreviation": "LB",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "invid"
+          ]
+        },
+        {
+          "table": "Mapped_LB",
+          "columns": [
+            "subjid",
+            "toxgrg_nsv"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_LB",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_kri0005",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_NormalApprox",
+          "package": null
+        },
+        {
+          "function": "Flag_NormalApprox",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "5d4589bf1da2c42706ca2316cab9676f16b389eeb387830d95d3f912c7161556",
+      "bytes": 2484,
+      "source_sha256": "d8660e662c6074c10a800228cb5f18608f89d5f40cbb762ece30591b9c7a5212",
+      "source_bytes": 2483
+    },
+    {
+      "file": "2_metrics/kri0006.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "kri0006",
+      "type": "Analysis",
+      "level": "Site",
+      "name": "Study Discontinuation Rate",
+      "abbreviation": "SDSC",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "invid"
+          ]
+        },
+        {
+          "table": "Mapped_STUDCOMP",
+          "columns": [
+            "subjid",
+            "compyn"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_STUDCOMP",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_kri0006",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_NormalApprox",
+          "package": null
+        },
+        {
+          "function": "Flag_NormalApprox",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "b1fbc066bf70a13f3749f19acc1212b674c776171c438e196c0dc54b94fad7b2",
+      "bytes": 2322,
+      "source_sha256": "273c28b8333d24d9db241bb12e44b3ca34882e296f1dba89c8126c2749d1b9b0",
+      "source_bytes": 2321
+    },
+    {
+      "file": "2_metrics/kri0007.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "kri0007",
+      "type": "Analysis",
+      "level": "Site",
+      "name": "Treatment Discontinuation Rate",
+      "abbreviation": "TDSC",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "invid"
+          ]
+        },
+        {
+          "table": "Mapped_SDRGCOMP",
+          "columns": [
+            "subjid",
+            "sdrgyn",
+            "phase"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_SDRGCOMP",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_kri0007",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_NormalApprox",
+          "package": null
+        },
+        {
+          "function": "Flag_NormalApprox",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "a3b2af9e533bcfc38b7f0740028fb30e02f5ede056b76e59cc98cdf23692cf28",
+      "bytes": 2387,
+      "source_sha256": "db9c3218b41556941d77bfb6023654bfbf50ddb81f5c52446cdc37b8ac2eedca",
+      "source_bytes": 2386
+    },
+    {
+      "file": "2_metrics/kri0008.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "kri0008",
+      "type": "Analysis",
+      "level": "Site",
+      "name": "Query Rate",
+      "abbreviation": "QRY",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_QUERY",
+          "columns": [
+            "subjid",
+            "querystatus"
+          ]
+        },
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "invid"
+          ]
+        },
+        {
+          "table": "Mapped_DATACHG",
+          "columns": [
+            "subjid"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_DATACHG",
+        "Raw_QUERY",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_kri0008",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_NormalApprox",
+          "package": null
+        },
+        {
+          "function": "Flag_NormalApprox",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "6368374e9101033987a5310d211b72ff1f88a906c7a7fa3cd44d811f9720d019",
+      "bytes": 2361,
+      "source_sha256": "56f384ed740b49b357a899de84821821cdf976fb3fff9dfe23ddbf3a224b302d",
+      "source_bytes": 2360
+    },
+    {
+      "file": "2_metrics/kri0009.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "kri0009",
+      "type": "Analysis",
+      "level": "Site",
+      "name": "Delayed Query Resolution Rate",
+      "abbreviation": "OQRY",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "invid"
+          ]
+        },
+        {
+          "table": "Mapped_QUERY",
+          "columns": [
+            "subjid",
+            "querystatus",
+            "queryage"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_QUERY",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_kri0009",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_NormalApprox",
+          "package": null
+        },
+        {
+          "function": "Flag_NormalApprox",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "d90790a370ba195a20a815935d91459a0d5e359125ff657850916def9bf49f5c",
+      "bytes": 2575,
+      "source_sha256": "b08eda9c62e4978456f6cb91088452ba2663e8e3c7d535ead011c7269962fb98",
+      "source_bytes": 2574
+    },
+    {
+      "file": "2_metrics/kri0010.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "kri0010",
+      "type": "Analysis",
+      "level": "Site",
+      "name": "Delayed Data Entry Rate",
+      "abbreviation": "ODAT",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "invid"
+          ]
+        },
+        {
+          "table": "Mapped_DATAENT",
+          "columns": [
+            "subjid",
+            "data_entry_lag"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_DATAENT",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_kri0010",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_NormalApprox",
+          "package": null
+        },
+        {
+          "function": "Flag",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "ee8bf8e6faeb6b4b0bb27333de7819f66dfee1c066cd687ef8093ab6cf9fbc76",
+      "bytes": 2309,
+      "source_sha256": "3e7caa20449a1af6a7542ab70fb95efd1e557a588f184e69be9c2d97249e7f49",
+      "source_bytes": 2308
+    },
+    {
+      "file": "2_metrics/kri0011.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "kri0011",
+      "type": "Analysis",
+      "level": "Site",
+      "name": "Data Change Rate",
+      "abbreviation": "CDAT",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "invid"
+          ]
+        },
+        {
+          "table": "Mapped_DATACHG",
+          "columns": [
+            "subjid",
+            "n_changes"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_DATACHG",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_kri0011",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_NormalApprox",
+          "package": null
+        },
+        {
+          "function": "Flag",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "60cb4cdee773226079f2a1faf11ec5080ad21a1215b3846daaa12f1105b73a85",
+      "bytes": 2299,
+      "source_sha256": "342c718a4e458327d0eff5741e3615fcabeae4781003688878f109bf1eb432c2",
+      "source_bytes": 2298
+    },
+    {
+      "file": "2_metrics/kri0012.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "kri0012",
+      "type": "Analysis",
+      "level": "Site",
+      "name": "Screen Failure Rate",
+      "abbreviation": "SF",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_ENROLL",
+          "columns": [
+            "subjectid",
+            "invid",
+            "enrollyn"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_ENROLL"
+      ],
+      "writes": "Analysis_kri0012",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_NormalApprox",
+          "package": null
+        },
+        {
+          "function": "Flag",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "97b93d07fb57aeaa547217054015716f9cb07fd023e21037f03abc553d03e83f",
+      "bytes": 2264,
+      "source_sha256": "cbd774c1c967daffd3fadc352d83bd3d1372351e42a524f56a342f32279d0bc6",
+      "source_bytes": 2263
+    },
+    {
+      "file": "2_metrics/kri0013.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "kri0013",
+      "type": "Analysis",
+      "level": "Site",
+      "name": "PK Collection Compliance Rate",
+      "abbreviation": "PK",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "invid"
+          ]
+        },
+        {
+          "table": "Mapped_PK",
+          "columns": [
+            "subjid",
+            "pkperf"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_PK",
+        "Raw_SUBJ",
+        "Raw_VISIT"
+      ],
+      "writes": "Analysis_kri0013",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_Identity",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Flag",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "d200e6a4b5caf8ec3ac1720a5219b02db2d65e688f3a838608b873db07dabe30",
+      "bytes": 2079,
+      "source_sha256": "8700b830b0594dea9b3c46721f16022a9fe79d5dca884f2bf9fd740b583b81d0",
+      "source_bytes": 2078
+    },
+    {
+      "file": "2_metrics/kri0014.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "kri0014",
+      "type": "Analysis",
+      "level": "Site",
+      "name": "Ineligibility",
+      "abbreviation": "IE",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_EXCLUSION",
+          "columns": [
+            "subjid",
+            "subjectid",
+            "Source",
+            "studyid",
+            "invid",
+            "country",
+            "eligibility_criteria",
+            "ie_violation"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_ENROLL",
+        "Raw_IE",
+        "Raw_PD"
+      ],
+      "writes": "Analysis_kri0014",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_Identity",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Flag",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "7443ae8617558628f94f59ffbce10dc769fac3b92932192a50cceb3a37696519",
+      "bytes": 2753,
+      "source_sha256": "b62a99ab995af285fdd6e15193c17cc0da5e8cf97b9c78ade0d52c1db7fea0f7",
+      "source_bytes": 2752
+    },
+    {
+      "file": "2_metrics/kri0015.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "kri0015",
+      "type": "Analysis",
+      "level": "Site",
+      "name": "Premature Death Rate",
+      "abbreviation": "DTH90",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_Death",
+          "columns": [
+            "subjid",
+            "death_dy"
+          ]
+        },
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "invid"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_Death",
+        "Raw_OverallResponse",
+        "Raw_Randomization",
+        "Raw_STUDCOMP",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_kri0015",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "paste0",
+          "package": "base"
+        },
+        {
+          "function": "RunQuery",
+          "package": null
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_Identity",
+          "package": null
+        },
+        {
+          "function": "Flag",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "4ecc912792779667d1d4fa46fec68dd15538790c1089e5e387cb546946fc8d0c",
+      "bytes": 2398,
+      "source_sha256": "e374fe1b952338002b5fc07339edd9af140697fa87867d25046183d571a14369",
+      "source_bytes": 2397
+    },
+    {
+      "file": "2_metrics/pat0015.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "pat0015",
+      "type": "Analysis",
+      "level": "Subject",
+      "name": "Premature Death (Subject)",
+      "abbreviation": "DTH90",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_Death",
+          "columns": [
+            "subjid",
+            "death_dy"
+          ]
+        },
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_Death",
+        "Raw_OverallResponse",
+        "Raw_Randomization",
+        "Raw_STUDCOMP",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_pat0015",
+      "calls": [
+        {
+          "function": "ParseThreshold",
+          "package": "gsm.core"
+        },
+        {
+          "function": "paste0",
+          "package": "base"
+        },
+        {
+          "function": "RunQuery",
+          "package": null
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_Identity",
+          "package": null
+        },
+        {
+          "function": "Flag",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Summarize",
+          "package": "gsm.core"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "520f386a1ea249310beed338555a23265a36e0d0b940a68e14baa5c334af06bc",
+      "bytes": 2354,
+      "source_sha256": "e250674f2bea3e316a87b73a9a68404fafb1438b8d92f22b3c46d010d9aa848b",
+      "source_bytes": 2353
+    },
+    {
+      "file": "2_metrics/qtl0001.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.qtl",
+      "version": "1.4.0",
+      "id": "qtl0001",
+      "type": "Analysis",
+      "level": "Study",
+      "name": "Inclusion/Exclusion Violation Rate",
+      "abbreviation": "IE",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_EXCLUSION",
+          "columns": [
+            "subjid",
+            "subjectid",
+            "Source",
+            "studyid",
+            "invid",
+            "country",
+            "eligibility_criteria",
+            "ie_violation"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_ENROLL",
+        "Raw_IE",
+        "Raw_PD"
+      ],
+      "writes": "Analysis_qtl0001",
+      "calls": [
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_OneSideProp",
+          "package": "gsm.qtl"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "no",
+        "why": "It calls gsm.qtl::Analyze_OneSideProp. gsm.qtl is not built for browser R."
+      },
+      "sha256": "1a2f736ef8f3b5d9fef844c05accf9c16b951f174048087080a42fce8c63713e",
+      "bytes": 1756,
+      "source_sha256": "168d95afccf105f6b11b3797a24698e5d8e917eacf896e84ea6b7f8732d60b55",
+      "source_bytes": 1755
+    },
+    {
+      "file": "2_metrics/qtl0002.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.qtl",
+      "version": "1.4.0",
+      "id": "qtl0002",
+      "type": "Analysis",
+      "level": "Study",
+      "name": "Study Discontinuation Rate",
+      "abbreviation": "SDSC",
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "subjid",
+            "studyid",
+            "invid"
+          ]
+        },
+        {
+          "table": "Mapped_STUDCOMP",
+          "columns": [
+            "studyid",
+            "subjid",
+            "compyn",
+            "compreas"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_STUDCOMP",
+        "Raw_SUBJ"
+      ],
+      "writes": "Analysis_qtl0002",
+      "calls": [
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "Input_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Transform_Rate",
+          "package": "gsm.core"
+        },
+        {
+          "function": "Analyze_OneSideProp",
+          "package": "gsm.qtl"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "no",
+        "why": "It calls gsm.qtl::Analyze_OneSideProp. gsm.qtl is not built for browser R."
+      },
+      "sha256": "19beb23085f8e0cdc24922ab1c2b0be7b2c01fb2b0594cbead880442317d954e",
+      "bytes": 1668,
+      "source_sha256": "e0b336c20bd979a0064f8a7f200051f9336d7c87a9f5e1086f1c44e675151da8",
+      "source_bytes": 1667
+    },
+    {
+      "file": "2_metrics/srs0001.yaml",
+      "phase": "2_metrics",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "srs0001",
+      "type": "Analysis",
+      "level": "Site",
+      "name": "Site Risk Score",
+      "abbreviation": "SRS",
+      "active": true,
+      "reads": [],
+      "raw": [],
+      "writes": "Analysis_srs0001",
+      "calls": [
+        {
+          "function": "FilterAnalysis",
+          "package": "gsm.kri"
+        },
+        {
+          "function": "StackAnalysis",
+          "package": "gsm.kri"
+        },
+        {
+          "function": "MakeMetric",
+          "package": "gsm.reporting"
+        },
+        {
+          "function": "MakeWeights",
+          "package": "gsm.kri"
+        },
+        {
+          "function": "CalculateRiskScore",
+          "package": "gsm.kri"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        }
+      ],
+      "browser_r": {
+        "runs": "no",
+        "why": "It calls gsm.kri::FilterAnalysis, gsm.kri::StackAnalysis, gsm.kri::MakeWeights, gsm.kri::CalculateRiskScore. gsm.kri is not built for browser R."
+      },
+      "sha256": "c02c372383c63f1c7c94a71a2c126c6e5de8a289acb1475e190bb0a16f42efbc",
+      "bytes": 986,
+      "source_sha256": "c51a9709a23197c2a2a9a32a73d3faa318e0676bcf8cfa875f57ce53a45ea44c",
+      "source_bytes": 985
+    },
+    {
+      "file": "3_reporting/Bounds.yaml",
+      "phase": "3_reporting",
+      "package": "gsm.reporting",
+      "version": "1.1.7",
+      "id": "Bounds",
+      "type": "Reporting",
+      "level": null,
+      "name": "Generate reporting data model including site-, country- and study-level metadata (dfGroups), metric metadata (dfMetrics) and results data with added study-level columsn (dfSummary and dfBounds).",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Reporting_Results",
+          "columns": [
+            "Numerator",
+            "Denominator",
+            "Metric",
+            "Score",
+            "Flag"
+          ]
+        },
+        {
+          "table": "Reporting_Metrics",
+          "columns": []
+        }
+      ],
+      "raw": [
+        "Raw_STUDY",
+        "Raw_SUBJ"
+      ],
+      "writes": "Reporting_Bounds",
+      "calls": [
+        {
+          "function": "MakeBounds",
+          "package": "gsm.reporting"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "1649552cbe525befb812fa442683c6dc45393ec392ab2693d8c91dd3b6d8f7aa",
+      "bytes": 754,
+      "source_sha256": "e135ba9a945ff844878560101605d448edfd992c07a127697d2baa358cd2f2ce",
+      "source_bytes": 753
+    },
+    {
+      "file": "3_reporting/Groups.yaml",
+      "phase": "3_reporting",
+      "package": "gsm.reporting",
+      "version": "1.1.7",
+      "id": "Groups",
+      "type": "Reporting",
+      "level": null,
+      "name": "Reporting Groups Data",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_STUDY",
+          "columns": []
+        },
+        {
+          "table": "Mapped_SITE",
+          "columns": []
+        },
+        {
+          "table": "Mapped_COUNTRY",
+          "columns": []
+        }
+      ],
+      "raw": [
+        "Raw_SITE",
+        "Raw_STUDY",
+        "Raw_SUBJ"
+      ],
+      "writes": "Reporting_Groups",
+      "calls": [
+        {
+          "function": "bind_rows",
+          "package": "dplyr"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "d9bb785589a18fde93f82ed229dda537cd6ad52dc3d4a270787e3c19a9649efd",
+      "bytes": 411,
+      "source_sha256": "aa6b4440c67a6b94d7f89c638b9fe42d87bc3949dd3f1b812ffc4705ce0d31ca",
+      "source_bytes": 410
+    },
+    {
+      "file": "3_reporting/Metrics.yaml",
+      "phase": "3_reporting",
+      "package": "gsm.reporting",
+      "version": "1.1.7",
+      "id": "Metrics",
+      "type": "Reporting",
+      "level": null,
+      "name": "Reporting Metrics Data",
+      "abbreviation": null,
+      "active": true,
+      "reads": [],
+      "raw": [],
+      "writes": "Reporting_Metrics",
+      "calls": [
+        {
+          "function": "MakeMetric",
+          "package": "gsm.reporting"
+        }
+      ],
+      "browser_r": {
+        "runs": "yes",
+        "why": null
+      },
+      "sha256": "6bcac26421a7bf2af61a0edcd7cb5e6cbad95fe2d90e75b3bfa35bfd3aa6276a",
+      "bytes": 273,
+      "source_sha256": "e96d36a9aa8656e8d3ed4a0e7ffb02161b4384cc5c6cd6d9050b0f4cfe2df41f",
+      "source_bytes": 272
+    },
+    {
+      "file": "3_reporting/Results.yaml",
+      "phase": "3_reporting",
+      "package": "gsm.reporting",
+      "version": "1.1.7",
+      "id": "Results",
+      "type": "Reporting",
+      "level": null,
+      "name": "Reporting Results Data",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_STUDY",
+          "columns": [
+            "GroupID"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_STUDY",
+        "Raw_SUBJ"
+      ],
+      "writes": "Reporting_Results",
+      "calls": [
+        {
+          "function": "pull",
+          "package": "dplyr"
+        },
+        {
+          "function": "unique",
+          "package": "base"
+        },
+        {
+          "function": "BindResults",
+          "package": "gsm.reporting"
+        },
+        {
+          "function": "CalculateChange",
+          "package": "gsm.reporting"
+        },
+        {
+          "function": "FilterByLatestSnapshotDate",
+          "package": "gsm.kri"
+        }
+      ],
+      "browser_r": {
+        "runs": "with a copied file",
+        "why": "It calls gsm.kri::FilterByLatestSnapshotDate (vendor/gsm.kri/R/util-Report.R): the package is not built for browser R, and the copied file is evaluated in its place, the function named without its package."
+      },
+      "sha256": "8468e14f500770c5daac85374e93e320167f9a1a8143ce27ef3cd7bb63514de4",
+      "bytes": 1071,
+      "source_sha256": "2d54b5c7e41d1564f83884bef93941cfde3ea9973dcee86ef1d7ecc51fb9c6b1",
+      "source_bytes": 1070
+    },
+    {
+      "file": "4_modules/report_eligibility.yaml",
+      "phase": "4_modules",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "eligibility",
+      "type": "Report",
+      "level": null,
+      "name": "CTQ Eligibility Report",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_EXCLUSION",
+          "columns": []
+        },
+        {
+          "table": "Reporting_Results",
+          "columns": []
+        },
+        {
+          "table": "Reporting_Groups",
+          "columns": []
+        },
+        {
+          "table": "Reporting_Metrics",
+          "columns": []
+        }
+      ],
+      "raw": [
+        "Raw_ENROLL",
+        "Raw_IE",
+        "Raw_PD",
+        "Raw_SITE",
+        "Raw_STUDY",
+        "Raw_SUBJ"
+      ],
+      "writes": "Report_eligibility",
+      "calls": [
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        },
+        {
+          "function": "getwd",
+          "package": "base"
+        },
+        {
+          "function": "system.file",
+          "package": "base"
+        },
+        {
+          "function": "RenderRmd",
+          "package": "gsm.kri"
+        }
+      ],
+      "browser_r": {
+        "runs": "no",
+        "why": "It calls gsm.kri::RenderRmd. gsm.kri is not built for browser R."
+      },
+      "sha256": "a3bc2546fb36ddde63214208b9788fdf111f876ff2a81acf32198ae4168a2385",
+      "bytes": 1149,
+      "source_sha256": "148da34a3328e0646dd2dfd948ece548c2c2c43f7279eeee9d23bf261165f73d",
+      "source_bytes": 1148
+    },
+    {
+      "file": "4_modules/report_kri_country.yaml",
+      "phase": "4_modules",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "report_kri_country",
+      "type": "Report",
+      "level": null,
+      "name": "Country-Level Key Risk Indicator Report",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Reporting_Results",
+          "columns": [
+            "Numerator",
+            "Denominator",
+            "Metric",
+            "Score",
+            "Flag"
+          ]
+        },
+        {
+          "table": "Reporting_Metrics",
+          "columns": []
+        },
+        {
+          "table": "Reporting_Groups",
+          "columns": []
+        },
+        {
+          "table": "Reporting_Bounds",
+          "columns": [
+            "Threshold",
+            "Numerator",
+            "Denominator",
+            "LogDenominator",
+            "Metric"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_SITE",
+        "Raw_STUDY",
+        "Raw_SUBJ"
+      ],
+      "writes": "Report_report_kri_country",
+      "calls": [
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "MakeCharts",
+          "package": "gsm.kri"
+        },
+        {
+          "function": "Report_KRI",
+          "package": "gsm.kri"
+        }
+      ],
+      "browser_r": {
+        "runs": "no",
+        "why": "It calls gsm.kri::MakeCharts, gsm.kri::Report_KRI. gsm.kri is not built for browser R."
+      },
+      "sha256": "23b6bfb1c5276395aab4608e41f62ce36806cf130c3b351ec3b6c0d9a0e6e776",
+      "bytes": 1538,
+      "source_sha256": "b95ae01369608bbd4e2c63d3c2d70b23bff72a42921589915380d418adf069ca",
+      "source_bytes": 1537
+    },
+    {
+      "file": "4_modules/report_kri_site.yaml",
+      "phase": "4_modules",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "report_kri_site",
+      "type": "Report",
+      "level": null,
+      "name": "Site-Level Key Risk Indicator Report",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Reporting_Results",
+          "columns": [
+            "Numerator",
+            "Denominator",
+            "Metric",
+            "Score",
+            "Flag"
+          ]
+        },
+        {
+          "table": "Reporting_Metrics",
+          "columns": []
+        },
+        {
+          "table": "Reporting_Groups",
+          "columns": []
+        },
+        {
+          "table": "Reporting_Bounds",
+          "columns": [
+            "Threshold",
+            "Numerator",
+            "Denominator",
+            "LogDenominator",
+            "Metric"
+          ]
+        }
+      ],
+      "raw": [
+        "Raw_SITE",
+        "Raw_STUDY",
+        "Raw_SUBJ"
+      ],
+      "writes": "Report_report_kri_site",
+      "calls": [
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "MakeCharts",
+          "package": "gsm.kri"
+        },
+        {
+          "function": "Report_KRI",
+          "package": "gsm.kri"
+        }
+      ],
+      "browser_r": {
+        "runs": "no",
+        "why": "It calls gsm.kri::MakeCharts, gsm.kri::Report_KRI. gsm.kri is not built for browser R."
+      },
+      "sha256": "bc3d279a80bbaacd7f1fcce3ce057a2ffe52aa8b0c3dd2d83453750385ae4fb1",
+      "bytes": 1498,
+      "source_sha256": "65e2e0236ea63cd158850123507fa3643791df97198b75f0b1ac366f38447833",
+      "source_bytes": 1497
+    },
+    {
+      "file": "4_modules/report_prematuredeath.yaml",
+      "phase": "4_modules",
+      "package": "gsm.kri",
+      "version": "1.7.0",
+      "id": "report_prematuredeath",
+      "type": "Report",
+      "level": null,
+      "name": "Premature Deaths Report",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_Death",
+          "columns": []
+        },
+        {
+          "table": "Mapped_SUBJ",
+          "columns": []
+        },
+        {
+          "table": "Mapped_STUDCOMP",
+          "columns": []
+        },
+        {
+          "table": "Mapped_Randomization",
+          "columns": []
+        },
+        {
+          "table": "Mapped_AE",
+          "columns": []
+        },
+        {
+          "table": "Mapped_EXCLUSION",
+          "columns": []
+        },
+        {
+          "table": "Reporting_Results",
+          "columns": []
+        },
+        {
+          "table": "Reporting_Metrics",
+          "columns": []
+        },
+        {
+          "table": "Reporting_Groups",
+          "columns": []
+        }
+      ],
+      "raw": [
+        "Raw_AE",
+        "Raw_Death",
+        "Raw_ENROLL",
+        "Raw_IE",
+        "Raw_OverallResponse",
+        "Raw_PD",
+        "Raw_Randomization",
+        "Raw_SITE",
+        "Raw_STUDCOMP",
+        "Raw_STUDY",
+        "Raw_SUBJ"
+      ],
+      "writes": "Report_report_prematuredeath",
+      "calls": [
+        {
+          "function": "list",
+          "package": "base"
+        },
+        {
+          "function": "getwd",
+          "package": "base"
+        },
+        {
+          "function": "Report_PrematureDeaths",
+          "package": "gsm.kri"
+        }
+      ],
+      "browser_r": {
+        "runs": "no",
+        "why": "It calls gsm.kri::Report_PrematureDeaths. gsm.kri is not built for browser R."
+      },
+      "sha256": "b28f752a1b8bd3330789f82ba7eb7e1736a536f4119d780e32334fec626dd983",
+      "bytes": 1273,
+      "source_sha256": "50fe4c637ce3bd8c65e6d49737b5b1da6fe3182dd06c415bcbdaaa38e60de7f2",
+      "source_bytes": 1272
+    },
+    {
+      "file": "4_modules/report_qtl.yaml",
+      "phase": "4_modules",
+      "package": "gsm.qtl",
+      "version": "1.4.0",
+      "id": "report_qtl",
+      "type": "Report",
+      "level": null,
+      "name": "QTL Report",
+      "abbreviation": null,
+      "active": true,
+      "reads": [
+        {
+          "table": "Mapped_STUDCOMP",
+          "columns": []
+        },
+        {
+          "table": "Mapped_SUBJ",
+          "columns": [
+            "studyid",
+            "subjid",
+            "country"
+          ]
+        },
+        {
+          "table": "Mapped_EXCLUSION",
+          "columns": []
+        },
+        {
+          "table": "Reporting_Results_Longitudinal",
+          "columns": []
+        },
+        {
+          "table": "Reporting_Groups",
+          "columns": []
+        },
+        {
+          "table": "Reporting_Metrics",
+          "columns": []
+        }
+      ],
+      "raw": [
+        "Raw_ENROLL",
+        "Raw_IE",
+        "Raw_PD",
+        "Raw_SITE",
+        "Raw_STUDCOMP",
+        "Raw_STUDY",
+        "Raw_SUBJ"
+      ],
+      "writes": "Report_report_qtl",
+      "calls": [
+        {
+          "function": "RunQuery",
+          "package": "workr"
+        },
+        {
+          "function": "left_join",
+          "package": "dplyr"
+        },
+        {
+          "function": "mutate",
+          "package": "dplyr"
+        },
+        {
+          "function": "list",
+          "package": "base"
+        },
+        {
+          "function": "pull",
+          "package": null
+        },
+        {
+          "function": "max",
+          "package": "base"
+        },
+        {
+          "function": "file.path",
+          "package": "base"
+        },
+        {
+          "function": "normalizePath",
+          "package": "base"
+        },
+        {
+          "function": "system.file",
+          "package": "base"
+        },
+        {
+          "function": "RenderRmd",
+          "package": "gsm.kri"
+        }
+      ],
+      "browser_r": {
+        "runs": "no",
+        "why": "It calls gsm.kri::RenderRmd. gsm.kri is not built for browser R."
+      },
+      "sha256": "fd424f509daa306c8ea12a025689b0496951304605fbb9393bb8e6c66fa92671",
+      "bytes": 2873,
+      "source_sha256": "7d65f75f6bbf6770c160531a44a8a19ecc06eee02d9674045076edfc8b4ce896",
+      "source_bytes": 2872
+    }
+  ]
+}
