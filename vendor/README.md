@@ -7,6 +7,7 @@ Everything here is copied from another repository, unedited here but for the one
 | `gsm.datasim/` | The simulator's R source, evaluated as it is | A modified copy of gsm.datasim, kept at jwildfire/gsm.datasim (branch `safety-results-2.1`): Gilead-Public/gsm.datasim v2.1.0 with a study design, study options, a study profile and study results added (about 2,050 lines in 13 files). Changed and added files carry a notice at their top. Not raised with, reviewed by or endorsed by gsm.datasim's maintainers |
 | `gsm.mapping-vitals/` | The vital signs mapping workflow, for its spec | Gilead-Public/gsm.mapping v1.3.0 |
 | `gsm.kri/` | Twelve site metric workflows, and one R file the reporting needs | Gilead-Public/gsm.kri v1.7.0, by way of safety.viz |
+| `gsm/` | The gsm manifest: every workflow of gsm.mapping 1.1.6, gsm.kri 1.7.0, gsm.reporting 1.1.7 and gsm.qtl 1.4.0, with an index | Cut by workr 1.1.0's `pkgManifest()`; see its README. Each file is its source plus the one line end workr adds |
 | `gsm.reporting/` | The four reporting workflows | Gilead-Public/gsm.reporting v1.1.7, by way of safety.viz |
 | `r-wasm/` | WebAssembly builds of workr, gsm.core, gsm.mapping and gsm.reporting | Built by safety.viz's workflow; see its README |
 
