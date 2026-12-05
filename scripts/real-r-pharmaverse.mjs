@@ -165,6 +165,60 @@ check(
     flags.every((row) => ['Y', 'N'].includes(row[at(hy, 'AVALC')])),
   `${hy.rows.length} rows, ${flags.length} flags`
 );
+// A lab result is dated by the visit it was taken at. In a study built from settings the raw labs table
+// gives every row a snapshot's date, so these fail if SDTM copies it.
+const visitsRaw = rows(raw('VISIT'));
+const madeOn = new Map();
+for (const row of visitsRaw.rows) {
+  const key = `${row[at(visitsRaw, 'subjid')]}|${row[at(visitsRaw, 'visit')]}`;
+  const when = String(row[at(visitsRaw, 'visit_dt')] || '').slice(0, 10);
+  if (when && (!madeOn.has(key) || when < madeOn.get(key))) madeOn.set(key, when);
+}
+const lb = rows(table('sdtm', 'LB'));
+const offDate = lb.rows.filter(
+  (row) => madeOn.get(`${row[at(lb, 'USUBJID')]}|${row[at(lb, 'VISIT')]}`) !== row[at(lb, 'LBDTC')]
+);
+check(
+  'every lab result in SDTM has the date its participant made that visit',
+  lb.rows.length > 0 && madeOn.size > 0 && offDate.length === 0,
+  `${offDate.length} of ${lb.rows.length} results have another date`
+);
+const seenAt = (read, who, visit, date) => {
+  const byParticipant = new Map();
+  for (const row of read.rows) {
+    const one = byParticipant.get(row[at(read, who)]) || { visits: new Set(), dates: new Set() };
+    one.visits.add(row[at(read, visit)]);
+    one.dates.add(row[at(read, date)]);
+    byParticipant.set(row[at(read, who)], one);
+  }
+  return [...byParticipant.values()].filter((one) => one.visits.size > 1);
+};
+const severalVisits = seenAt(lb, 'USUBJID', 'VISIT', 'LBDTC');
+check(
+  'a participant with lab results at several visits has a lab date for each',
+  severalVisits.length > 0 && severalVisits.every((one) => one.dates.size === one.visits.size),
+  `${severalVisits.filter((one) => one.dates.size !== one.visits.size).length} of ${severalVisits.length} participants`
+);
+const offVisit = (read) =>
+  read.rows.filter(
+    (row) =>
+      row[at(read, 'PARAMCD')] !== 'HYSLAW' &&
+      madeOn.get(`${row[at(read, 'USUBJID')]}|${row[at(read, 'AVISIT')]}`) !== row[at(read, 'ADT')]
+  );
+const afterBaseline = adlb.rows.filter(
+  (row) => Number(row[at(adlb, 'ADY')]) > 1 && row[at(adlb, 'CHG')] !== ''
+);
+check(
+  'every result in admiral’s ADLB has its visit’s date as its analysis date, and some have a change from baseline after day one',
+  adlb.rows.length > 0 && offVisit(adlb).length === 0 && afterBaseline.length > 0,
+  `${offVisit(adlb).length} of ${adlb.rows.length} results have another date, ${afterBaseline.length} changes from baseline`
+);
+const liver = hy.rows.filter((row) => row[at(hy, 'PARAMCD')] !== 'HYSLAW');
+check(
+  'every ALT, AST and bilirubin result in ADLBHY has its visit’s date',
+  liver.length > 0 && offVisit(hy).length === 0,
+  `${offVisit(hy).length} of ${liver.length} results have another date`
+);
 check(
   'each table of the two layers says which workflow made it and where its columns came from',
   [...layer('sdtm').tables, ...layer('adam.admiral').tables].every(

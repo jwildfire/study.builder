@@ -1,3 +1,20 @@
+# study.builder v0.8.1
+
+**See it move:** [the builder](https://jwildfire.github.io/study.builder/), live: press SDTM, build a study and open LB.
+
+A fix to lab dates in the SDTM and admiral layers of a study built from settings. No saved study, raw table or light ADaM table changed.
+
+## What's new
+
+- **A lab result in SDTM is dated by its visit.** LB's date (`LBDTC`) is now the date the participant made the visit the sample was taken at, read from the raw visits table. Before, in a study built from settings, every lab result had the date of a snapshot, not of its visit, because that is what the raw labs table holds there. The study day (`LBDY`) and the sequence number follow from it.
+- **admiral's lab tables follow.** ADLB's analysis date and day, its baseline, change from baseline and on-treatment flag, and ADLBHY's 14-day window all start from `LBDTC`. In such a study they stood on snapshot dates; they now stand on the visits' dates.
+- **What was right all along.** A study made from a protocol: its raw lab dates were already its visits' dates, and its tables come out the same as before. The light ADaM tables, the site metrics and the ten saved studies, none of which read the raw lab date.
+- **The raw labs table is as it was.** In a study built from settings `Raw_LB.lb_dt` still holds a snapshot's date on every row. That belongs to the simulator and is not changed here. Read a lab's date from its visit.
+
+## Tests and provenance
+
+`npm run test:r:pharmaverse` has four new checks on a study built from settings: every SDTM lab result carries its visit's date, a participant has a lab date for each visit, and every result in ADLB and in ADLBHY has its visit's date as its analysis date. Run without the fix, they fail.
+
 # study.builder v0.8.0
 
 gsm's four data quality metrics, and a ready-made study that holds them. No other saved study changed: same keys, same checksums.
