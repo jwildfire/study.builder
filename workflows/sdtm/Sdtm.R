@@ -126,21 +126,31 @@ SdtmMapPharmaverse <- function() {
   out
 }
 
+# A date column as ISO 8601 text: a date or a date and time as it is written, and text that begins with
+# a year, month and day. NA for anything else, so a date in another form is never guessed at.
+.sdtm_iso_date <- function(x) {
+  if (inherits(x, c("Date", "POSIXt"))) return(format(x, "%Y-%m-%d"))
+  text <- substr(as.character(x), 1, 10)
+  ifelse(grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", text), text, NA_character_)
+}
+
 # The date a lab sample was taken: the date the participant made the visit it was taken at, from the raw
 # visits table (a participant's first date at that visit, as the light ADaM tables have it). The raw labs
-# table's own date is kept only where the visits table has no such visit. It cannot be relied on: in a
-# study built from settings the simulator gives every lab row a snapshot's date.
+# table's own date is kept only where the visits table has no such visit, or no date for it. It cannot be
+# relied on: in a study built from settings the simulator gives a lab row the date of a snapshot, not
+# of its visit. The visits table is read by the simulator's column names (subjid, visit, visit_dt); a
+# visits table shaped otherwise leaves every raw date as it is.
 .sdtm_lab_dates <- function(raw, dfVisit, map) {
   if (!is.data.frame(dfVisit) || !all(c("subjid", "visit", "visit_dt") %in% names(dfVisit))) return(raw)
   if (!.sdtm_has(raw, map$patient) || !.sdtm_has(raw, map$VISIT) || is.null(map$date)) return(raw)
   made <- data.frame(
     key = paste(as.character(dfVisit$subjid), as.character(dfVisit$visit), sep = "\r"),
-    when = substr(as.character(dfVisit$visit_dt), 1, 10), stringsAsFactors = FALSE
+    when = .sdtm_iso_date(dfVisit$visit_dt), stringsAsFactors = FALSE
   )
   made <- made[!is.na(made$when) & nzchar(made$when), , drop = FALSE]
   if (!nrow(made)) return(raw)
   first <- tapply(made$when, made$key, min)
-  at <- unname(first[paste(as.character(raw[[map$patient]]), as.character(raw[[map$VISIT]]), sep = "\r")])
+  at <- unname(as.vector(first[paste(as.character(raw[[map$patient]]), as.character(raw[[map$VISIT]]), sep = "\r")]))
   own <- if (.sdtm_has(raw, map$date)) as.character(raw[[map$date]]) else rep(NA_character_, nrow(raw))
   raw[[map$date]] <- ifelse(is.na(at), own, at)
   raw

@@ -123,7 +123,7 @@ columns:
   LBDTC:
     label: Date/Time of Specimen Collection
     from: Raw_VISIT.visit_dt
-    how: "Derived: the date the participant made the visit the sample was taken at, as ISO 8601 text (sdtm.oak assign_datetime); the raw labs table's own date, Raw_LB.lb_dt, only where the visits table has no such visit"
+    how: "Derived: the date the participant made the visit the sample was taken at, as ISO 8601 text (sdtm.oak assign_datetime); the raw labs table's own date, Raw_LB.lb_dt, only where the visits table has no such visit, or no date for it"
   LBDY:
     label: Study Day of Specimen Collection
     from: Raw_VISIT.visit_dt, DM.RFSTDTC
