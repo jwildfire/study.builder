@@ -1,3 +1,21 @@
+# study.builder v0.8.1
+
+**See it move:** [the builder](https://jwildfire.github.io/study.builder/), live: press SDTM, build a study and open LB.
+
+A fix to lab dates in the SDTM and admiral layers of a study built from settings. No saved study, raw table or light ADaM table changed.
+
+## What's new
+
+- **A lab result in SDTM is dated by its visit.** LB's date (`LBDTC`) is now the date the participant made the visit the sample was taken at, from the raw visits table. Before, in a study built from settings, every lab result had a snapshot's date, not its visit's, because the raw labs table holds that there. The study day (`LBDY`) and sequence number follow.
+- **admiral's lab tables follow.** ADLB's analysis date and day, its baseline, change from baseline and on-treatment flag, and ADLBHY's 14-day window all start from `LBDTC`. In such a study they stood on snapshot dates; they now stand on the visits' dates.
+- **What was right all along.** A study made from a protocol: its raw lab dates were already its visits' dates, and its tables come out the same as before. The light ADaM tables and the site metrics do not read the raw lab date, and none of the eleven saved studies has an SDTM or admiral layer.
+- **The raw labs table is as it was.** In a study built from settings `Raw_LB.lb_dt` still holds a snapshot's date on every row. That belongs to the simulator and is not changed here. Read a lab's date from its visit.
+- **A study built from settings is still not lifelike in its dates.** The simulator dates most of its visits after the last snapshot, and gives some participants more than one result for a test at a visit. Lab dates now agree with the visits table, so most fall after the last snapshot too: 11,565 of 18,000 in the check's study. Those are the simulator's as well.
+
+## Tests and provenance
+
+`npm run test:r:pharmaverse` has five new checks. Four are on a study built from settings: every SDTM lab result carries its visit's date; a participant has a lab date for each visit, later at each later visit; and every result in ADLB, and every ALT, AST and bilirubin result in ADLBHY, has its visit's date as its analysis date. The fifth runs the rule on a hand-made table. Run without the fix, all five fail.
+
 # study.builder v0.8.0
 
 gsm's four data quality metrics, and a ready-made study that holds them. No other saved study changed: same keys, same checksums.

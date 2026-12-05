@@ -126,6 +126,36 @@ SdtmMapPharmaverse <- function() {
   out
 }
 
+# A date column as ISO 8601 text: a date or a date and time as it is written, and text that begins with
+# a year, month and day. NA for anything else, so a date in another form is never guessed at.
+.sdtm_iso_date <- function(x) {
+  if (inherits(x, c("Date", "POSIXt"))) return(format(x, "%Y-%m-%d"))
+  text <- substr(as.character(x), 1, 10)
+  ifelse(grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", text), text, NA_character_)
+}
+
+# The date a lab sample was taken: the date the participant made the visit it was taken at, from the raw
+# visits table (a participant's first date at that visit, as the light ADaM tables have it). The raw labs
+# table's own date is kept only where the visits table has no such visit, or no date for it. It cannot be
+# relied on: in a study built from settings the simulator gives a lab row the date of a snapshot, not
+# of its visit. The visits table is read by the simulator's column names (subjid, visit, visit_dt); a
+# visits table shaped otherwise leaves every raw date as it is.
+.sdtm_lab_dates <- function(raw, dfVisit, map) {
+  if (!is.data.frame(dfVisit) || !all(c("subjid", "visit", "visit_dt") %in% names(dfVisit))) return(raw)
+  if (!.sdtm_has(raw, map$patient) || !.sdtm_has(raw, map$VISIT) || is.null(map$date)) return(raw)
+  made <- data.frame(
+    key = paste(as.character(dfVisit$subjid), as.character(dfVisit$visit), sep = "\r"),
+    when = .sdtm_iso_date(dfVisit$visit_dt), stringsAsFactors = FALSE
+  )
+  made <- made[!is.na(made$when) & nzchar(made$when), , drop = FALSE]
+  if (!nrow(made)) return(raw)
+  first <- tapply(made$when, made$key, min)
+  at <- unname(as.vector(first[paste(as.character(raw[[map$patient]]), as.character(raw[[map$VISIT]]), sep = "\r")]))
+  own <- if (.sdtm_has(raw, map$date)) as.character(raw[[map$date]]) else rep(NA_character_, nrow(raw))
+  raw[[map$date]] <- ifelse(is.na(at), own, at)
+  raw
+}
+
 .sdtm_start <- function(raw, map, source) {
   raw <- as.data.frame(raw, stringsAsFactors = FALSE)
   raw <- sdtm.oak::generate_oak_id_vars(raw, pat_var = map$patient, raw_src = source)
@@ -311,7 +341,7 @@ SdtmLabCode <- function(test) {
 #' Lab results: one row per participant, visit and test.
 #' @param dfRaw The raw lab results table.
 #' @param dfDM The DM table, for each participant's reference start.
-#' @param dfVisit The raw visits table, for the order of visits; may be NULL.
+#' @param dfVisit The raw visits table, for the order of visits and the date of each; may be NULL.
 #' @param map Where each variable is in the raw table.
 SdtmLB <- function(dfRaw, dfDM, dfVisit = NULL, map = SdtmMapDatasim()$LB) {
   start <- .sdtm_start(dfRaw, map, "lb")
@@ -326,6 +356,7 @@ SdtmLB <- function(dfRaw, dfDM, dfVisit = NULL, map = SdtmMapDatasim()$LB) {
   lb <- .sdtm_assign(lb, raw, map$high, "LBORNRHI")
   lb <- .sdtm_assign(lb, raw, map$LBTOXGR, "LBTOXGR")
   lb <- .sdtm_assign(lb, raw, map$VISIT, "VISIT")
+  raw <- .sdtm_lab_dates(raw, dfVisit, map)
   lb <- .sdtm_date(lb, raw, map$date, "LBDTC", map$date_format)
   lb <- as.data.frame(lb, stringsAsFactors = FALSE)
   lb <- lb[order(lb$oak_id), , drop = FALSE]
