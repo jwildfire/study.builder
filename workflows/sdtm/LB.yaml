@@ -20,6 +20,8 @@ spec:
     lbresn:
       type: numeric
   Raw_VISIT:
+    subjid:
+      type: character
     visit:
       type: character
     visit_dt:
@@ -52,7 +54,7 @@ columns:
     how: 'Copied'
   LBSEQ:
     label: Sequence Number
-    from: Raw_LB.lb_dt
+    from: Raw_VISIT.visit_dt
     how: "Derived: the result's place among the participant's results, by test, date and visit (sdtm.oak derive_seq)"
   LBTESTCD:
     label: Lab Test or Examination Short Name
@@ -120,9 +122,9 @@ columns:
     how: 'Copied'
   LBDTC:
     label: Date/Time of Specimen Collection
-    from: Raw_LB.lb_dt
-    how: 'Copied as ISO 8601 text (sdtm.oak assign_datetime)'
+    from: Raw_VISIT.visit_dt
+    how: "Derived: the date the participant made the visit the sample was taken at, as ISO 8601 text (sdtm.oak assign_datetime); the raw labs table's own date, Raw_LB.lb_dt, only where the visits table has no such visit, or no date for it"
   LBDY:
     label: Study Day of Specimen Collection
-    from: Raw_LB.lb_dt, DM.RFSTDTC
+    from: Raw_VISIT.visit_dt, DM.RFSTDTC
     how: 'Derived (sdtm.oak derive_study_day)'
