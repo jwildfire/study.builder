@@ -1,5 +1,5 @@
-// The study's pipeline, drawn: what the study was asked to be, then every
-// workflow that built a table, in columns by layer. Pick a workflow and what
+// The study's pipeline, drawn: every workflow that built a table, in columns
+// by layer, then what the study was asked to be, closed. Pick a workflow and what
 // it read and what reads it are marked, and it is shown as it is written: what
 // it says of itself, its input spec and its steps. Everything here is read
 // from the study; nothing is worked out but where things go.
@@ -9,6 +9,11 @@
 
 import { PHASES, OUTLIERS } from '../engine/core.js';
 import { configOf, settingsOfArgs } from '../engine/saved.js';
+import { scrolling } from './scroll.js';
+
+/** A count of rows in words: "1 row", "1,204 rows". */
+const rowsSaid = (rows) =>
+  `${Number(rows).toLocaleString('en-US')} ${Number(rows) === 1 ? 'row' : 'rows'}`;
 
 /**
  * A study's workflows, as cards: one for each raw table, and one for each
@@ -93,9 +98,9 @@ export function pipeline({ el, button }, study, box, { open = null, save = null 
   const args = study.args || {};
   let picked = null;
 
-  // What the study was asked to be.
+  // What the study was asked to be: every setting, one press away, under the
+  // pipeline.
   const config = el('details', 'sb-config');
-  config.open = true;
   config.append(el('summary', null, 'Study config: what this study was asked to be'));
   const facts = el('dl', 'sb-config-facts');
   const fact = (label, value) => {
@@ -185,7 +190,6 @@ export function pipeline({ el, button }, study, box, { open = null, save = null 
     );
     config.append(row);
   }
-  box.append(config);
 
   const count = [...cards.values()].filter((card) => card.layer !== 'raw').length;
   box.append(
@@ -230,10 +234,7 @@ export function pipeline({ el, button }, study, box, { open = null, save = null 
     const made = el('ul', 'sb-workflow-tables');
     for (const table of card.tables) {
       const line = el('li');
-      line.append(
-        el('code', null, table.name),
-        el('span', 'sb-soft', `${Number(table.rows).toLocaleString('en-US')} rows`)
-      );
+      line.append(el('code', null, table.name), el('span', 'sb-soft', rowsSaid(table.rows)));
       if (typeof open === 'function') {
         const go = button('sb-link', 'Open the table', () => open(table.key), 'pipeline-open');
         go.dataset.table = table.key;
@@ -248,7 +249,7 @@ export function pipeline({ el, button }, study, box, { open = null, save = null 
         el(
           'p',
           'sb-soft',
-          'Simulated by a modified copy of gsm.datasim (Gilead’s 2.1.0 with study designs and study results added for study.builder) from the study config above. No workflow: raw is the root every other layer is built from.'
+          'Simulated by a modified copy of gsm.datasim (Gilead’s 2.1.0 with study designs and study results added for study.builder) from the study config below. No workflow: raw is the root every other layer is built from.'
         )
       );
     } else {
@@ -360,7 +361,7 @@ export function pipeline({ el, button }, study, box, { open = null, save = null 
       el(
         'span',
         'sb-soft',
-        `${layer.cards.length} ${layer.id === 'raw' ? 'table' : 'workflow'}${layer.cards.length === 1 ? '' : 's'} · ${rows.toLocaleString('en-US')} rows`
+        `${layer.cards.length} ${layer.id === 'raw' ? 'table' : 'workflow'}${layer.cards.length === 1 ? '' : 's'} · ${rowsSaid(rows)}`
       )
     );
     lane.append(head);
@@ -376,8 +377,8 @@ export function pipeline({ el, button }, study, box, { open = null, save = null 
           'span',
           'sb-soft',
           card.tables.length > 1
-            ? `${card.tables.length} tables · ${total.toLocaleString('en-US')} rows`
-            : `${total.toLocaleString('en-US')} rows`
+            ? `${card.tables.length} tables · ${rowsSaid(total)}`
+            : rowsSaid(total)
         )
       );
       node.onclick = () => pick(card.id);
@@ -385,7 +386,10 @@ export function pipeline({ el, button }, study, box, { open = null, save = null 
     }
     lanes.append(lane);
   });
-  const scroll = el('div', 'sb-pipeline-scroll');
+  const scroll = scrolling(
+    el('div', 'sb-pipeline-scroll'),
+    'Pipeline: the layers, and the workflows in each'
+  );
   scroll.append(lanes);
   const legend = el('p', 'sb-soft sb-pipeline-legend');
   for (const [role, words] of [
@@ -397,5 +401,5 @@ export function pipeline({ el, button }, study, box, { open = null, save = null 
     key.dataset.role = role;
     legend.append(key);
   }
-  box.append(scroll, legend, detail);
+  box.append(scroll, legend, detail, config);
 }

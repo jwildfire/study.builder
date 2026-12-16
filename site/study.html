@@ -15,24 +15,105 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./site.css" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <main>
-      <header>
-        <h1><a href="./">study.builder</a></h1>
-        <span>v{{version}} · experimental</span>
-        <nav aria-label="study.builder">
+    <header class="site-head">
+      <div class="site-head-in">
+        <a class="brand" href="./">study.builder <span>v{{version}} · experimental</span></a>
+        <nav class="site-nav" aria-label="Site">
           <a href="./">Home</a>
-          <a href="./studies.html">Study list</a>
-          <a href="./builder.html">Study builder</a>
-          <a href="./study.html" aria-current="page">Study viewer</a>
-          <a href="./pharmaverse.html">Pharmaverse check</a>
+          <a href="./studies.html"
+            ><svg
+              class="mod-icon mod-studies"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="./icons.svg#mod-studies" /></svg
+            >Studies</a
+          >
+          <a href="./builder.html"
+            ><svg
+              class="mod-icon mod-builder"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="./icons.svg#mod-builder" /></svg
+            >Builder</a
+          >
+          <a href="./study.html" aria-current="page"
+            ><svg
+              class="mod-icon mod-viewer"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="./icons.svg#mod-viewer" /></svg
+            >Viewer</a
+          >
+          <a href="./about.html">About</a>
           <a href="https://github.com/jwildfire/study.builder">GitHub</a>
         </nav>
-      </header>
+      </div>
+    </header>
 
-      <section class="tool">
-        <h2>Study viewer</h2>
+    <main>
+      <div class="demo-body" data-demo="viewer" data-notes="shown">
+        <div class="demo-frame">
+          <div class="page-head">
+            <h1 class="mod-title">
+              <svg
+                class="mod-icon mod-viewer"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <use href="./icons.svg#mod-viewer" /></svg
+              ><span id="title">Study viewer</span>
+            </h1>
+            <label class="switch">
+              Switch study
+              <select id="which" disabled>
+                <option>Fetching…</option>
+              </select>
+            </label>
+          </div>
+          <p id="said" role="status"></p>
+          <figure class="widget page-widget">
+            <figcaption class="widget-bar">
+              <span class="widget-name"
+                ><svg
+                  class="mod-icon mod-viewer"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <use href="./icons.svg#mod-viewer" /></svg
+                >Study view<span class="widget-from">study.builder component</span></span
+              >
+              <code class="widget-call">StudyBuilder.mountStudy('#study', { study })</code>
+            </figcaption>
+            <div class="widget-well"><div id="study"></div></div>
+          </figure>
+        </div>
+        <aside class="demo-side" hidden aria-label="Notes on the study view">
+          <button
+            type="button"
+            class="button plain notes-toggle"
+            aria-expanded="true"
+            aria-controls="viewer-notes"
+          >
+            Hide notes
+          </button>
+          <ol class="demo-notes" id="viewer-notes" aria-label="Notes on the study view"></ol>
+        </aside>
+      </div>
+      <noscript>study.builder needs JavaScript.</noscript>
+
+      <details class="about-page">
+        <summary>About this page</summary>
         <p>
           One study, looked through in five sections. Overview counts it. Design has the protocol it
           follows and its schedule. Data has the pipeline, every table and every column. Operations
@@ -40,23 +121,15 @@
           Reporting has the results by arm. A study that kept its monthly snapshots has a Snapshot
           picker.
         </p>
-        <p class="next">
+        <p>
           Other studies are in the <a href="./studies.html">study list</a>. Make your own in the
           <a href="./builder.html">study builder</a>.
         </p>
-      </section>
+      </details>
+    </main>
 
-      <label class="pick">
-        Study
-        <select id="which" disabled>
-          <option>Fetching…</option>
-        </select>
-      </label>
-      <p id="said" role="status"></p>
-      <div id="study"></div>
-      <noscript>study.builder needs JavaScript.</noscript>
-
-      <footer>
+    <footer class="site-foot">
+      <p>
         Everything runs in this browser, and no study data is sent anywhere; building a study
         downloads R and its packages from webr.r-wasm.org and repo.r-wasm.org. Data is simulated by
         <a href="https://github.com/jwildfire/gsm.datasim/tree/safety-results-2.1"
@@ -67,97 +140,17 @@
         <a href="https://github.com/cdisc-org/DDF-RA">DDF-RA (GitHub)</a>, used under the
         <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a> license, read and cut
         down here.
-      </footer>
-    </main>
+      </p>
+      <p class="foot-links">
+        <a href="./about.html">About</a> · <a href="./pharmaverse.html">Pharmaverse check</a>: the
+        SDTM and ADaM steps, run on pharmaverse&rsquo;s example data
+      </p>
+    </footer>
 
     <script src="./study.builder.js"></script>
-    <script>
-      // The study view alone. The address names the study: `preset:<id>` for a
-      // ready-made one, `protocol:<id>` for the one saved for an example
-      // protocol, `shelf:<id>` for one saved in this browser.
-      (async () => {
-        const said = document.getElementById('said');
-        const which = document.getElementById('which');
-        const FIRST = 'preset:cdisc-pilot-protocol';
-        const shelf = StudyBuilder.createShelf();
-        const presets = (await StudyBuilder.fetchPresets('./presets/index.json')).filter(
-          (preset) => preset.study
-        );
-        let saved = [];
-        try {
-          saved = shelf.available
-            ? (await shelf.list()).filter((entry) => entry.kind === 'study')
-            : [];
-        } catch {
-          saved = [];
-        }
-        // The studies saved for the example protocols, from the studies feed.
-        let followed = [];
-        try {
-          followed = (
-            await StudyBuilder.listStudies('./studies/index.json', {
-              kinds: ['protocol'],
-              built: true
-            })
-          ).map((entry) => ({
-            id: entry.id,
-            name: entry.name + ' (simulated on this protocol)',
-            listed: entry
-          }));
-        } catch {
-          followed = [];
-        }
-        const choices = [
-          ...presets.map((preset) => ({ id: 'preset:' + preset.id, name: preset.name, preset })),
-          ...followed,
-          ...saved.map((entry) => ({
-            id: 'shelf:' + entry.id,
-            name: entry.name + ' (saved in this browser)',
-            entry
-          }))
-        ];
-        which.replaceChildren(
-          ...choices.map((choice) => {
-            const option = document.createElement('option');
-            option.value = choice.id;
-            option.textContent = choice.name;
-            return option;
-          })
-        );
-        which.disabled = false;
-        let shown = null;
-        const show = async () => {
-          const asked = decodeURIComponent(window.location.hash.slice(1));
-          const choice =
-            choices.find((one) => one.id === asked) ||
-            choices.find((one) => one.id === FIRST) ||
-            choices[0];
-          if (shown) shown.destroy();
-          shown = null;
-          if (!choice) {
-            said.textContent = 'No study could be fetched from this page.';
-            return;
-          }
-          which.value = choice.id;
-          said.textContent = 'Opening ' + choice.name + '…';
-          try {
-            const study = choice.preset
-              ? (await StudyBuilder.openPreset(choice.preset)).study
-              : choice.listed
-                ? (await StudyBuilder.openListed(choice.listed)).study
-                : await StudyBuilder.openStudy(await shelf.open(choice.entry.id));
-            said.textContent = '';
-            shown = StudyBuilder.mountStudy('#study', { study });
-          } catch (error) {
-            said.textContent = error && error.message ? error.message : String(error);
-          }
-        };
-        which.onchange = () => {
-          window.location.hash = encodeURIComponent(which.value);
-        };
-        window.addEventListener('hashchange', show);
-        show();
-      })();
-    </script>
+    <script src="./sim-summary.js"></script>
+    <script src="./study-page.js"></script>
+    <script src="./annotate.js"></script>
+    <script src="./notes.js"></script>
   </body>
 </html>

@@ -1,15 +1,18 @@
 /* study.builder's own site. The type and the hex strip are rainbow-hex 1.0
-   (https://github.com/jwildfire/rainbow-hex): Instrument Serif for headings,
-   Instrument Sans for text, IBM Plex Mono for labels, and the seven-hue
-   spectrum seen through a strip of hex outlines under the header. The seven
-   colours and the hex outline are copied from its rainbow-hex-tokens.css;
-   copy them again when the packet changes. The pages load the three faces. */
+   (https://github.com/jwildfire/rainbow-hex): Instrument Sans for everything
+   read or pressed, Instrument Serif for a page's title, IBM Plex Mono for
+   code, and the seven-hue spectrum seen through a strip of hex outlines under
+   the header. The seven colors and the hex outline are copied from its
+   rainbow-hex-tokens.css; copy them again when the packet changes. The pages
+   load the three faces. */
 :root {
   --bg: #fafaf8;
   --ink: #1f2328;
   --soft: #5b6470;
   --rule: #e4e6e3;
+  --line: #c4c9c3;
   --accent: #6c3270;
+  --on-accent: #fff;
   --code: #f1f0ec;
   --sans: 'Instrument Sans', system-ui, -apple-system, sans-serif;
   --serif: 'Instrument Serif', Georgia, 'Iowan Old Style', serif;
@@ -22,8 +25,14 @@
   --h6: #988bdd;
   --h7: #c67bb6;
   --card: #fff;
+  /* A live part of study.builder, set into the page: a sunk well with its own
+     strip naming the call that draws it. */
+  --well: #efeee9;
+  --well-edge: #cfd3cd;
+  --strip: #e6e4dd;
   --spec: linear-gradient(90deg, #d87972, #c78a3b, #77a95b, #00afa9, #519fdd, #988bdd, #c67bb6);
   --hex: url("data:image/svg+xml;utf8,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'6.928' height%3D'9.000' viewBox%3D'0 0 6.928 9.000'%3E%3Cg fill%3D'none' stroke%3D'%23000' stroke-width%3D'0.9'%3E%3Cpolygon points%3D'3.464%2C0.50 6.928%2C2.50 6.928%2C6.50 3.464%2C8.50 0.000%2C6.50 0.000%2C2.50'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -32,32 +41,70 @@
     --ink: #e8e6e1;
     --soft: #9aa5ab;
     --rule: #2f373c;
+    --line: #4a555b;
     --accent: #d9a3dd;
+    --on-accent: #15191c;
     --code: #1c2226;
+    --well: #0f1315;
+    --well-edge: #3d474d;
+    --strip: #232a2f;
   }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 16px/1.5 var(--sans);
+  font: 400 1rem/1.5 var(--sans);
+  overflow-wrap: break-word;
 }
 main {
   max-width: 72rem;
   margin: 0 auto;
-  padding: 1.6rem 1rem 4rem;
+  padding: 1.5rem 1rem 3rem;
 }
-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.4rem 0.8rem;
+a {
+  color: var(--accent);
+  text-underline-offset: 0.15em;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+pre,
+code {
+  font-family: var(--mono);
+}
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The header: the name and version on the left, the menu on the right, one
+   line. On a narrow page the menu goes under the name and scrolls sideways. */
+.site-head {
   position: relative;
-  margin: 0 0 1.4rem;
-  padding: 0 0 calc(0.9rem + 9px);
+  padding-bottom: 9px;
 }
 /* The hex strip: the spectrum, seen through a row of hex outlines. */
-header::after {
+.site-head::after,
+main > header::after {
   content: '';
   position: absolute;
   left: 0;
@@ -68,365 +115,719 @@ header::after {
   -webkit-mask: var(--hex) repeat-x left top / auto 9px;
   mask: var(--hex) repeat-x left top / auto 9px;
 }
-header h1 {
-  margin: 0;
-  font-size: 1.15rem;
-  font-family: var(--mono);
+.site-head-in {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0.75rem 1rem;
 }
-header span,
-footer {
+.brand {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  gap: 0.5rem;
+  color: var(--ink);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.brand span {
   color: var(--soft);
-  font-size: 0.86rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
 }
-header a,
-footer a,
-section a {
-  color: var(--accent);
-}
-header nav {
+.site-nav {
+  display: flex;
+  gap: 0.25rem;
+  min-width: 0;
   margin-left: auto;
-  font-size: 0.86rem;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-section.use {
-  margin-top: 2.4rem;
-  padding-top: 1.2rem;
+.site-nav::-webkit-scrollbar {
+  display: none;
+}
+.site-nav a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.5rem;
+  color: var(--soft);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site-nav a:hover {
+  color: var(--ink);
+  background: var(--code);
+}
+.site-nav a[aria-current='page'] {
+  color: var(--accent);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+}
+.site-nav a:focus-visible {
+  outline-offset: -2px;
+}
+.site-nav .mod-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* The three modules' icons, one definition each in icons.svg: a small hex in
+   the module's own hue, with a glyph inside in the color of the words beside
+   it. The hue is darkened a little toward the ink in light, lightened in dark. */
+.mod-icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  vertical-align: -0.25em;
+  --mod-line: color-mix(in srgb, var(--mod) 80%, var(--ink));
+  --mod-fill: color-mix(in srgb, var(--mod) 18%, transparent);
+}
+.mod-studies {
+  --mod: var(--h5);
+}
+.mod-builder {
+  --mod: var(--h3);
+}
+.mod-viewer {
+  --mod: var(--h6);
+}
+/* A module page's title, with its icon. */
+.mod-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.mod-title .mod-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+@media (max-width: 52rem) {
+  .site-head-in {
+    flex-wrap: wrap;
+    padding-bottom: 0.5rem;
+  }
+  /* Every item in sight: the menu takes a second row rather than scroll. */
+  .site-nav {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    row-gap: 0.125rem;
+    margin: 0 -0.5rem;
+    overflow: visible;
+  }
+}
+
+/* Buttons that are links or presses, in three weights. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 2.25rem;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--accent);
+  font: 500 0.9375rem/1.25 var(--sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+.button.main {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.button.main:hover {
+  background: color-mix(in srgb, var(--accent) 86%, var(--ink));
+}
+.button.plain {
+  border-color: var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+.button.plain:hover {
+  border-color: var(--soft);
+}
+.button.quiet {
+  padding-inline: 0.5rem;
+}
+.button.quiet:hover {
+  text-decoration: underline;
+}
+.button:disabled {
+  color: var(--soft);
+  cursor: default;
+  text-decoration: none;
+}
+@media (pointer: coarse) {
+  .button {
+    min-height: 2.75rem;
+  }
+}
+
+/* A page's own title, and the words a module page keeps at its foot. */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin: 0 0 1rem;
+}
+.page-head h1,
+.page-intro h1 {
+  margin: 0;
+  font: 400 1.75rem/1.2 var(--serif);
+  text-wrap: balance;
+}
+.page-intro {
+  margin: 0 0 1.5rem;
+}
+.page-intro h1 {
+  margin-bottom: 0.75rem;
+}
+.page-intro p {
+  max-width: 46rem;
+  margin: 0 0 0.75rem;
+  color: var(--soft);
+}
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--soft);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+.switch select {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 18rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+@media (pointer: coarse) {
+  .switch select {
+    min-height: 2.75rem;
+  }
+}
+#said {
+  margin: 0 0 0.75rem;
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+#said:empty {
+  margin: 0;
+}
+.about-page {
+  margin: 3rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+.about-page summary {
+  width: fit-content;
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.about-page p {
+  max-width: 46rem;
+  margin: 0.75rem 0 0;
+}
+
+/* The home page: a headline, a sentence and two buttons. */
+.hero {
+  padding: 1.5rem 0 2rem;
+}
+.hero h1 {
+  max-width: 15em;
+  margin: 0 0 0.75rem;
+  font: 400 clamp(2.5rem, 1.5rem + 2.6vw, 3.25rem) / 1.05 var(--serif);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.hero p {
+  max-width: 40rem;
+  margin: 0 0 1.25rem;
+  color: var(--soft);
+  font-size: 1.0625rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* A module page's live part, with its notes in a sidebar beside it. */
+.home-section h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+/* The part on the left, the notes on the right. Hidden notes leave only
+   their button, over the part, which then takes the whole width. On a
+   narrow page the notes go under the part. */
+.demo-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 17.5rem;
+  grid-template-areas: 'part side';
+  gap: 1rem 1.5rem;
+  align-items: start;
+}
+.demo-body > .demo-frame {
+  grid-area: part;
+}
+.demo-body[data-notes='hidden'] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'side' 'part';
+  row-gap: 0.5rem;
+}
+.demo-side {
+  grid-area: side;
+  position: sticky;
+  top: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.demo-side[hidden] {
+  display: none;
+}
+.demo-body[data-notes='hidden'] .demo-side {
+  position: static;
+  align-items: flex-end;
+}
+.demo-body[data-notes='hidden'] .demo-notes {
+  display: none;
+}
+.notes-toggle {
+  gap: 0.5rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+}
+.notes-toggle::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-0.125rem) rotate(45deg);
+}
+.notes-toggle[aria-expanded='false']::before {
+  transform: translateY(0.0625rem) rotate(-135deg);
+}
+@media (max-width: 60rem) {
+  .demo-body,
+  .demo-body[data-notes='hidden'] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'part' 'side';
+  }
+  .demo-side {
+    position: static;
+  }
+  .demo-body[data-notes='hidden'] .demo-side {
+    align-items: flex-start;
+  }
+}
+.demo-frame {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+}
+
+/* A component: a sunk, bordered well with its own background, under a
+   strip that names the part and the call that draws it. What is inside is
+   study.builder's; what is outside is this page's. */
+.widget {
+  margin: 0;
+  border: 1px solid var(--well-edge);
+  border-radius: 0.625rem;
+  background: var(--well);
+  overflow: clip;
+}
+.widget-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.4375rem 0.875rem;
+  border-bottom: 1px solid var(--well-edge);
+  background: var(--strip);
+  color: var(--soft);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.widget-name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem 0.5rem;
+  color: var(--ink);
+  font-weight: 600;
+}
+.widget-mark {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.widget-mark polygon {
+  fill: color-mix(in srgb, var(--accent) 22%, transparent);
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.widget-name .mod-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.widget-from {
+  color: var(--soft);
+  font-weight: 400;
+}
+.widget-call {
+  min-width: 0;
+  color: var(--soft);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.widget-well {
+  padding: 1rem;
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.06);
+}
+@media (prefers-color-scheme: dark) {
+  .widget-well {
+    box-shadow: inset 0 1px 4px rgb(0 0 0 / 0.4);
+  }
+}
+/* A page that shows one part on its own. */
+.widget.page-widget {
+  margin: 0 0 1rem;
+}
+
+/* The home page's demo recording, when the site has one: a 16:9 frame and a
+   caption. It is not drawn at all until the video can be read. */
+.recording {
+  margin: 0 0 3.5rem;
+}
+.recording[hidden] {
+  display: none;
+}
+.recording-frame {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--well-edge);
+  border-radius: 0.625rem;
+  background: var(--well);
+}
+.recording video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.recording figcaption {
+  margin: 0.5rem 0 0;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+@media (max-width: 34rem) {
+  .widget-well {
+    padding: 0.75rem;
+  }
+}
+
+/* annotate.js draws these over a frame: never on the module's own elements. */
+.pins {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+.pin {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 0.8125rem/1 var(--sans);
+  cursor: pointer;
+  pointer-events: auto;
+}
+/* A larger place to press than the pin shows. */
+.pin::before {
+  content: '';
+  position: absolute;
+  inset: -0.5rem;
+  border-radius: 50%;
+}
+.pin[data-active] {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.pin[hidden],
+.pin-card[hidden],
+.pin-ring[hidden] {
+  display: none;
+}
+.pin-card {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: var(--soft);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.14);
+  pointer-events: auto;
+}
+.pin-card strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.pin-ring {
+  position: absolute;
+  border: 2px solid var(--accent);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  pointer-events: none;
+}
+.demo-notes {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (max-width: 60rem) {
+  .demo-notes {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    column-gap: 1rem;
+  }
+}
+.demo-notes li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.demo-notes li[data-active] {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.demo-notes li[data-active] .note-n {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.demo-notes li[data-missing] {
+  opacity: 0.55;
+}
+.note-n {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-top: 0.0625rem;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.note-words {
+  min-width: 0;
+}
+.note-words strong {
+  display: block;
+  font-weight: 600;
+}
+.note-words p {
+  margin: 0;
+  color: var(--soft);
+}
+.note-go {
+  min-height: 2rem;
+  margin: 0.125rem 0 0 -0.5rem;
+}
+
+/* A section of the home page or the About page. */
+.home-section {
+  margin: 3rem 0 0;
+  padding-top: 2rem;
   border-top: 1px solid var(--rule);
 }
-section.use h2 {
-  font-size: 1.05rem;
-  margin: 0 0 0.5rem;
+.home-section > p {
+  max-width: 46rem;
+  margin: 0 0 1rem;
+  color: var(--soft);
 }
-section.use p {
-  max-width: 60rem;
-  margin: 0 0 0.7rem;
-}
-pre,
-code {
-  font-family: var(--mono);
+.home-section p {
+  max-width: 46rem;
 }
 pre {
   overflow-x: auto;
-  padding: 0.8rem 1rem;
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.5rem;
   background: var(--code);
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  font-size: 0.82rem;
-  line-height: 1.45;
+  font-size: 0.8125rem;
+  line-height: 1.5;
 }
-.about {
-  margin: 0 0 1.6rem;
+code {
+  font-size: 0.875em;
 }
-.about h2 {
-  margin: 0 0 0.5rem;
-  font: 400 2.1rem/1.1 var(--serif);
-  text-wrap: balance;
+/* A name in running text gets a faint box, so "StudyBuilder. mount" reads as two names. */
+:is(.home-section, .page-intro, .about-page, .demo-notes) :not(pre) > code {
+  padding: 0.0625rem 0.25rem;
+  border-radius: 0.25rem;
+  background: var(--code);
 }
-.about p {
-  max-width: 46rem;
-  margin: 0 0 0.9rem;
+pre code {
+  font-size: inherit;
+}
+
+/* The attribution, quiet and small. */
+.site-foot {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1rem 2.5rem;
   color: var(--soft);
+  font-size: 0.8125rem;
+  line-height: 1.55;
 }
-.about .parts {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  gap: 0.7rem;
-}
-.about .parts li {
-  padding: 0.8rem 0.9rem;
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  font-size: 0.9rem;
-}
-.about .parts li strong {
+.site-foot::before {
+  content: '';
   display: block;
-  margin-bottom: 0.2rem;
-  font: 600 0.7rem/1.3 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
+  margin-bottom: 1rem;
+  border-top: 1px solid var(--rule);
 }
-.about .start {
-  margin: 0.9rem 0 0;
-  color: var(--ink);
-  font-size: 0.92rem;
+.site-foot p {
+  max-width: 60rem;
+  margin: 0;
 }
-#handed {
-  color: var(--soft);
-  font-size: 0.9rem;
-  min-height: 1.4rem;
+.site-foot p + p {
+  margin-top: 0.5rem;
 }
-footer {
-  margin-top: 2.4rem;
-}
-header nav {
+
+/* The pages that only send you on (portfolio.html, protocols.html) keep
+   their old markup for the moment they are seen. */
+main > header {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.2rem 1rem;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0 0 1.5rem;
+  padding: 0 0 calc(0.75rem + 9px);
 }
-header nav a[aria-current='page'] {
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: none;
+main > header h1 {
+  margin: 0;
+  font-size: 1.0625rem;
 }
-header h1 a {
+main > header h1 a {
   color: inherit;
   text-decoration: none;
 }
-.about .parts li a {
-  display: inline-block;
-  margin-top: 0.5rem;
-  color: var(--accent);
-  font-weight: 600;
-}
-.tool {
-  margin: 0 0 1.4rem;
+main > header span {
+  color: var(--soft);
+  font-size: 0.8125rem;
 }
 .tool h2 {
-  margin: 0 0 0.4rem;
-  font: 400 1.8rem/1.15 var(--serif);
+  margin: 0 0 0.5rem;
+  font: 400 1.75rem/1.2 var(--serif);
 }
 .tool p {
   max-width: 46rem;
-  margin: 0 0 0.6rem;
+  margin: 0 0 0.75rem;
   color: var(--soft);
 }
-.tool .next {
-  color: var(--ink);
-  font-size: 0.92rem;
+
+/* The pharmaverse check's tables (the page styles the rest itself). */
+.pv h3 {
+  font-size: 1.0625rem;
+  font-weight: 600;
 }
-.tool a {
-  color: var(--accent);
-}
-.pick {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0 0 1rem;
-  font-size: 0.92rem;
-}
-.pick select {
-  font: inherit;
+.pv .scroll {
   max-width: 100%;
-  padding: 0.3rem 0.5rem;
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  background: var(--bg);
-  color: var(--ink);
-}
-#said {
-  color: var(--soft);
-  font-size: 0.9rem;
-  min-height: 1.4rem;
 }
 
-/* How a study is made: six stages in a row, each marked with one hue of the
-   spectrum, joined by arrows. On a narrow page they stack. */
-.flow {
-  margin: 1.4rem 0 1.6rem;
-}
-.flow figcaption {
-  margin: 0 0 0.6rem;
-  font: 600 0.7rem/1.3 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--soft);
-}
-.flow ol {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 1.1rem;
-}
-.stage {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  min-width: 0;
-  padding: 0.7rem 0.75rem 0.8rem;
-  border: 1px solid var(--rule);
-  border-top: 3px solid var(--hue);
-  border-radius: 10px;
-  background: var(--card);
-  font-size: 0.84rem;
-  line-height: 1.4;
-}
-/* The arrow to the next stage. */
-.stage:not(:last-child)::after {
-  content: '→';
-  position: absolute;
-  top: 50%;
-  right: -0.95rem;
-  transform: translateY(-50%);
-  color: var(--soft);
-  font-size: 0.9rem;
-}
-.stage-top {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-.hexi {
-  flex: 0 0 auto;
-  width: 1.15rem;
-  height: 1.15rem;
-}
-.hexi polygon {
-  fill: color-mix(in srgb, var(--hue) 28%, transparent);
-  stroke: var(--hue);
-  stroke-width: 2;
-  stroke-linejoin: round;
-}
-.stage-label {
-  font: 600 0.66rem/1.2 var(--mono);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--soft);
-}
-.stage strong {
-  font: 400 1.12rem/1.2 var(--serif);
-}
-.stage p {
-  margin: 0;
-  max-width: none;
-  color: var(--soft);
-  font-size: 0.82rem;
-}
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  margin-top: auto;
-  padding-top: 0.35rem;
-}
-.chips span {
-  padding: 0.08rem 0.4rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--hue) 16%, transparent);
-  font: 500 0.66rem/1.5 var(--mono);
-}
-@media (max-width: 68rem) {
-  .flow ol {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .stage:nth-child(3)::after {
-    content: none;
-  }
-}
-@media (max-width: 40rem) {
-  .flow ol {
-    grid-template-columns: 1fr;
-  }
-  .stage:not(:last-child)::after {
-    content: '↓';
-    top: auto;
-    right: auto;
-    left: 50%;
-    bottom: -1.15rem;
-    transform: translateX(-50%);
-  }
-}
-/* A small picture of each part, drawn in the page's own colours. */
-.thumb {
-  display: block;
-  width: 100%;
-  max-width: 17rem;
-  height: auto;
-  margin: 0 0 0.7rem;
-}
-.thumb .t-card {
-  fill: var(--card);
-  stroke: var(--rule);
-}
-.thumb .t-line {
-  stroke: var(--rule);
-  fill: none;
-}
-.thumb .t-ink {
-  fill: var(--ink);
-  opacity: 0.75;
-}
-.thumb .t-soft {
-  fill: var(--soft);
-  opacity: 0.45;
-}
-.thumb .t-accent {
-  fill: var(--accent);
-}
-.thumb .t-ghost {
-  fill: none;
-  stroke: var(--soft);
-  stroke-opacity: 0.5;
-}
-.thumb polyline {
-  fill: none;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.thumb .t-a {
-  stroke: var(--soft);
-}
-.thumb .t-b {
-  stroke: var(--h5);
-}
-.thumb .t-c {
-  stroke: var(--accent);
-}
-.thumb .t-cdot {
-  fill: var(--accent);
-}
-.thumb .t-hexrow polygon {
-  fill: color-mix(in srgb, var(--h4) 25%, transparent);
-  stroke: var(--h4);
-  stroke-width: 1.5;
-}
-
-/* The protocols page: a card a protocol. */
+/* A protocol, as a card: kept for any page that lists them. */
 .protocols {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-  gap: 0.9rem;
+  gap: 1rem;
 }
 .protocol {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   min-width: 0;
-  padding: 0.9rem 1rem;
+  padding: 1rem;
   border: 1px solid var(--rule);
-  border-radius: 10px;
+  border-radius: 0.5rem;
   background: var(--card);
-  font-size: 0.9rem;
+  font-size: 0.9375rem;
 }
 .protocol-name {
-  font: 600 0.7rem/1.3 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
+  color: var(--soft);
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 .protocol h3 {
   margin: 0;
-  font: 400 1.3rem/1.2 var(--serif);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
   text-wrap: balance;
 }
 .protocol dl {
-  margin: 0;
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 0.2rem 0.8rem;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
 }
 .protocol dt {
-  font: 600 0.64rem/1.9 var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--soft);
+  font-size: 0.8125rem;
+  line-height: 1.85;
 }
 .protocol dd {
   margin: 0;
@@ -434,14 +835,14 @@ header h1 a {
 }
 .protocol details {
   color: var(--soft);
-  font-size: 0.84rem;
+  font-size: 0.8125rem;
 }
 .protocol summary {
   cursor: pointer;
 }
 .protocol ul {
-  margin: 0.3rem 0 0;
-  padding-left: 1.1rem;
+  margin: 0.25rem 0 0;
+  padding-left: 1rem;
 }
 .protocol-open {
   margin-top: auto;
@@ -450,6 +851,312 @@ header h1 a {
 }
 .protocol-source {
   color: var(--soft);
-  font: 0.7rem/1.4 var(--mono);
+  font: 0.75rem/1.4 var(--mono);
   overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* About: the stack, drawn top to bottom with boxes and plain CSS, and a card
+   for each part and each package. */
+.stack {
+  display: grid;
+  gap: 0;
+  max-width: 60rem;
+  margin: 1.5rem 0 0.75rem;
+}
+.stack-tier {
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--card);
+  padding: 0.875rem 1rem 1rem;
+}
+.stack-sb {
+  border-color: var(--accent);
+  border-width: 2px;
+}
+.stack-base {
+  background: var(--well);
+  border-style: dashed;
+}
+.stack-split {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+.stack-label {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.stack-label span {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  margin-left: 0.375rem;
+}
+.stack-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.stack-row-under {
+  margin-top: 0.5rem;
+}
+.stack-box {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+.stack-box small,
+.stack-box span {
+  font-weight: 400;
+  font-size: 0.8125rem;
+  color: var(--soft);
+}
+.stack-sb .stack-row:first-of-type .stack-box {
+  flex: 1 1 9rem;
+  border-color: var(--accent);
+}
+.stack-quiet {
+  font-weight: 500;
+  border-style: dashed;
+}
+.stack-key {
+  border-color: var(--h2);
+  border-width: 2px;
+}
+.stack-app {
+  display: flex;
+  border-width: 2px;
+  font-size: 1.125rem;
+}
+.stack-box:hover,
+.stack-box:focus-visible {
+  border-color: var(--accent);
+  background: var(--code);
+}
+.stack-link {
+  margin: 0;
+  padding: 0.25rem 0 0.25rem 2.25rem;
+  position: relative;
+  font-size: 0.8125rem;
+  color: var(--soft);
+}
+.stack-link::before {
+  content: '';
+  position: absolute;
+  left: 1.25rem;
+  top: 0;
+  bottom: 0;
+  border-left: 2px solid var(--line);
+}
+.stack-link::after {
+  content: '';
+  position: absolute;
+  left: calc(1.25rem - 4px);
+  bottom: 0;
+  border: 5px solid transparent;
+  border-top-color: var(--line);
+  border-bottom: 0;
+}
+.stack-foot {
+  font-size: 0.875rem;
+  color: var(--soft);
+}
+/* A module in the stack: its icon beside its name. */
+.stack-box.stack-mod {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.625rem;
+}
+.stack-mod-words {
+  display: flex;
+  flex-direction: column;
+}
+.stack-mod-words strong {
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+/* The home page's short stack: fewer boxes, a little narrower. */
+.stack-mini {
+  max-width: 48rem;
+}
+.stack-mini .stack-app {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 0.125rem 0.625rem;
+}
+.stack-mini .stack-row .stack-box {
+  flex: 1 1 12rem;
+}
+.stack-mini .stack-sb .stack-row .stack-mod {
+  flex-basis: 14rem;
+}
+.stack-mini .stack-mod .mod-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.how-more {
+  margin: 1.25rem 0 0.5rem;
+}
+.home-section p.how-foot {
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+@media (max-width: 40rem) {
+  .stack-split {
+    grid-template-columns: 1fr;
+  }
+}
+.about-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 1rem;
+  max-width: 60rem;
+}
+.about-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1rem;
+  max-width: 60rem;
+  margin-top: 1rem;
+}
+.about-card {
+  border: 1px solid var(--rule);
+  border-radius: 0.75rem;
+  background: var(--card);
+  padding: 1rem 1.125rem;
+  scroll-margin-top: 1rem;
+}
+.about-card:target {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.about-key {
+  border-left: 4px solid var(--h2);
+}
+.about-card h3 {
+  margin: 0 0 0.375rem;
+  font-size: 1.0625rem;
+}
+.about-card p,
+.about-card li {
+  font-size: 0.9375rem;
+}
+.about-card p {
+  margin: 0 0 0.625rem;
+}
+.about-card > ul:not(.chips) {
+  margin: 0.5rem 0 0;
+  padding-left: 1.125rem;
+}
+.about-card li {
+  margin: 0 0 0.375rem;
+}
+.about-card .small {
+  font-size: 0.8125rem;
+  color: var(--soft);
+  margin: 0;
+}
+.about-card .ver {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--soft);
+  margin-left: 0.25rem;
+}
+.about-card .runs {
+  display: inline-block;
+  margin: 0 0 0.5rem;
+  padding: 0.0625rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  background: var(--code);
+  color: var(--soft);
+}
+.about-card .runs-r {
+  background: color-mix(in srgb, var(--h4) 18%, transparent);
+  color: var(--ink);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  list-style: none;
+  margin: 0.25rem 0 0.625rem;
+  padding: 0;
+}
+.chips::before {
+  content: 'Built on';
+  font-size: 0.75rem;
+  color: var(--soft);
+  align-self: center;
+  margin-right: 0.125rem;
+}
+.about-pkgs .chips::before {
+  content: 'Added';
+}
+.chips li {
+  margin: 0;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  background: var(--bg);
+}
+.chips a {
+  color: inherit;
+  text-decoration: none;
+}
+.chips a:hover {
+  text-decoration: underline;
+}
+
+/* The place on the Overview for sim.study's picture of the study. */
+.sim-summary {
+  margin: 0 0 1rem;
+  border-style: dashed;
+}
+.sim-summary-well {
+  min-height: 7rem;
+  display: grid;
+  align-content: center;
+  gap: 0.25rem;
+  text-align: center;
+}
+.sim-summary-well p {
+  margin: 0;
+  max-width: 40rem;
+  justify-self: center;
+}
+.sim-summary-note {
+  font-size: 0.8125rem;
+  color: var(--soft);
 }

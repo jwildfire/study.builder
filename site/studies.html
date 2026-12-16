@@ -15,40 +15,114 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./site.css" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <main>
-      <header>
-        <h1><a href="./">study.builder</a></h1>
-        <span>v{{version}} · experimental</span>
-        <nav aria-label="study.builder">
+    <header class="site-head">
+      <div class="site-head-in">
+        <a class="brand" href="./">study.builder <span>v{{version}} · experimental</span></a>
+        <nav class="site-nav" aria-label="Site">
           <a href="./">Home</a>
-          <a href="./studies.html" aria-current="page">Study list</a>
-          <a href="./builder.html">Study builder</a>
-          <a href="./study.html">Study viewer</a>
-          <a href="./pharmaverse.html">Pharmaverse check</a>
+          <a href="./studies.html" aria-current="page"
+            ><svg
+              class="mod-icon mod-studies"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="./icons.svg#mod-studies" /></svg
+            >Studies</a
+          >
+          <a href="./builder.html"
+            ><svg
+              class="mod-icon mod-builder"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="./icons.svg#mod-builder" /></svg
+            >Builder</a
+          >
+          <a href="./study.html"
+            ><svg
+              class="mod-icon mod-viewer"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="./icons.svg#mod-viewer" /></svg
+            >Viewer</a
+          >
+          <a href="./about.html">About</a>
           <a href="https://github.com/jwildfire/study.builder">GitHub</a>
         </nav>
-      </header>
+      </div>
+    </header>
 
-      <section class="tool">
-        <h2>Study list</h2>
-        <p>
-          Every study you can have, in one table, a row a study's configuration. Any row opens in
-          the study builder. One with its data ready also opens as a study, at once. A protocol a
-          new study can follow is a row too: CDISC's five public USDM examples, the data form of an
-          ICH M11 protocol. Studies and settings you save stay in this browser.
-        </p>
-        <p class="next">
-          Overview takes you to the <a href="./study.html">study viewer</a>. Open in builder and New
-          study take you to the <a href="./builder.html">study builder</a>.
-        </p>
-      </section>
-
-      <div id="portfolio"></div>
+    <main>
+      <div class="page-head">
+        <h1 class="mod-title">
+          <svg
+            class="mod-icon mod-studies"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <use href="./icons.svg#mod-studies" /></svg
+          >Study list
+        </h1>
+      </div>
+      <div class="demo-body" data-demo="list" data-notes="shown">
+        <div class="demo-frame">
+          <figure class="widget page-widget">
+            <figcaption class="widget-bar">
+              <span class="widget-name"
+                ><svg
+                  class="mod-icon mod-studies"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <use href="./icons.svg#mod-studies" /></svg
+                >Study list<span class="widget-from">study.builder component</span></span
+              >
+              <code class="widget-call">StudyBuilder.mount('#portfolio', { links })</code>
+            </figcaption>
+            <div class="widget-well"><div id="portfolio"></div></div>
+          </figure>
+        </div>
+        <aside class="demo-side" hidden aria-label="Notes on the study list">
+          <button
+            type="button"
+            class="button plain notes-toggle"
+            aria-expanded="true"
+            aria-controls="list-notes"
+          >
+            Hide notes
+          </button>
+          <ol class="demo-notes" id="list-notes" aria-label="Notes on the study list"></ol>
+        </aside>
+      </div>
       <noscript>study.builder needs JavaScript.</noscript>
 
-      <footer>
+      <details class="about-page">
+        <summary>About this page</summary>
+        <p>
+          Every study you can have, in one list, a row a study's configuration. Any row opens in the
+          study builder. One with its data ready also opens as a study, at once. A protocol a new
+          study can follow is a row too: CDISC's five public USDM examples, the data form of an ICH
+          M11 protocol. Studies and settings you save stay in this browser.
+        </p>
+        <p>
+          Open takes you to the <a href="./study.html">study viewer</a>. Customize and New study
+          take you to the <a href="./builder.html">study builder</a>; a row with settings only says
+          Set up and build instead of Customize. Details opens under its row.
+        </p>
+      </details>
+    </main>
+
+    <footer class="site-foot">
+      <p>
         Everything runs in this browser, and no study data is sent anywhere; building a study
         downloads R and its packages from webr.r-wasm.org and repo.r-wasm.org. Data is simulated by
         <a href="https://github.com/jwildfire/gsm.datasim/tree/safety-results-2.1"
@@ -59,8 +133,12 @@
         <a href="https://github.com/cdisc-org/DDF-RA">DDF-RA (GitHub)</a>, used under the
         <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a> license, read and cut
         down here.
-      </footer>
-    </main>
+      </p>
+      <p class="foot-links">
+        <a href="./about.html">About</a> · <a href="./pharmaverse.html">Pharmaverse check</a>: the
+        SDTM and ADaM steps, run on pharmaverse&rsquo;s example data
+      </p>
+    </footer>
 
     <script src="./study.builder.js"></script>
     <script>
@@ -77,5 +155,7 @@
         }
       });
     </script>
+    <script src="./annotate.js"></script>
+    <script src="./notes.js"></script>
   </body>
 </html>

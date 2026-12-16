@@ -4,6 +4,7 @@
 // layer's results table; nothing is worked out here but where to draw it.
 
 import { firstRows } from '../shared/csv.js';
+import { scrolling } from './scroll.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 /** A colour for each arm: the reference arm first, then the others in turn. */
@@ -190,17 +191,23 @@ export function efficacy({ el }, study, box) {
       )
     );
   });
-  const frame = el('div', 'sb-efficacy');
+  // On a phone the chart is wider than the screen: it scrolls in its own box,
+  // and says so.
+  const frame = scrolling(el('div', 'sb-efficacy'), 'Chart of mean change by visit and arm');
   frame.append(chart);
-  box.append(frame);
+  box.append(
+    frame,
+    el('p', 'sb-soft sb-efficacy-wide', 'Wider than the screen: scroll the chart sideways.')
+  );
 
   // The numbers at each visit, a line an arm.
-  const wrap = el('div', 'sb-over');
+  const wrap = scrolling(el('div', 'sb-over'), 'Mean change by visit and arm');
   const grid = el('table', 'sb-table sb-efficacy-table');
   const head = el('tr');
-  for (const title of ['Visit', 'Arm', 'n', 'Mean change', 'SD', `Difference from ${reference}`]) {
-    head.append(el('th', null, title));
-  }
+  // The columns after Visit and Arm hold numbers, set to the right.
+  ['Visit', 'Arm', 'n', 'Mean change', 'SD', `Difference from ${reference}`].forEach(
+    (title, index) => head.append(el('th', index > 1 ? 'sb-num' : null, title))
+  );
   const thead = el('thead');
   thead.append(head);
   const tbody = el('tbody');
@@ -215,10 +222,10 @@ export function efficacy({ el }, study, box) {
       row.append(
         el('td', null, visit.name),
         el('td', null, arm),
-        el('td', null, String(n)),
-        el('td', null, signed(value(arm, visit.name, 'mean'))),
-        el('td', null, sd === null ? '' : sd.toFixed(1)),
-        el('td', null, arm === reference ? '' : signed(value(arm, visit.name, 'difference')))
+        el('td', 'sb-num', String(n)),
+        el('td', 'sb-num', signed(value(arm, visit.name, 'mean'))),
+        el('td', 'sb-num', sd === null ? '' : sd.toFixed(1)),
+        el('td', 'sb-num', arm === reference ? '' : signed(value(arm, visit.name, 'difference')))
       );
       tbody.append(row);
     }
@@ -234,18 +241,16 @@ export function efficacy({ el }, study, box) {
     (arm) => arm !== reference && value(arm, lastName, 'adjusted difference') !== null
   );
   if (modelled.length) {
-    const model = el('div', 'sb-over');
+    const model = scrolling(el('div', 'sb-over'), 'Model: analysis of covariance');
     const table = el('table', 'sb-table sb-efficacy-model');
     const top = el('tr');
-    for (const title of [
+    [
       `At ${lastName}, against ${reference}`,
       'Adjusted difference',
       '95% interval',
       'Standard error',
       'p-value'
-    ]) {
-      top.append(el('th', null, title));
-    }
+    ].forEach((title, index) => top.append(el('th', index ? 'sb-num' : null, title)));
     const tableHead = el('thead');
     tableHead.append(top);
     const body = el('tbody');
@@ -258,28 +263,28 @@ export function efficacy({ el }, study, box) {
       const error = value(arm, lastName, 'standard error');
       row.append(
         el('td', null, arm),
-        el('td', null, signed(value(arm, lastName, 'adjusted difference'), 2)),
+        el('td', 'sb-num', signed(value(arm, lastName, 'adjusted difference'), 2)),
         el(
           'td',
-          null,
+          'sb-num',
           lower === null || upper === null ? '' : `${signed(lower, 2)} to ${signed(upper, 2)}`
         ),
-        el('td', null, error === null ? '' : error.toFixed(2)),
-        el('td', null, p === null ? '' : p < 0.0001 ? '< 0.0001' : p.toFixed(4))
+        el('td', 'sb-num', error === null ? '' : error.toFixed(2)),
+        el('td', 'sb-num', p === null ? '' : p < 0.0001 ? '< 0.0001' : p.toFixed(4))
       );
       body.append(row);
     }
     table.append(tableHead, body);
-    model.append(
-      el('h4', null, 'Model: analysis of covariance'),
-      table,
+    model.append(el('h4', null, 'Model: analysis of covariance'), table);
+    // The words under the model stay put while the table scrolls.
+    box.append(
+      model,
       el(
         'p',
-        'sb-soft',
+        'sb-soft sb-efficacy-said',
         'Change from baseline at the last visit by arm, with the baseline score as covariate, fitted by the Efficacy summary workflow. No adjustment for more than one comparison, and nothing is assumed of participants who left: they are not in it.'
       )
     );
-    box.append(model);
   }
 
   if (assumed) {

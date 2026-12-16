@@ -15,41 +15,117 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./site.css" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <main>
-      <header>
-        <h1><a href="./">study.builder</a></h1>
-        <span>v{{version}} · experimental</span>
-        <nav aria-label="study.builder">
+    <header class="site-head">
+      <div class="site-head-in">
+        <a class="brand" href="./">study.builder <span>v{{version}} · experimental</span></a>
+        <nav class="site-nav" aria-label="Site">
           <a href="./">Home</a>
-          <a href="./studies.html">Study list</a>
-          <a href="./builder.html" aria-current="page">Study builder</a>
-          <a href="./study.html">Study viewer</a>
-          <a href="./pharmaverse.html">Pharmaverse check</a>
+          <a href="./studies.html"
+            ><svg
+              class="mod-icon mod-studies"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="./icons.svg#mod-studies" /></svg
+            >Studies</a
+          >
+          <a href="./builder.html" aria-current="page"
+            ><svg
+              class="mod-icon mod-builder"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="./icons.svg#mod-builder" /></svg
+            >Builder</a
+          >
+          <a href="./study.html"
+            ><svg
+              class="mod-icon mod-viewer"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="./icons.svg#mod-viewer" /></svg
+            >Viewer</a
+          >
+          <a href="./about.html">About</a>
           <a href="https://github.com/jwildfire/study.builder">GitHub</a>
         </nav>
-      </header>
+      </div>
+    </header>
 
-      <section class="tool">
-        <h2>Study builder</h2>
-        <p>
-          Describe a study and build it. Choose a phase and size, or open a CDISC protocol and the
-          study follows its schedule of activities; say what an efficacy score should do by arm;
-          choose the layers and raw domains. The first build starts R in this browser, which takes
-          about a minute.
-        </p>
-        <p class="next">
-          When it is built, the study opens here in the study viewer, where you can save it. Saved
-          studies and settings are listed in the <a href="./studies.html">study list</a>.
-        </p>
-      </section>
-
+    <main>
+      <div class="page-head">
+        <h1 class="mod-title">
+          <svg
+            class="mod-icon mod-builder"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <use href="./icons.svg#mod-builder" /></svg
+          >Study builder
+        </h1>
+      </div>
       <p id="said" role="status"></p>
-      <div id="builder"></div>
+      <div class="demo-body" data-demo="builder" data-notes="shown">
+        <div class="demo-frame">
+          <figure class="widget page-widget">
+            <figcaption class="widget-bar">
+              <span class="widget-name"
+                ><svg
+                  class="mod-icon mod-builder"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <use href="./icons.svg#mod-builder" /></svg
+                >Study builder<span class="widget-from">study.builder component</span></span
+              >
+              <code class="widget-call"
+                >StudyBuilder.mount('#builder', { screen: 'describe' })</code
+              >
+            </figcaption>
+            <div class="widget-well"><div id="builder"></div></div>
+          </figure>
+        </div>
+        <aside class="demo-side" hidden aria-label="Notes on the study builder">
+          <button
+            type="button"
+            class="button plain notes-toggle"
+            aria-expanded="true"
+            aria-controls="builder-notes"
+          >
+            Hide notes
+          </button>
+          <ol class="demo-notes" id="builder-notes" aria-label="Notes on the study builder"></ol>
+        </aside>
+      </div>
       <noscript>study.builder needs JavaScript: it runs R in this browser.</noscript>
 
-      <footer>
+      <details class="about-page">
+        <summary>About this page</summary>
+        <p>
+          Describe a study and build it. Choose a phase and size, or open a CDISC protocol under
+          Protocol and the study follows its schedule of activities; with a protocol, say under
+          Efficacy endpoint what its efficacy score should do by arm. Choose the layers and raw
+          domains under Layers and Raw domains, then press Build the study. The first build starts R
+          in this browser, which takes about a minute.
+        </p>
+        <p>
+          When it is built, the study opens here in the study viewer, where Save or download keeps
+          it. Saved studies and settings are listed in the <a href="./studies.html">study list</a>.
+        </p>
+      </details>
+    </main>
+
+    <footer class="site-foot">
+      <p>
         Everything runs in this browser, and no study data is sent anywhere; building a study
         downloads R and its packages from webr.r-wasm.org and repo.r-wasm.org. Data is simulated by
         <a href="https://github.com/jwildfire/gsm.datasim/tree/safety-results-2.1"
@@ -60,8 +136,12 @@
         <a href="https://github.com/cdisc-org/DDF-RA">DDF-RA (GitHub)</a>, used under the
         <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a> license, read and cut
         down here.
-      </footer>
-    </main>
+      </p>
+      <p class="foot-links">
+        <a href="./about.html">About</a> · <a href="./pharmaverse.html">Pharmaverse check</a>: the
+        SDTM and ADaM steps, run on pharmaverse&rsquo;s example data
+      </p>
+    </footer>
 
     <script src="./study.builder.js"></script>
     <script>
@@ -107,5 +187,7 @@
         if (settings && rest.includes('build')) handle.build();
       })();
     </script>
+    <script src="./annotate.js"></script>
+    <script src="./notes.js"></script>
   </body>
 </html>

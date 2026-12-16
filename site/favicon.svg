@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    polygon {
+      fill: rgba(108, 50, 112, 0.14);
+      stroke: #6c3270;
+    }
+    @media (prefers-color-scheme: dark) {
+      polygon {
+        fill: rgba(217, 163, 221, 0.18);
+        stroke: #d9a3dd;
+      }
+    }
+  </style>
+  <polygon
+    points="16,2.5 27.7,9.25 27.7,22.75 16,29.5 4.3,22.75 4.3,9.25"
+    stroke-width="3.5"
+    stroke-linejoin="round"
+  />
+</svg>

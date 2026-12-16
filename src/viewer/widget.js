@@ -1,5 +1,5 @@
-// study.viewer on a page: a rail of the study's tables, and three ways to look
-// at them. Tables shows the open table's rows, filtered and sorted. Columns
+// study.viewer on a page: a row of tabs, and three ways to look at a study's
+// tables. Tables shows the open table's rows, filtered and sorted. Columns
 // profiles every column, and a bar of a column's spread filters to it. One
 // participant follows a person across every table that names them.
 //
@@ -7,6 +7,20 @@
 //
 // It is the same for any study: a simulated one lists its tables by layer and
 // says what built each; a reader's own files are one flat list.
+//
+// What it draws:
+//
+//   div.sv[data-rail=shown|hidden]
+//     div.sv-sections   the tabs ([data-section] or [data-view]), the open
+//                       section's views (.sv-subviews) and its p.sv-about
+//     label.sv-jump     select[name=table]: the tables as one drop-down, for a
+//                       narrow space (Tables and Columns only)
+//     nav.sv-rail       the list of tables (Tables and Columns only)
+//     div.sv-main       the open view
+//
+// The list of tables is there only where a table is picked; every other view
+// has the full width. The styles show the rail or the drop-down by how wide
+// the viewer is, never both.
 
 import {
   OPERATORS,
@@ -14,6 +28,7 @@ import {
   filterRows,
   filterSaid,
   groupsOf,
+  kindOf,
   participantOf,
   participantsOf,
   profileOf,
@@ -53,7 +68,7 @@ const count = (number, noun) =>
  * @param {(table: Object, column: Object) => void} [options.onColumn] Called when the reader presses a column's `todo` button, for a page that maps columns.
  * @param {(table: Object, role: Object, value: string) => void} [options.onRole] Called when the reader sets one of a table's `roles`, for a page that maps columns: the role, and the column or value chosen (empty for none).
  * @param {Array<{id: string, label: string, render: (container: Element) => void}>} [options.views] Views of the page's own, shown before the three: a study overview, say.
- * @param {Array<{id: string, label: string, views: string[]}>} [options.sections] Views put under headings: a row of sections, and under it the open section's views. A view no section names is a section of its own. With none, every view is one tab in one row.
+ * @param {Array<{id: string, label: string, about?: string, views: string[]}>} [options.sections] Views put under headings: a row of sections, and under it the open section's views. A view no section names is a section of its own. With none, every view is one tab in one row. A section's `about` is one short line saying what it holds, shown under the tabs while it is open (`p.sv-about`).
  * @param {{label: string, open: (id: string) => void}} [options.participantAction] A button on a participant's page, for a page that has more to show of one.
  * @param {(state: Object) => void} [options.onChange] Told the view, the table and the participant when any changes.
  * @returns {{setStudy: Function, open: Function, show: Function, state: Function, destroy: Function}} The handle.
@@ -113,10 +128,15 @@ export function mountViewer(
         .filter((one) => one && !taken.has(one.id));
       if (!held.length) continue;
       held.forEach((one) => taken.add(one.id));
-      made.push({ id: given.id, label: given.label || given.id, views: held });
+      made.push({
+        id: given.id,
+        label: given.label || given.id,
+        about: typeof given.about === 'string' ? given.about.trim() : '',
+        views: held
+      });
     }
     for (const one of allViews) {
-      if (!taken.has(one.id)) made.push({ id: one.id, label: one.label, views: [one] });
+      if (!taken.has(one.id)) made.push({ id: one.id, label: one.label, about: '', views: [one] });
     }
     return made;
   })();
@@ -161,7 +181,47 @@ export function mountViewer(
     shown = PAGE;
   }
 
-  // ---- the rail ----
+  // ---- the list of tables: a rail, or in a narrow space one drop-down ----
+
+  /** Open a table the reader picked, from the rail or the drop-down. */
+  function pickTable(one) {
+    tableId = one.id;
+    shown = PAGE;
+    adding = false;
+    if (one.group) groupsOpen.add(one.group);
+    if (view === 'participant' || isExtra(view)) view = 'tables';
+    draw();
+    told();
+  }
+
+  function jump(open) {
+    const box = el('label', 'sv-jump');
+    box.append(el('span', 'sv-jump-label', 'Table'));
+    const pick = el('select', 'sv-input');
+    pick.name = 'table';
+    const option = (one) => {
+      const made = el('option', null, `${one.label} · ${count(one.rows, 'row')}`);
+      made.value = one.id;
+      return made;
+    };
+    for (const group of groupsOf(study)) {
+      if (!group.name) {
+        pick.append(...group.tables.map(option));
+        continue;
+      }
+      const set = el('optgroup');
+      set.label = group.name;
+      set.append(...group.tables.map(option));
+      pick.append(set);
+    }
+    pick.value = open.id;
+    pick.onchange = () => {
+      const one = study.tables.find((each) => each.id === pick.value);
+      if (one) pickTable(one);
+    };
+    box.append(pick);
+    return box;
+  }
 
   function rail() {
     const nav = el('nav', 'sv-rail');
@@ -212,19 +272,9 @@ export function mountViewer(
       }
       if (!unfolded) continue;
       for (const one of listed) {
-        const pick = button('sv-pick', undefined, () => {
-          tableId = one.id;
-          shown = PAGE;
-          adding = false;
-          if (view === 'participant' || isExtra(view)) view = 'tables';
-          draw();
-          told();
-        });
+        const pick = button('sv-pick', undefined, () => pickTable(one));
         pick.dataset.table = one.id;
-        pick.setAttribute(
-          'aria-current',
-          String(one === open && view !== 'participant' && !isExtra(view))
-        );
+        pick.setAttribute('aria-current', String(one === open));
         if (one.about || one.made) pick.title = [one.about, one.made].filter(Boolean).join(' ');
         pick.append(
           el('span', 'sv-pick-name', one.label),
@@ -238,17 +288,37 @@ export function mountViewer(
 
   // ---- shared pieces ----
 
-  function grid(header, rows, { sort = null, onSort = null, cell = null } = {}) {
+  /** The columns whose every value is a number, set to the right in a grid. */
+  const numbersOf = (names, rows) =>
+    new Set(
+      names.filter((name) => kindOf(rows.slice(0, 1000).map((row) => row[name])) === 'number')
+    );
+  const numbersKept = new WeakMap(); // table → its number columns, read once
+
+  function grid(
+    header,
+    rows,
+    { sort = null, onSort = null, cell = null, numbers = null, label = '' } = {}
+  ) {
     const scroll = el('div', 'sv-scroll');
+    if (label) {
+      // The box scrolls on its own; a keyboard can reach it to scroll it.
+      scroll.tabIndex = 0;
+      scroll.setAttribute('role', 'region');
+      scroll.setAttribute('aria-label', label);
+    }
     const made = el('table', 'sv-grid');
     const head = el('tr');
+    const isNumber = (name) => Boolean(numbers && numbers.has(name));
     for (const column of header) {
       const th = el('th');
       th.scope = 'col';
       const name = typeof column === 'string' ? column : column.name;
+      if (isNumber(name)) th.className = 'sv-num';
       if (onSort) {
         const arrow = sort && sort.column === name ? (sort.down ? ' ▼' : ' ▲') : '';
         const press = button('sv-sort', `${name}${arrow}`, () => onSort(name));
+        press.dataset.sort = name;
         if (arrow) th.setAttribute('aria-sort', sort.down ? 'descending' : 'ascending');
         th.append(press);
       } else th.append(name);
@@ -263,7 +333,7 @@ export function mountViewer(
       const line = el('tr');
       header.forEach((column) => {
         const name = typeof column === 'string' ? column : column.name;
-        const td = el('td');
+        const td = el('td', isNumber(name) ? 'sv-num' : null);
         const value = row[name] === undefined || row[name] === null ? '' : String(row[name]);
         const custom = cell ? cell(name, value, row) : null;
         if (custom) td.append(custom);
@@ -342,25 +412,36 @@ export function mountViewer(
           tab.dataset.view = one.id;
         }
       );
-    if (!sections) return views('sv-views', allViews);
+    const box = el('div', 'sv-sections');
+    if (!sections) {
+      const only = views('sv-views', allViews);
+      only.setAttribute('aria-label', 'Views');
+      box.append(only);
+      return box;
+    }
     const open = sectionOf(view);
     if (open) lastIn.set(open.id, view);
-    const box = el('div', 'sv-sections');
-    box.append(
-      row(
-        'sv-views',
-        sections,
-        (one) => one === open,
-        (one) => {
-          view = lastIn.get(one.id) || one.views[0].id;
-        },
-        (tab, one) => {
-          tab.dataset.section = one.id;
-        }
-      )
+    const top = row(
+      'sv-views',
+      sections,
+      (one) => one === open,
+      (one) => {
+        view = lastIn.get(one.id) || one.views[0].id;
+      },
+      (tab, one) => {
+        tab.dataset.section = one.id;
+      }
     );
+    top.setAttribute('aria-label', 'Sections');
+    box.append(top);
     // The open section's views, when it has more than one.
-    if (open && open.views.length > 1) box.append(views('sv-views sv-subviews', open.views));
+    if (open && open.views.length > 1) {
+      const under = views('sv-views sv-subviews', open.views);
+      under.setAttribute('aria-label', open.label);
+      box.append(under);
+    }
+    // What the open section holds, in a line.
+    if (open && open.about) box.append(el('p', 'sv-about', open.about));
     return box;
   }
 
@@ -451,6 +532,15 @@ export function mountViewer(
     const sort = sorts.get(one.id) || null;
     const ordered = sortRows(matching, sort);
     wrap.append(filterRow(one, matching.length));
+    if (!numbersKept.has(one)) {
+      numbersKept.set(
+        one,
+        numbersOf(
+          one.columns.map((column) => column.name),
+          rowsOf(one)
+        )
+      );
+    }
     const header = one.columns.map((column) => ({
       name: column.name,
       under: [column.type, column.key ? 'key' : '', column.joins ? `joins ${column.joins.id}` : '']
@@ -459,6 +549,8 @@ export function mountViewer(
     }));
     wrap.append(
       grid(header, ordered.slice(0, shown), {
+        label: `The rows of ${one.label}`,
+        numbers: numbersKept.get(one),
         sort,
         onSort: (name) => {
           const was = sorts.get(one.id);
@@ -620,34 +712,37 @@ export function mountViewer(
       const row = el('div', 'sv-column');
       row.setAttribute('role', 'row');
       row.dataset.column = column.name;
-      const cell = (content, className) => {
+      // Each cell says which heading it is under: in a narrow space the
+      // headings go, and a column is a card that names its facts.
+      const cell = (content, head, className) => {
         const made = el('span', className);
         made.setAttribute('role', 'cell');
+        made.dataset.head = head;
         if (content instanceof doc.defaultView.Node) made.append(content);
         else made.textContent = content;
         row.append(made);
         return made;
       };
       const name = el('b', null, column.name);
-      const first = cell(name, 'sv-column-name');
+      const first = cell(name, 'Column', 'sv-column-name');
       if (column.key) first.append(el('span', 'sv-tag', 'key'));
       else if (column.joins) first.append(el('span', 'sv-tag', `→ ${column.joins.id}`));
-      if (labelled) cell(column.label || '', 'sv-soft');
+      if (labelled) cell(column.label || '', 'Label', 'sv-soft');
       if (used) {
         if (column.todo) {
           const map = button('sv-button sv-todo', column.todo, () => {
             if (typeof onColumn === 'function') onColumn(one, column);
           });
           map.dataset.todo = column.name;
-          cell(map);
+          cell(map, 'Used as');
         } else if (column.used || usedBy.has(column.name)) {
-          cell(el('span', 'sv-used', column.used || usedBy.get(column.name)));
-        } else cell('');
+          cell(el('span', 'sv-used', column.used || usedBy.get(column.name)), 'Used as');
+        } else cell('', 'Used as');
       }
-      cell(column.type || column.kind);
-      cell(`${Math.round(column.filled * 100)}%`);
-      cell(column.distinct.toLocaleString('en-US'));
-      cell(column.says, 'sv-soft');
+      cell(column.type || column.kind, 'Kind');
+      cell(`${Math.round(column.filled * 100)}%`, 'Filled');
+      cell(column.distinct.toLocaleString('en-US'), 'Values');
+      cell(column.says, 'Range or commonest', 'sv-soft');
       const bars = el('span', 'sv-bars');
       const tallest = Math.max(1, ...column.bars.map((bar) => bar.count));
       for (const bar of column.bars) {
@@ -665,7 +760,7 @@ export function mountViewer(
         );
         bars.append(press);
       }
-      cell(bars);
+      cell(bars, 'Spread');
       box.append(row);
     }
     wrap.append(box);
@@ -697,6 +792,7 @@ export function mountViewer(
         told();
       });
       press.setAttribute('aria-label', label);
+      press.dataset.step = by < 0 ? 'previous' : 'next';
       return press;
     };
     const pick = el('select', 'sv-input sv-person-pick');
@@ -763,7 +859,8 @@ export function mountViewer(
           );
         }
       } else {
-        block.append(grid(columns.slice(0, BLOCK_COLUMNS), rows.slice(0, BLOCK_ROWS)));
+        const some = columns.slice(0, BLOCK_COLUMNS);
+        block.append(grid(some, rows.slice(0, BLOCK_ROWS), { numbers: numbersOf(some, rows) }));
         const more = [
           rows.length > BLOCK_ROWS ? `${rows.length - BLOCK_ROWS} more rows` : '',
           columns.length > BLOCK_COLUMNS ? `${columns.length - BLOCK_COLUMNS} more columns` : ''
@@ -799,33 +896,86 @@ export function mountViewer(
         if (shell && !destroyed) themed(shell);
       });
 
+  // ---- keeping the reader's place across a redraw ----
+
+  // Every press draws the viewer again from nothing. The control that had
+  // focus is found again by what it is, and the boxes that scroll on their own
+  // keep where they were.
+  const KEYS = [
+    'name',
+    'data-section',
+    'data-view',
+    'data-table',
+    'data-group',
+    'data-sort',
+    'data-step',
+    'data-action'
+  ];
+  const quoted = (value) => String(value).replace(/["\\]/g, '\\$&');
+  /** A selector that finds the same control in the next drawing, or null. */
+  function keyOf(node) {
+    for (const key of KEYS) {
+      const value = node.getAttribute(key);
+      if (value !== null) return `${node.tagName.toLowerCase()}[${key}="${quoted(value)}"]`;
+    }
+    return null;
+  }
+  const BOXES = {
+    tabs: '.sv-sections > .sv-views:not(.sv-subviews)',
+    subviews: '.sv-subviews',
+    rail: '.sv-rail',
+    rows: '.sv-main > .sv-body > .sv-scroll'
+  };
+  let drawn = null; // the view and table of the last drawing
+  /** Bring a control into view inside the box that scrolls it, if it is not. */
+  function reveal(box, item) {
+    if (!box || !item) return;
+    const outer = box.getBoundingClientRect();
+    const inner = item.getBoundingClientRect();
+    if (inner.left < outer.left) box.scrollLeft -= outer.left - inner.left + 16;
+    else if (inner.right > outer.right) box.scrollLeft += inner.right - outer.right + 16;
+    if (inner.top < outer.top) box.scrollTop -= outer.top - inner.top + 8;
+    else if (inner.bottom > outer.bottom) box.scrollTop += inner.bottom - outer.bottom + 8;
+  }
+
   function draw() {
     if (destroyed) return;
     const active = doc.activeElement;
-    const focused = active && root.contains(active) ? active.getAttribute('name') : null;
+    const focused = active && root.contains(active) ? keyOf(active) : null;
+    const was = {};
+    for (const [name, selector] of Object.entries(BOXES)) {
+      const box = root.querySelector(selector);
+      if (box) was[name] = { left: box.scrollLeft, top: box.scrollTop };
+    }
     root.textContent = '';
     const shell = el('div', 'sv');
     themed(shell);
     const one = table();
     if (!one) {
+      shell.dataset.rail = 'hidden';
       shell.append(el('p', 'sv-empty', 'This study has no tables to look at yet.'));
       root.append(shell);
+      drawn = null;
       return;
     }
-    const main = el('div', 'sv-main');
     const own = extra.find((each) => each.id === view);
+    // The list of tables is only where a table is picked.
+    const railed = !own && (view === 'tables' || view === 'columns');
+    shell.dataset.rail = railed ? 'shown' : 'hidden';
+    shell.append(viewTabs());
+    if (railed) shell.append(jump(one), rail());
+    const main = el('div', 'sv-main');
     if (own) {
-      // A view of the page's own: its tab, and whatever it draws.
+      // A view of the page's own: whatever it draws, at the full width.
       const body = el('div', 'sv-body sv-own');
       body.dataset.own = own.id;
-      main.append(viewTabs(), body);
+      main.append(body);
       try {
         own.render(body);
       } catch (error) {
         body.append(el('p', 'sv-empty', `This view did not draw. ${error && error.message}`));
       }
     } else {
-      main.append(viewTabs());
       if (view !== 'participant') main.append(heading(one));
       main.append(
         view === 'columns'
@@ -835,13 +985,34 @@ export function mountViewer(
             : tablesView(one)
       );
     }
-    shell.append(rail(), main);
+    shell.append(main);
     root.append(shell);
+    // Where the boxes were scrolled to: the tabs and the rail always, the rows
+    // while it is the same table.
+    const same = drawn && drawn.view === view && drawn.table === one.id;
+    for (const [name, selector] of Object.entries(BOXES)) {
+      const box = root.querySelector(selector);
+      if (!box || !was[name] || (name === 'rows' && !same)) continue;
+      box.scrollLeft = was[name].left;
+      box.scrollTop = was[name].top;
+    }
+    // The open tab and the open table are in view in their rows.
+    for (const row of root.querySelectorAll('.sv-views')) {
+      reveal(row, row.querySelector('[aria-selected="true"]'));
+    }
+    const listed = root.querySelector('.sv-rail');
+    if (listed) reveal(listed, listed.querySelector('[aria-current="true"]'));
+    drawn = { view, table: one.id };
     if (focused) {
-      const again = root.querySelector(`[name="${focused}"]`);
+      let again = null;
+      try {
+        again = root.querySelector(focused);
+      } catch {
+        again = null;
+      }
       if (again) {
-        again.focus();
-        if (focused === 'find' && again.setSelectionRange) {
+        again.focus({ preventScroll: true });
+        if (again.name === 'find' && again.setSelectionRange) {
           again.setSelectionRange(again.value.length, again.value.length);
         }
       }
