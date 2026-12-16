@@ -12,12 +12,13 @@ A redesign of the site and of the three modules: Studies, Builder and Viewer. Th
 - **Each module's demo has its own page, with notes.** The study list, the builder and the viewer are each live on their own page. Notes sit in a sidebar beside the part, and numbered markers on the part show what each note describes. A button at the top of the sidebar hides the notes, and the part then takes the whole width.
 - **The modules look different inside.** The list of studies is now short lists, not a table and cards. The builder's form groups its options, with some rows that open and close. The viewer's sections and views are laid out afresh, with a table drop-down on narrow screens and a list of tables beside the table on wide ones. The save, download and file buttons moved into labeled groups, so the README's wording for them changed too.
 - **Two small additions for pages that embed a module.** The builder takes an `opened` option: the option rows that start open, by key. The viewer takes `overviewTop(box, study)`, which draws the page's own part above the Overview.
-- **If you embed the viewer or the builder, check your styles.** Markup and class names changed. Custom CSS or scripts that target the old class names need updating. Among the names that are gone: `sb-cards`, `sb-studies-table`, `sb-item-words` and `sb-study-data`. The viewer's tab rows now sit inside a `sv-sections` box, and its table list is `sv-rail`. New class names include `sb-study-top` on the open study, and `sb-study-main` and `sb-study-facts` on the rows of the study list.
-- **If you embed a module, four defaults changed.**
+- **If you embed the viewer or the builder, check your styles.** Markup and class names changed. Custom CSS or scripts that target the old class names need updating. Among the names that are gone: `sb-cards`, `sb-card` and its parts, `sb-item`, `sb-protocol-ask`, `sb-studies-table`, `sb-item-words` and `sb-study-data`. `sb-warn` became `sb-note`. The viewer's tab rows now sit inside a `sv-sections` box, and its table list is `sv-rail`. New class names include `sb-study-top` on the open study, and `sb-study-main` and `sb-study-facts` on the rows of the study list.
+- **If you embed a module, five things changed by default.**
   - The builder's option rows start closed. To have some open, name them: `opened: ['layers', 'domains']`.
   - The viewer shows its list of tables only in the Tables and Columns views, and the Data section opens on Tables, not on Pipeline.
-  - Some buttons have new words: "Save" is now "Save in this browser", inside a "Save or download" group. A script that finds a button by its text needs updating.
-  - The table's scroll box can now take keyboard focus, which adds one Tab stop to the page.
+  - Some buttons have new words: "Save" is now "Save in this browser", inside a "Save or download" group, and the study list and the open study use "Open", "Customize", "Customize and rebuild" and "Download". A script that finds a button by its text needs updating.
+  - A box that scrolls sideways, such as a wide table, can now take keyboard focus. Each one adds a Tab stop to the page.
+  - The base text size went from .95rem to 1rem, and the `sb` box is now a size container (`container: sb / inline-size`).
 - **Known small things.**
   - On a phone-width screen (390 px) the top menu wraps to two lines.
   - The Switch study menu clips long names when notes are showing.
