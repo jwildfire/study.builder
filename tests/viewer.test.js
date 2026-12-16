@@ -282,8 +282,11 @@ describe('the viewer on a page', () => {
     );
     expect(handle.state().view).toBe('columns');
     expect(document.querySelector('.sv-roles-head .sv-meta').textContent).toBe('All 2 set');
-    // A press on a table in the rail leaves the page's view for the table.
+    // A page's own view has the whole width: no list of tables there. The
+    // list is on Tables, and a press on a table in it opens the table.
     press('[data-view="overview"]');
+    expect(document.querySelector('.sv-rail')).toBeNull();
+    press('[data-view="tables"]');
     press('[data-table="dm.csv"]');
     expect(handle.state().view).toBe('tables');
   });
@@ -319,6 +322,144 @@ describe('the viewer on a page', () => {
     expect(document.querySelector('.sv-empty').textContent).toBe(
       'This study has no tables to look at yet.'
     );
+    expect(document.querySelector('.sv').dataset.rail).toBe('hidden');
+  });
+
+  it('lists the tables only where a table is picked: on Tables and Columns, not on One participant or a page’s own view', () => {
+    mounted({
+      views: [{ id: 'overview', label: 'Overview', render: (box) => box.append('the overview') }]
+    });
+    const shell = () => document.querySelector('.sv');
+    expect(handle.state().view).toBe('overview');
+    expect(shell().dataset.rail).toBe('hidden');
+    expect(document.querySelector('.sv-rail')).toBeNull();
+    expect(document.querySelector('.sv-jump')).toBeNull();
+    for (const view of ['tables', 'columns']) {
+      press(`[data-view="${view}"]`);
+      expect(shell().dataset.rail).toBe('shown');
+      expect(document.querySelectorAll('.sv-rail .sv-pick')).toHaveLength(3);
+      expect(document.querySelector('.sv-jump select[name="table"]')).not.toBeNull();
+      // The tabs are above the list and the table.
+      expect([...shell().children].map((part) => part.className)).toEqual([
+        'sv-sections',
+        'sv-jump',
+        'sv-rail',
+        'sv-main'
+      ]);
+    }
+    press('[data-view="participant"]');
+    expect(shell().dataset.rail).toBe('hidden');
+    expect(document.querySelector('.sv-rail')).toBeNull();
+    expect(document.querySelector('.sv-jump')).toBeNull();
+    // Opening a table from the page does not change the view.
+    handle.open('ae.csv');
+    expect(handle.state()).toMatchObject({ view: 'participant', table: 'ae.csv' });
+    expect(document.querySelector('.sv-rail')).toBeNull();
+    // A page's own view is sent to a table by showing Tables and opening it.
+    press('[data-view="overview"]');
+    handle.show('tables');
+    handle.open('sites');
+    expect(handle.state()).toMatchObject({ view: 'tables', table: 'sites' });
+    expect(shell().dataset.rail).toBe('shown');
+    expect(document.querySelector('.sv-pick[aria-current="true"]').dataset.table).toBe('sites');
+    // A study with many tables has its find box in the list, not above the tabs.
+    const many = Array.from({ length: 9 }, (_, index) => ({
+      id: `t${index}`,
+      records: [{ X: '1' }]
+    }));
+    handle.setStudy({ name: 'Many', tables: many });
+    press('[data-view="tables"]');
+    expect(document.querySelector('.sv-rail > [name="find"]')).not.toBeNull();
+    expect(document.querySelectorAll('[name="find"]')).toHaveLength(1);
+  });
+
+  it('offers the tables in one drop-down for a narrow space: by heading, with their rows, the open one chosen, and a choice opens that table', () => {
+    const onChange = vi.fn();
+    const tables = [
+      { id: 'a1', label: 'Alpha one', group: 'A', records: [{ X: '1' }] },
+      { id: 'a2', label: 'Alpha two', group: 'A', records: [{ X: '1' }, { X: '2' }] },
+      { id: 'b1', label: 'Beta one', group: 'B', records: [{ X: '1' }] }
+    ];
+    mounted({ study: { name: 'Layers', tables }, onChange });
+    const jump = () => document.querySelector('.sv-jump select[name="table"]');
+    expect(document.querySelector('.sv-jump-label').textContent).toBe('Table');
+    expect(
+      [...jump().querySelectorAll('optgroup')].map((group) => [
+        group.label,
+        [...group.querySelectorAll('option')].map((option) => [option.value, option.textContent])
+      ])
+    ).toEqual([
+      [
+        'A',
+        [
+          ['a1', 'Alpha one · 1 row'],
+          ['a2', 'Alpha two · 2 rows']
+        ]
+      ],
+      ['B', [['b1', 'Beta one · 1 row']]]
+    ]);
+    expect(jump().value).toBe('a1');
+    expect(jump().selectedOptions[0].textContent).toBe('Alpha one · 1 row');
+    jump().value = 'b1';
+    jump().dispatchEvent(new Event('change'));
+    expect(handle.state()).toMatchObject({ view: 'tables', table: 'b1' });
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ view: 'tables', table: 'b1' })
+    );
+    expect(document.querySelector('.sv-title').textContent).toBe('Beta one');
+    expect(jump().value).toBe('b1');
+    // As a press in the list would, it unfolds the table's heading there.
+    expect(document.querySelector('[data-group="B"]').getAttribute('aria-expanded')).toBe('true');
+    // On Columns, a choice keeps the reader on Columns.
+    press('[data-view="columns"]');
+    jump().value = 'a2';
+    jump().dispatchEvent(new Event('change'));
+    expect(handle.state()).toMatchObject({ view: 'columns', table: 'a2' });
+    // A study with no headings lists its tables with no groups.
+    handle.setStudy(STUDY);
+    expect(jump().querySelector('optgroup')).toBeNull();
+    expect([...jump().options].map((option) => option.value)).toEqual([
+      'dm.csv',
+      'ae.csv',
+      'sites'
+    ]);
+  });
+
+  it('keeps the focus on the tab, the table or the button that was pressed, though the viewer draws itself again', () => {
+    const records = Array.from({ length: 120 }, (_, index) => ({ N: String(index) }));
+    mounted({ study: { name: 'Long', tables: [...STUDY.tables, { id: 'long', records }] } });
+    const pressed = (selector) => {
+      const target = document.querySelector(selector);
+      target.focus();
+      target.click();
+      return target;
+    };
+    const tab = pressed('[data-view="columns"]');
+    expect(handle.state().view).toBe('columns');
+    expect(document.activeElement).not.toBe(tab);
+    expect(document.activeElement).toBe(document.querySelector('[data-view="columns"]'));
+    pressed('[data-table="ae.csv"]');
+    expect(document.activeElement).toBe(document.querySelector('[data-table="ae.csv"]'));
+    pressed('[data-view="tables"]');
+    const sort = [...document.querySelectorAll('.sv-sort')].find(
+      (each) => each.textContent === 'DAY'
+    );
+    sort.focus();
+    sort.click();
+    expect(document.activeElement.dataset.sort).toBe('DAY');
+    expect(document.activeElement.textContent.startsWith('DAY')).toBe(true);
+    pressed('[data-table="long"]');
+    expect(cells()).toHaveLength(50);
+    pressed('[data-action="more"]');
+    expect(cells()).toHaveLength(100);
+    expect(document.activeElement).toBe(document.querySelector('[data-action="more"]'));
+    // The drop-down keeps it too.
+    const jump = document.querySelector('[name="table"]');
+    jump.focus();
+    jump.value = 'dm.csv';
+    jump.dispatchEvent(new Event('change'));
+    expect(handle.state().table).toBe('dm.csv');
+    expect(document.activeElement).toBe(document.querySelector('[name="table"]'));
   });
 });
 

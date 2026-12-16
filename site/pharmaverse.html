@@ -15,24 +15,53 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./site.css" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <main>
-      <header>
-        <h1><a href="./">study.builder</a></h1>
-        <span>v{{version}} · experimental</span>
-        <nav aria-label="study.builder">
+    <header class="site-head">
+      <div class="site-head-in">
+        <a class="brand" href="./">study.builder <span>v{{version}} · experimental</span></a>
+        <nav class="site-nav" aria-label="Site">
           <a href="./">Home</a>
-          <a href="./studies.html">Study list</a>
-          <a href="./builder.html">Study builder</a>
-          <a href="./study.html">Study viewer</a>
-          <a href="./pharmaverse.html" aria-current="page">Pharmaverse check</a>
+          <a href="./studies.html"
+            ><svg
+              class="mod-icon mod-studies"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="./icons.svg#mod-studies" /></svg
+            >Studies</a
+          >
+          <a href="./builder.html"
+            ><svg
+              class="mod-icon mod-builder"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="./icons.svg#mod-builder" /></svg
+            >Builder</a
+          >
+          <a href="./study.html"
+            ><svg
+              class="mod-icon mod-viewer"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="./icons.svg#mod-viewer" /></svg
+            >Viewer</a
+          >
+          <a href="./about.html">About</a>
           <a href="https://github.com/jwildfire/study.builder">GitHub</a>
         </nav>
-      </header>
+      </div>
+    </header>
 
-      <section class="tool">
-        <h2>Pharmaverse check</h2>
+    <main>
+      <section class="page-intro">
+        <h1>Pharmaverse check</h1>
         <p>
           study.builder can build two more layers when asked: SDTM tables by
           <a href="https://pharmaverse.github.io/sdtm.oak/">sdtm.oak</a> (DM, AE, LB) and ADaM
@@ -53,8 +82,8 @@
           it is from a real participant, and none of it is study.builder's.
         </p>
         <p class="next">
-          To build a study with these layers, press SDTM or ADaM (admiral) in the
-          <a href="./builder.html">study builder</a>.
+          To build a study with these layers, open Layers in the
+          <a href="./builder.html">study builder</a> and press SDTM or ADaM (admiral).
         </p>
       </section>
 
@@ -242,8 +271,10 @@
           host.append(ul);
         })();
       </script>
+    </main>
 
-      <footer>
+    <footer class="site-foot">
+      <p>
         Everything runs in this browser, and no study data is sent anywhere; building a study
         downloads R and its packages from webr.r-wasm.org and repo.r-wasm.org. Data is simulated by
         <a href="https://github.com/jwildfire/gsm.datasim/tree/safety-results-2.1"
@@ -254,7 +285,11 @@
         <a href="https://github.com/cdisc-org/DDF-RA">DDF-RA (GitHub)</a>, used under the
         <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a> license, read and cut
         down here.
-      </footer>
-    </main>
+      </p>
+      <p class="foot-links">
+        <a href="./about.html">About</a> · <a href="./pharmaverse.html">Pharmaverse check</a>: the
+        SDTM and ADaM steps, run on pharmaverse&rsquo;s example data
+      </p>
+    </footer>
   </body>
 </html>

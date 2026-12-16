@@ -117,6 +117,73 @@ describe('the viewer’s sections', () => {
     });
     expect(document.querySelector('[data-section]')).toBeNull();
     expect(tabs('.sv-view')).toHaveLength(6);
+    // The one row is in the same place, and looks the same, as a row of sections.
+    expect(document.querySelectorAll('.sv-sections > .sv-views')).toHaveLength(1);
+    expect(document.querySelector('.sv-subviews')).toBeNull();
+    expect(document.querySelector('.sv-about')).toBeNull();
+    handle.destroy();
+  });
+
+  it('says what the open section holds, under its tabs, when the page gives it a line', () => {
+    document.body.innerHTML = '<div id="v"></div>';
+    const handle = mountViewer('#v', {
+      study: { name: 'S', tables: [{ id: 'dm', records: [{ USUBJID: 'S1' }] }] },
+      views,
+      sections: [
+        { id: 'overview', label: 'Overview', about: '  What the study is.  ', views: ['overview'] },
+        { id: 'design', label: 'Design', views: ['protocol'] },
+        {
+          id: 'data',
+          label: 'Data',
+          about: 'Every table the study made.',
+          views: ['pipeline', 'tables', 'columns']
+        }
+      ]
+    });
+    const about = () => document.querySelector('.sv-about');
+    expect(about().tagName).toBe('P');
+    expect(about().textContent).toBe('What the study is.');
+    expect(about().parentElement.className).toBe('sv-sections');
+    document.querySelector('[data-section="design"]').click();
+    expect(about()).toBeNull();
+    document.querySelector('[data-section="data"]').click();
+    expect(about().textContent).toBe('Every table the study made.');
+    // It comes after both rows of tabs.
+    const parts = [...document.querySelector('.sv-sections').children];
+    expect(parts.map((part) => part.className)).toEqual([
+      'sv-views',
+      'sv-views sv-subviews',
+      'sv-about'
+    ]);
+    // One participant stands alone, with no line.
+    document.querySelector('[data-section="participant"]').click();
+    expect(about()).toBeNull();
+    handle.destroy();
+  });
+
+  it('keeps the focus on a section or view tab that was pressed, though the viewer draws itself again', () => {
+    document.body.innerHTML = '<div id="v"></div>';
+    const handle = mountViewer('#v', {
+      study: { name: 'S', tables: [{ id: 'dm', records: [{ USUBJID: 'S1' }] }] },
+      views,
+      sections: [
+        { id: 'overview', label: 'Overview', views: ['overview'] },
+        { id: 'data', label: 'Data', views: ['pipeline', 'tables'] }
+      ]
+    });
+    const press = (selector) => {
+      const tab = document.querySelector(selector);
+      tab.focus();
+      tab.click();
+      return tab;
+    };
+    const was = press('[data-section="data"]');
+    expect(handle.state().section).toBe('data');
+    expect(document.activeElement).not.toBe(was);
+    expect(document.activeElement).toBe(document.querySelector('[data-section="data"]'));
+    press('[data-view="tables"]');
+    expect(handle.state().view).toBe('tables');
+    expect(document.activeElement).toBe(document.querySelector('[data-view="tables"]'));
     handle.destroy();
   });
 });

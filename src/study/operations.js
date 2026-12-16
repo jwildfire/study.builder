@@ -4,6 +4,7 @@
 // here but where to draw it.
 
 import { firstRows } from '../shared/csv.js';
+import { scrolling } from './scroll.js';
 
 const records = (table) => {
   const { header, rows } = firstRows(table.text, Infinity);
@@ -93,7 +94,7 @@ export function rbqm({ el, button }, study, box, { open = null } = {}) {
       [at((flag) => flag === 1).length, 'Amber flags']
     ])
   );
-  const wrap = el('div', 'sb-over');
+  const wrap = scrolling(el('div', 'sb-over'), 'Risk metrics by site');
   const grid = el('table', 'sb-table sb-flags');
   const head = el('tr');
   head.append(el('th', null, 'Site'));
@@ -247,11 +248,12 @@ export function safety({ el, button }, study, box, { open = null } = {}) {
   box.append(bars);
 
   box.append(el('h4', 'sb-design-head', 'By body system'));
-  const wrap = el('div', 'sb-over');
+  const wrap = scrolling(el('div', 'sb-over'), 'Adverse events by body system');
   const grid = el('table', 'sb-table sb-systems');
   const head = el('tr');
-  for (const title of ['Body system', 'Terms', 'Events', 'Serious'])
-    head.append(el('th', null, title));
+  ['Body system', 'Terms', 'Events', 'Serious'].forEach((title, index) =>
+    head.append(el('th', index ? 'sb-num' : null, title))
+  );
   const top = el('thead');
   top.append(head);
   const body = el('tbody');
@@ -260,9 +262,9 @@ export function safety({ el, button }, study, box, { open = null } = {}) {
     row.dataset.system = one.system;
     row.append(
       el('td', null, one.system),
-      el('td', null, String(one.terms)),
-      el('td', null, String(one.events)),
-      el('td', null, String(one.serious))
+      el('td', 'sb-num', String(one.terms)),
+      el('td', 'sb-num', String(one.events)),
+      el('td', 'sb-num', String(one.serious))
     );
     body.append(row);
   }

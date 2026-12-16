@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>About · study.builder</title>
+    <meta
+      name="description"
+      content="How study.builder is stacked: the app above it, its parts, and the R packages and webR under them."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./site.css" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="site-head">
+      <div class="site-head-in">
+        <a class="brand" href="./">study.builder <span>v{{version}} · experimental</span></a>
+        <nav class="site-nav" aria-label="Site">
+          <a href="./">Home</a>
+          <a href="./studies.html"
+            ><svg
+              class="mod-icon mod-studies"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="./icons.svg#mod-studies" /></svg
+            >Studies</a
+          >
+          <a href="./builder.html"
+            ><svg
+              class="mod-icon mod-builder"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="./icons.svg#mod-builder" /></svg
+            >Builder</a
+          >
+          <a href="./study.html"
+            ><svg
+              class="mod-icon mod-viewer"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="./icons.svg#mod-viewer" /></svg
+            >Viewer</a
+          >
+          <a href="./about.html" aria-current="page">About</a>
+          <a href="https://github.com/jwildfire/study.builder">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="page-intro">
+        <h1>About study.builder</h1>
+        <p>
+          study.builder simulates a clinical trial in the browser and lets you look through every
+          table it makes. It is experimental. Every row is made up: no real participant or site is
+          in it.
+        </p>
+      </section>
+
+      <section class="home-section" id="stack" aria-labelledby="stack-title">
+        <h2 id="stack-title">The stack, top to bottom</h2>
+        <p>
+          Each layer calls the one under it. Pick a box to read what it is and what it is built on.
+        </p>
+        <div class="stack" role="list">
+          <div class="stack-tier" role="listitem">
+            <p class="stack-label">An app that uses study.builder</p>
+            <a class="stack-box stack-app" href="#part-sim-study">
+              <strong>sim.study</strong>
+              <span>A trial you can play, drawn as a small city</span>
+            </a>
+          </div>
+          <p class="stack-link" aria-hidden="true">reads the studies feed, mounts the study view</p>
+          <div class="stack-tier stack-sb" role="listitem">
+            <p class="stack-label">study.builder <span>JavaScript, in the page</span></p>
+            <div class="stack-row">
+              <a class="stack-box stack-mod" href="#part-list"
+                ><svg
+                  class="mod-icon mod-studies"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <use href="./icons.svg#mod-studies" /></svg
+                >Study list</a
+              >
+              <a class="stack-box stack-mod" href="#part-builder"
+                ><svg
+                  class="mod-icon mod-builder"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <use href="./icons.svg#mod-builder" /></svg
+                >Builder</a
+              >
+              <a class="stack-box stack-mod" href="#part-view"
+                ><svg
+                  class="mod-icon mod-viewer"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <use href="./icons.svg#mod-viewer" /></svg
+                >Study view</a
+              >
+              <a class="stack-box" href="#part-viewer">Stand-alone viewer</a>
+            </div>
+            <div class="stack-row stack-row-under">
+              <a class="stack-box stack-quiet" href="#part-protocols">Protocol reader</a>
+              <a class="stack-box stack-quiet" href="#part-workflows">Workflows</a>
+              <a class="stack-box stack-quiet" href="#part-saving">Saving</a>
+            </div>
+          </div>
+          <p class="stack-link" aria-hidden="true">the builder runs, in R</p>
+          <div class="stack-tier stack-split" role="listitem">
+            <div class="stack-group">
+              <p class="stack-label">workr and gsm <span>Gilead Sciences</span></p>
+              <div class="stack-row">
+                <a class="stack-box stack-key" href="#pkg-gsm-datasim"
+                  >gsm.datasim <small>modified copy</small></a
+                >
+                <a class="stack-box" href="#pkg-workr">workr</a>
+                <a class="stack-box" href="#pkg-gsm-core">gsm.core</a>
+                <a class="stack-box" href="#pkg-gsm-mapping">gsm.mapping</a>
+                <a class="stack-box" href="#pkg-gsm-kri">gsm.kri</a>
+                <a class="stack-box" href="#pkg-gsm-reporting">gsm.reporting</a>
+                <a class="stack-box" href="#pkg-gsm-qtl">gsm.qtl</a>
+              </div>
+            </div>
+            <div class="stack-group">
+              <p class="stack-label">pharmaverse <span>when asked for</span></p>
+              <div class="stack-row">
+                <a class="stack-box" href="#pkg-sdtm-oak">sdtm.oak</a>
+                <a class="stack-box" href="#pkg-admiral">admiral</a>
+              </div>
+            </div>
+          </div>
+          <p class="stack-link" aria-hidden="true">all run in</p>
+          <div class="stack-tier stack-base" role="listitem">
+            <div class="stack-row">
+              <a class="stack-box" href="#pkg-webr">webR <small>R in WebAssembly</small></a>
+              <a class="stack-box" href="#pkg-repo"
+                >repo.r-wasm.org <small>common R packages</small></a
+              >
+            </div>
+          </div>
+        </div>
+        <p class="stack-foot">
+          Beside the stack, as data: CDISC&rsquo;s USDM example protocols, read by the
+          <a href="#part-protocols">protocol reader</a>.
+        </p>
+      </section>
+
+      <section class="home-section" id="where" aria-labelledby="where-title">
+        <h2 id="where-title">Where the simulation happens</h2>
+        <div class="about-split">
+          <div class="about-card about-key">
+            <h3>In R: a modified copy of gsm.datasim</h3>
+            <p>
+              Gilead&rsquo;s gsm.datasim 2.1.0 makes the participants, sites, visits, adverse
+              events, lab grades and the other raw domains.
+            </p>
+            <p>
+              The copy adds a study design, study options, a study profile and study results
+              (treatment arms, lab values, ECGs, efficacy scores, adverse event terms and dropout).
+              Those additions are not Gilead&rsquo;s and have not been reviewed by
+              gsm.datasim&rsquo;s maintainers.
+            </p>
+          </div>
+          <div class="about-card">
+            <h3>study.builder makes no simulated value</h3>
+            <p>What it adds:</p>
+            <ul>
+              <li><a href="#part-protocols">A protocol reader</a> and a small schedule model.</li>
+              <li>
+                <a href="#part-builder">The settings form</a>, its limits, and the call to the
+                simulator.
+              </li>
+              <li>
+                <a href="#part-workflows">Workflows</a> for the ADaM, analysis and pharmaverse
+                layers.
+              </li>
+              <li>
+                <a href="#part-saving">Metadata, a manifest, saving</a>, snapshots and zip export.
+              </li>
+              <li>
+                The pages: <a href="#part-list">study list</a>, <a href="#part-builder">builder</a>,
+                <a href="#part-view">study view</a>.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="home-section" id="parts" aria-labelledby="parts-title">
+        <h2 id="parts-title">Each part, and what it is built on</h2>
+        <div class="about-cards">
+          <article class="about-card" id="part-sim-study">
+            <p class="runs">A separate app</p>
+            <h3>sim.study</h3>
+            <p>
+              &ldquo;Sim Study&rdquo;: a clinical trial you can play, pause and speed up, drawn as a
+              small city. It sits on top of study.builder; study.builder does not depend on it.
+            </p>
+            <ul class="chips" aria-label="Built on">
+              <li><a href="#part-view">study.builder 0.6.1</a></li>
+              <li><a href="#part-list">studies feed</a></li>
+            </ul>
+            <ul>
+              <li>Lists the studies in study.builder&rsquo;s feed and opens one.</li>
+              <li>Mounts study.builder&rsquo;s study view and reads its overview.</li>
+              <li>Asks a study for itself as it stood on any date.</li>
+            </ul>
+          </article>
+
+          <article class="about-card" id="part-list">
+            <p class="runs">JavaScript only</p>
+            <h3>Study list</h3>
+            <p>Lists every study a reader can have and opens one.</p>
+            <ul class="chips" aria-label="Built on">
+              <li><a href="#part-protocols">CDISC USDM examples</a></li>
+              <li><a href="#part-saving">saving</a></li>
+            </ul>
+            <ul>
+              <li>
+                Ready-made studies, built ahead of time with the same R as the builder and kept as
+                files, so they open with no R and no wait.
+              </li>
+              <li>The five example protocols are its protocol rows.</li>
+              <li>Saved studies stay in this browser. No other library is used.</li>
+            </ul>
+          </article>
+
+          <article class="about-card" id="part-builder">
+            <p class="runs runs-r">R in the browser</p>
+            <h3>Builder</h3>
+            <p>
+              Describes a study and builds it, with R running in the page: the settings form, its
+              limits, and the call to the simulator.
+            </p>
+            <ul class="chips" aria-label="Built on">
+              <li><a href="#pkg-webr">webR</a></li>
+              <li><a href="#pkg-gsm-datasim">gsm.datasim (copy)</a></li>
+              <li><a href="#pkg-workr">workr</a></li>
+              <li><a href="#pkg-gsm-core">gsm.core</a></li>
+              <li><a href="#pkg-gsm-mapping">gsm.mapping</a></li>
+              <li><a href="#pkg-gsm-kri">gsm.kri</a></li>
+              <li><a href="#pkg-gsm-reporting">gsm.reporting</a></li>
+              <li><a href="#pkg-sdtm-oak">sdtm.oak</a></li>
+              <li><a href="#pkg-admiral">admiral</a></li>
+              <li><a href="#pkg-repo">repo.r-wasm.org</a></li>
+              <li><a href="#part-protocols">CDISC USDM examples</a></li>
+            </ul>
+          </article>
+
+          <article class="about-card" id="part-view">
+            <p class="runs">JavaScript only</p>
+            <h3>Study view</h3>
+            <p>
+              Shows one study: facts, overview, schedule, design, efficacy, pipeline, and the
+              viewer&rsquo;s tables. It starts no R.
+            </p>
+            <ul class="chips" aria-label="Built on">
+              <li><a href="#part-builder">the builder&rsquo;s tables</a></li>
+              <li><a href="#part-protocols">USDM protocol</a></li>
+              <li>no third-party library</li>
+            </ul>
+            <ul>
+              <li>
+                Every number it shows was made by gsm.datasim or by a workflow, and only drawn here.
+              </li>
+              <li>
+                Efficacy reads the Efficacy summary table, whose comparison by arm is fitted in R
+                with <code>stats::lm()</code> at build time.
+              </li>
+              <li>The schedule and design views use the protocol, when the study follows one.</li>
+            </ul>
+          </article>
+
+          <article class="about-card" id="part-viewer">
+            <p class="runs">JavaScript only</p>
+            <h3>Stand-alone viewer</h3>
+            <p>
+              <code>study.viewer.js</code> is the viewer alone, for a page that only looks at data:
+              a study&rsquo;s tables, column profiles and one participant.
+            </p>
+            <ul class="chips" aria-label="Built on">
+              <li>no dependency</li>
+            </ul>
+            <ul>
+              <li>No R, no third-party library.</li>
+              <li>Reads any study it is handed, simulated or not.</li>
+            </ul>
+          </article>
+
+          <article class="about-card" id="part-protocols">
+            <p class="runs">JavaScript only</p>
+            <h3>Protocol reader</h3>
+            <p>
+              Reads CDISC USDM protocols into a small schedule model: a protocol&rsquo;s visits,
+              windows, arms and lab panels become the simulator&rsquo;s study design.
+            </p>
+            <ul class="chips" aria-label="Built on">
+              <li>CDISC USDM 4.0.0</li>
+              <li>DDF-RA <code>aa303cb</code></li>
+              <li>CC-BY-4.0</li>
+            </ul>
+            <ul>
+              <li>
+                Example study definitions by CDISC, from
+                <a href="https://github.com/cdisc-org/DDF-RA">DDF-RA</a> under
+                <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a>.
+              </li>
+              <li>Five protocols, read by study.builder&rsquo;s own reader and cut down.</li>
+            </ul>
+          </article>
+
+          <article class="about-card" id="part-workflows">
+            <p class="runs runs-r">R in the browser</p>
+            <h3>Workflows</h3>
+            <p>
+              study.builder&rsquo;s own workr workflows make the ADaM, analysis and pharmaverse
+              layers. It also runs gsm&rsquo;s own mapping, metric and reporting workflows.
+            </p>
+            <ul class="chips" aria-label="Built on">
+              <li><a href="#pkg-workr">workr</a></li>
+              <li><a href="#pkg-gsm-mapping">gsm.mapping</a></li>
+              <li><a href="#pkg-gsm-kri">gsm.kri</a></li>
+              <li><a href="#pkg-gsm-reporting">gsm.reporting</a></li>
+              <li><a href="#pkg-sdtm-oak">sdtm.oak</a></li>
+              <li><a href="#pkg-admiral">admiral</a></li>
+            </ul>
+            <ul>
+              <li>
+                The SDTM and ADaM steps are checked against pharmaverse&rsquo;s own examples:
+                <a href="./pharmaverse.html">the pharmaverse check</a>.
+              </li>
+            </ul>
+          </article>
+
+          <article class="about-card" id="part-saving">
+            <p class="runs">JavaScript only</p>
+            <h3>Saving</h3>
+            <p>Metadata, a checksum manifest, saving and reopening, snapshots and zip export.</p>
+            <ul class="chips" aria-label="Built on">
+              <li>this browser</li>
+            </ul>
+            <ul>
+              <li>Saved studies stay in this browser.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="home-section" id="packages" aria-labelledby="packages-title">
+        <h2 id="packages-title">The R packages</h2>
+        <p>Every one runs in the browser, in webR, when a study is built.</p>
+        <div class="about-cards about-pkgs">
+          <article class="about-card about-key" id="pkg-gsm-datasim">
+            <h3>gsm.datasim <span class="ver">2.1.0, modified copy</span></h3>
+            <p>
+              Makes every simulated value. Kept by Jeremy Wildfire at
+              <a href="https://github.com/jwildfire/gsm.datasim/tree/safety-results-2.1"
+                >jwildfire/gsm.datasim</a
+              >
+              (branch <code>safety-results-2.1</code>), from Gilead Sciences&rsquo;
+              <a href="https://github.com/Gilead-Public/gsm.datasim">Gilead-Public/gsm.datasim</a>
+              v2.1.0.
+            </p>
+            <ul class="chips" aria-label="Added in the copy">
+              <li>study design</li>
+              <li>study options</li>
+              <li>study profile</li>
+              <li>study results</li>
+            </ul>
+            <p class="small">
+              Design: visits on a protocol&rsquo;s schedule. Options: gsm column names, site id
+              prefix. Profile: phase and therapeutic area shape the results. Run from its source.
+            </p>
+          </article>
+          <article class="about-card" id="pkg-workr">
+            <h3>workr <span class="ver">1.1.0</span></h3>
+            <p>Runs every table after raw as a workflow file.</p>
+            <p class="small">
+              Gilead Sciences,
+              <a href="https://github.com/Gilead-Public/workr">Gilead-Public/workr</a>
+            </p>
+          </article>
+          <article class="about-card" id="pkg-gsm-core">
+            <h3>gsm.core <span class="ver">1.3.1</span></h3>
+            <p>The functions the site metric workflows call.</p>
+            <p class="small">
+              Gilead Sciences,
+              <a href="https://github.com/Gilead-Public/gsm.core">Gilead-Public/gsm.core</a>
+            </p>
+          </article>
+          <article class="about-card" id="pkg-gsm-mapping">
+            <h3>gsm.mapping <span class="ver">1.1.6</span></h3>
+            <p>
+              Its mapping workflows make the Raw.RBQM layer; the vital signs spec is copied from
+              v1.3.0.
+            </p>
+            <p class="small">
+              Gilead Sciences,
+              <a href="https://github.com/Gilead-Public/gsm.mapping">Gilead-Public/gsm.mapping</a>
+            </p>
+          </article>
+          <article class="about-card" id="pkg-gsm-kri">
+            <h3>gsm.kri <span class="ver">1.7.0</span></h3>
+            <p>
+              Twelve site metric workflows and one R file, copied; the package itself is not
+              installed.
+            </p>
+            <p class="small">
+              Gilead Sciences,
+              <a href="https://github.com/Gilead-Public/gsm.kri">Gilead-Public/gsm.kri</a>
+            </p>
+          </article>
+          <article class="about-card" id="pkg-gsm-reporting">
+            <h3>gsm.reporting <span class="ver">1.1.7</span></h3>
+            <p>
+              Its four reporting workflows make the Reporting layer; one line is changed so it runs
+              without gsm.kri.
+            </p>
+            <p class="small">
+              Gilead Sciences,
+              <a href="https://github.com/Gilead-Public/gsm.reporting"
+                >Gilead-Public/gsm.reporting</a
+              >
+            </p>
+          </article>
+          <article class="about-card" id="pkg-gsm-qtl">
+            <h3>gsm.qtl <span class="ver">1.4.0</span></h3>
+            <p>Listed in the gsm workflow index only; not used to build a study yet.</p>
+            <p class="small">
+              Gilead Sciences,
+              <a href="https://github.com/Gilead-Public/gsm.qtl">Gilead-Public/gsm.qtl</a>
+            </p>
+          </article>
+          <article class="about-card" id="pkg-sdtm-oak">
+            <h3>sdtm.oak <span class="ver">checked at 0.2.0</span></h3>
+            <p>Makes the SDTM layer (DM, AE, LB). Fetched only when a study asks for that layer.</p>
+            <p class="small">
+              pharmaverse,
+              <a href="https://pharmaverse.github.io/sdtm.oak/">pharmaverse.github.io/sdtm.oak</a>.
+              See <a href="./pharmaverse.html">the pharmaverse check</a>.
+            </p>
+          </article>
+          <article class="about-card" id="pkg-admiral">
+            <h3>admiral <span class="ver">checked at 1.5.0</span></h3>
+            <p>
+              Makes the admiral ADaM layer (ADSL, ADAE, ADLB, ADLBHY) off that SDTM. Fetched only
+              when asked for.
+            </p>
+            <p class="small">
+              pharmaverse,
+              <a href="https://github.com/pharmaverse/admiral">pharmaverse/admiral</a>. See
+              <a href="./pharmaverse.html">the pharmaverse check</a>.
+            </p>
+          </article>
+          <article class="about-card" id="pkg-webr">
+            <h3>webR <span class="ver">0.6.0</span></h3>
+            <p>
+              R compiled to WebAssembly; runs every R step. Downloaded from webr.r-wasm.org the
+              first time.
+            </p>
+            <p class="small">
+              the r-wasm project, <a href="https://github.com/r-wasm/webr">r-wasm/webr</a>
+            </p>
+          </article>
+          <article class="about-card" id="pkg-repo">
+            <h3>Common R packages <span class="ver">not pinned</span></h3>
+            <p>
+              dplyr, lubridate, purrr, stringr, yaml, jsonlite and others the simulator calls, from
+              repo.r-wasm.org.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <p>
+        Everything runs in this browser, and no study data is sent anywhere; building a study
+        downloads R and its packages from webr.r-wasm.org and repo.r-wasm.org. Data is simulated by
+        <a href="https://github.com/jwildfire/gsm.datasim/tree/safety-results-2.1"
+          >a modified copy</a
+        >
+        of <a href="https://github.com/Gilead-Public/gsm.datasim">gsm.datasim</a> 2.1.0: the
+        additions are not Gilead's. Example protocols: content based on
+        <a href="https://github.com/cdisc-org/DDF-RA">DDF-RA (GitHub)</a>, used under the
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a> license, read and cut
+        down here.
+      </p>
+      <p class="foot-links">
+        <a href="./about.html">About</a> · <a href="./pharmaverse.html">Pharmaverse check</a>: the
+        SDTM and ADaM steps, run on pharmaverse&rsquo;s example data
+      </p>
+    </footer>
+  </body>
+</html>
