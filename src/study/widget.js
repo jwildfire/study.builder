@@ -21,7 +21,7 @@ import { studyScreen } from './screen.js';
  * @param {(at: Object) => void} [options.onView] Called as the reader moves between views and tables.
  * @param {boolean} [options.operations] `false` to leave out the RBQM and Safety views, for a page that has charts of its own for them; One participant then stands alone.
  * @param {(name: string, bytes: Uint8Array|string, type: string) => void} [options.save] Something else to save a file with.
- * @param {(box: Element, study: Object) => void} [options.overviewTop] Draws something of the page's own at the top of the Overview, such as a summary from another app. The page owns what it draws.
+ * @param {(box: Element, study: Object) => (void|Function)} [options.overviewTop] Draws something of the page's own at the top of the Overview, such as a summary from another app. The page owns what it draws. It is called each time the Overview is drawn, which is again after every press in the viewer; when it returns a function, that is called before the Overview is drawn again, when another view is opened and when the study view is destroyed. If it throws, its place says so and the rest of the Overview is drawn.
  * @returns {{study: Function, state: Function, destroy: Function}} The handle.
  */
 export function mountStudy(target, options = {}) {
