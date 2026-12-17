@@ -53,8 +53,17 @@
   );
   which.disabled = false;
   let shown = null;
+  // An address that is not well formed, such as one ending "#%E0", names no
+  // study: the page opens the first one, not nothing.
+  const addressed = () => {
+    try {
+      return decodeURIComponent(window.location.hash.slice(1));
+    } catch {
+      return '';
+    }
+  };
   const show = async () => {
-    const asked = decodeURIComponent(window.location.hash.slice(1));
+    const asked = addressed();
     const choice =
       choices.find((one) => one.id === asked) ||
       choices.find((one) => one.id === FIRST) ||
