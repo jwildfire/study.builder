@@ -1,3 +1,18 @@
+# study.builder v0.10.0 (development)
+
+Not released. What is done so far, on the way to v0.10.0.
+
+- **Every section tab is in sight on a phone.** At phone width the viewer's rows of tabs now wrap onto a second line, so Reporting is no longer off the edge until the row is swiped.
+- **A malformed address no longer stops a page.** An address such as one ending `#%E0` stopped the study page and the builder page loading, with no message. The study page now opens its first study, and the builder page the empty form.
+- **`overviewTop` says when it fails, and can clean up.** If the page's own part of the Overview throws, its place now says so and the error goes to the console; before, it vanished silently. It is called each time the Overview is drawn, and may return a function, which is called before the Overview is drawn again, when another view opens and when the study view is destroyed. It is an option of `mountStudy` only. Views of a page's own passed to the viewer may likewise return a function from `render`.
+- **Boxes that scroll sideways stop watching their size.** Each redraw used to start new size watchers that were never stopped. They are now stopped before a view is drawn again and when the study view is destroyed.
+- **A picture for shared links.** Every page now carries a description and link-share tags (Open Graph and a large Twitter card) that point at `share.png`, a 1200 by 630 picture of the site's name, its one-line description and the three modules' icons. `npm run share` draws it again from `scripts/share/share.html`, with a Playwright already installed.
+- **Not changed yet.** The demo video on the home page and its poster still show v0.8.1.
+
+## Tests and provenance
+
+Nine new tests: the two pages with a malformed address, `overviewTop` drawn, stopped and failing, the size watchers stopped, and the share tags on every page with the picture's size. The data, the R code and the saved studies are unchanged.
+
 # study.builder v0.9.0
 
 **See it move:** [the site](https://jwildfire.github.io/study.builder/), redesigned: open the new home page, then try each module on its own page.
