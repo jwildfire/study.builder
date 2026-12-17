@@ -100,7 +100,7 @@ for (const name of readdirSync(path.join(root, 'site'))) {
       version
     );
     writeFileSync(path.join(out, name), page);
-  } else cpSync(path.join(root, 'site', name), path.join(out, name));
+  } else cpSync(path.join(root, 'site', name), path.join(out, name), { recursive: true });
 }
 // GitHub Pages would otherwise run the folder through Jekyll.
 writeFileSync(path.join(out, '.nojekyll'), '');

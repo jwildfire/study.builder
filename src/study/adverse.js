@@ -3,6 +3,7 @@
 // the analysis layer's summary by arm; nothing is worked out here.
 
 import { firstRows } from '../shared/csv.js';
+import { scrolling } from './scroll.js';
 
 /**
  * The summary by arm, read.
@@ -67,11 +68,11 @@ export function adverse({ el }, study, box, reference = null) {
       'Simulated. Participants with at least one event of the term, and the share of the arm; the commonest in any arm first.'
     )
   );
-  const wrap = el('div', 'sb-over');
+  const wrap = scrolling(el('div', 'sb-over'), 'Adverse events by arm');
   const grid = el('table', 'sb-table sb-events-arm');
   const head = el('tr');
   head.append(el('th', null, 'Body system'), el('th', null, 'Term'));
-  for (const arm of arms) head.append(el('th', null, `${arm.name} (N=${arm.people})`));
+  for (const arm of arms) head.append(el('th', 'sb-num', `${arm.name} (N=${arm.people})`));
   const top = el('thead');
   top.append(head);
   const body = el('tbody');
@@ -81,7 +82,9 @@ export function adverse({ el }, study, box, reference = null) {
     row.append(el('td', null, term.system), el('td', null, term.term));
     for (const arm of arms) {
       const one = term.arms[arm.name];
-      row.append(el('td', null, one ? `${one.participants} (${one.percent.toFixed(1)}%)` : '0'));
+      row.append(
+        el('td', 'sb-num', one ? `${one.participants} (${one.percent.toFixed(1)}%)` : '0')
+      );
     }
     body.append(row);
   }

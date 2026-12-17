@@ -8,17 +8,17 @@ The simulator is not Gilead's release. It is their v2.1.0 with study designs, st
 
 Try it: https://jwildfire.github.io/study.builder/
 
-Status: experimental. v0.8.1 is the latest release. Every row is synthetic.
+Status: experimental. v0.9.0 is the latest release. Every row is synthetic.
 
 ## Three modules
 
 study.builder is three things a reader uses, each with its parts. A page takes all three together, or one alone.
 
-| Module        | What it is                       | Its parts                                                                                                                                                                                                                                                                                                       | On a page                                                                                                 |
-| ------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Study list    | The list of studies you can have | Ready-made studies with their data; studies saved in this browser; settings only, which Build makes; opening a study or settings file                                                                                                                                                                           | The first screen of `StudyBuilder.mount`. A page with its own list reads `fetchPresets` and `createShelf` |
-| Study builder | A study described, and built     | The trial (phase, area, size, seed); a protocol's schedule of activities, edited as a grid; the layers and raw domains; what building gives, and the build                                                                                                                                                      | The form of `StudyBuilder.mount`; `buildStudy` and `createBuilder` with no page                           |
-| Study viewer  | One study, looked through        | Its facts in a line, then five sections: Overview; Design (Protocol and Schedule, when it followed a protocol); Data (Pipeline, Tables, Columns); Operations (RBQM, Safety, One participant); Reporting (Efficacy and Adverse events, by arm). `operations: false` leaves RBQM and Safety to the page around it | `StudyBuilder.mountStudy(target, { study })`                                                              |
+| Module        | What it is                       | Its parts                                                                                                                                                                                                                                                                                                                                                                               | On a page                                                                                                 |
+| ------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Study list    | The list of studies you can have | Ready-made studies with their data; studies saved in this browser; settings only, which Build makes; opening a study or settings file                                                                                                                                                                                                                                                   | The first screen of `StudyBuilder.mount`. A page with its own list reads `fetchPresets` and `createShelf` |
+| Study builder | A study described, and built     | The trial (phase, area, size, seed); a protocol's schedule of activities, edited as a grid; the layers and raw domains; what building gives, and the build                                                                                                                                                                                                                              | The form of `StudyBuilder.mount`; `buildStudy` and `createBuilder` with no page                           |
+| Study viewer  | One study, looked through        | Its facts in a line, then five sections: Overview; Design (Protocol and Schedule, when it followed a protocol); Data (Tables, Columns, Pipeline); Operations (RBQM, Safety, One participant); Reporting (Efficacy and Adverse events, by arm). `operations: false` leaves RBQM and Safety to the page around it; `overviewTop(box, study)` draws the page's own part above the Overview | `StudyBuilder.mountStudy(target, { study })`                                                              |
 
 - Planned, not built: a **program builder**, which describes and builds several studies together.
 - **Snapshots.** gsm.datasim makes a study as a snapshot a month. Ask for every month (`snapshots: 'all'`, or Snapshots kept in the form) and the study view has a snapshot picker: the study as it stood at any month, through every layer, and a table of how it grew. `study.history` lists them and `study.at(date)` returns one. The last only is kept unless asked, since every month is several times the work and the size.
@@ -97,6 +97,7 @@ Options of `mount(target, options)`:
 | `base`       | Where study.builder's `r/` and `vendor/` folders are served. Default: beside the script. |
 | `connection` | A connection to R your page already has, so R is started once (see Sharing R).           |
 | `theme`      | `light` or `dark`. Default: it matches the page behind it, light or dark.                |
+| `opened`     | The option rows that start open, by key: `['layers', 'domains']`. Default: none.         |
 
 It returns a handle: `build()`, `study()`, `settings()`, `state()` and `destroy()`.
 
@@ -138,7 +139,7 @@ A build that cannot be made rejects with a `StudyBuilderError` whose message is 
 
 A study takes seconds to build after R has started, and about a minute the first time. A saved study opens with no R at all.
 
-- **On the page.** It opens on the study list: the page's ready-made studies and what the reader saved in this browser, each a press from open, with the form behind New study. Save and Save settings keep the open study or the form's settings in the browser (IndexedDB; nothing is sent anywhere). Study file and Settings file download them, and Open a file reads either back.
+- **On the page.** It opens on the study list: the page's ready-made studies and what the reader saved in this browser, each a press from open, with the form behind New study. Save in this browser keeps the open study (under Save or download) or the form's settings (under Keep these settings) in the browser (IndexedDB; nothing is sent anywhere). Study file and Download save them as files, and Open a file reads either back.
 - **With no page.**
 
 ```js

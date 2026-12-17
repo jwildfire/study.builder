@@ -9,12 +9,24 @@ export const count = (number, noun) =>
 /** What an error says. */
 export const messageOf = (error) => (error && error.message ? error.message : String(error));
 
+let mounts = 0;
+
 /**
- * The two makers every screen uses.
+ * The makers every screen uses.
+ *
+ * `more({ key, label, now, open, onToggle, body })` is the row that opens: a
+ * full-width button that names a part (`label`) and says its current setting
+ * (`now`), with the part's controls (`body`) under it. The body is always in
+ * the page and `hidden` while the row is closed. Pressing the head calls
+ * `onToggle(!open)`; the caller keeps which rows are open and draws again.
+ *
+ * `id(key)` is an element id made from a key, the same on every draw and
+ * different in every mount.
  * @param {Document} doc The document to make elements in.
- * @returns {{el: Function, button: Function}} `el(tag, className, text)` and `button(className, label, onClick, action)`.
+ * @returns {{el: Function, button: Function, more: Function, id: Function}} `el(tag, className, text)`, `button(className, label, onClick, action)`, `more(options)` and `id(key)`.
  */
 export function domOf(doc) {
+  const prefix = `sb${(mounts += 1)}`;
   const el = (tag, className, text) => {
     const node = doc.createElement(tag);
     if (className) node.className = className;
@@ -28,7 +40,36 @@ export function domOf(doc) {
     if (action) made.dataset.action = action;
     return made;
   };
-  return { el, button };
+  const id = (key) =>
+    `${prefix}-${String(key).replace(/[^\w-]/g, (c) => `_${c.charCodeAt(0).toString(16)}`)}`;
+  const more = ({ key, label, now = '', open = false, onToggle = null, body = null }) => {
+    const row = el('div', 'sb-more');
+    row.dataset.more = key;
+    row.dataset.open = String(Boolean(open));
+    const head = el('button', 'sb-more-head');
+    head.type = 'button';
+    head.dataset.action = 'more';
+    head.dataset.more = key;
+    head.setAttribute('aria-expanded', String(Boolean(open)));
+    const inside = el('div', 'sb-more-body');
+    inside.id = id(`more-${key}`);
+    head.setAttribute('aria-controls', inside.id);
+    const mark = el('span', 'sb-more-mark');
+    mark.setAttribute('aria-hidden', 'true');
+    head.append(el('span', 'sb-more-label', label), el('span', 'sb-more-now', now || ''), mark);
+    head.onclick = () => {
+      if (onToggle) onToggle(!open);
+    };
+    if (body !== null && body !== undefined) {
+      for (const part of [].concat(body)) {
+        if (part !== null && part !== undefined && part !== false) inside.append(part);
+      }
+    }
+    inside.hidden = !open;
+    row.append(head, inside);
+    return row;
+  };
+  return { el, button, more, id };
 }
 
 /**

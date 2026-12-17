@@ -34,6 +34,16 @@ export function portfolioScreen(app) {
     links = {}
   } = app;
 
+  const pill = (kind) => {
+    const made = el(
+      'span',
+      'sb-pill',
+      kind === 'saved' ? 'Saved by you' : kind === 'protocol' ? 'Protocol' : 'Ready-made'
+    );
+    made.dataset.kind = kind;
+    return made;
+  };
+
   function library() {
     const page = el('div', 'sb-screen');
     page.dataset.screen = 'library';
@@ -41,15 +51,11 @@ export function portfolioScreen(app) {
     const words = el('div');
     words.append(
       el('h2', null, 'Studies'),
-      el(
-        'p',
-        'sb-lede',
-        'Simulated clinical trials, a row a study’s configuration. Any row opens in the study builder; one with data ready also opens as a study.'
-      )
+      el('p', 'sb-lede', 'Open one that is ready, or build your own.')
     );
-    const actions = el('div', 'sb-row');
+    const actions = el('div', 'sb-actions');
     actions.append(
-      fileButton(),
+      fileButton('sb-quiet'),
       button(
         'sb-primary',
         'New study',
@@ -62,15 +68,6 @@ export function portfolioScreen(app) {
     const line = saidLine();
     if (line) page.append(line);
 
-    const pill = (kind) => {
-      const made = el(
-        'span',
-        'sb-pill',
-        kind === 'saved' ? 'Saved by you' : kind === 'protocol' ? 'Protocol' : 'Ready-made'
-      );
-      made.dataset.kind = kind;
-      return made;
-    };
     const forget = (entry) => async () => {
       await shelf.remove(entry.id);
       say(`${entry.name} is no longer saved in this browser.`);
@@ -99,6 +96,7 @@ export function portfolioScreen(app) {
           size: sizeSaid(preset.settings),
           note: preset.about,
           megabytes: preset.megabytes,
+          sizeSettings: preset.settings,
           settings: async () => preset.settings,
           open: async () => {
             take(preset.settings);
@@ -130,12 +128,10 @@ export function portfolioScreen(app) {
           name: preset.name,
           size: sizeSaid(preset.settings),
           note: preset.about,
+          sizeSettings: preset.settings,
           settings: async () => preset.settings
         }))
     ];
-    // One table of every study a reader can have. The Data column says which
-    // open at once (the data is hosted or saved) and which are settings that
-    // Build makes a study from.
     // A protocol a study can follow: no settings of its own yet, only its
     // schedule and design. Use puts it in the form.
     const protocols = (s.protocols || []).map((one) => {
@@ -193,100 +189,36 @@ export function portfolioScreen(app) {
           : {})
       };
     });
-    const rows = [
-      ...ready.map((one) => ({ ...one, data: true })),
-      ...plain.map((one) => ({ ...one, data: false })),
-      ...protocols.map((one) => ({ ...one, data: Boolean(one.open) }))
+    // Three groups, each a list of rows: what this reader saved, the
+    // ready-made studies, and the protocols a study can follow. A row says
+    // what it is and how big; its Details say the rest.
+    const groups = [
+      {
+        list: 'saved',
+        title: 'Saved in this browser',
+        rows: [
+          ...ready.filter((one) => one.kind === 'saved').map((one) => ({ ...one, data: true })),
+          ...plain.filter((one) => one.kind === 'saved').map((one) => ({ ...one, data: false }))
+        ]
+      },
+      {
+        list: 'ready',
+        title: 'Ready-made studies',
+        rows: [
+          ...ready.filter((one) => one.kind !== 'saved').map((one) => ({ ...one, data: true })),
+          ...plain.filter((one) => one.kind !== 'saved').map((one) => ({ ...one, data: false }))
+        ]
+      },
+      {
+        list: 'protocols',
+        title: 'From real protocols',
+        rows: protocols.map((one) => ({ ...one, data: Boolean(one.open) }))
+      }
     ];
-    const wrap = el('div', 'sb-studies');
-    const table = el('table', 'sb-table sb-studies-table');
-    const headRow = el('tr');
-    for (const title of ['Study', 'Size', 'From', 'Data', 'Open']) {
-      const cell = el('th', null, title);
-      cell.scope = 'col';
-      headRow.append(cell);
+    for (const group of groups) {
+      if (!group.rows.length) continue;
+      page.append(section(group));
     }
-    const thead = el('thead');
-    thead.append(headRow);
-    const tbody = el('tbody');
-    for (const one of rows) {
-      const row = el('tr', 'sb-study');
-      const isProtocol = one.kind === 'protocol';
-      if (one.data) row.dataset.study = one.id;
-      if (isProtocol) row.dataset.protocol = one.id;
-      else if (!one.data) row.dataset.settings = one.id;
-      row.dataset.data = one.data ? 'ready' : isProtocol ? 'protocol' : 'settings';
-      const name = el('th', 'sb-study-name');
-      name.scope = 'row';
-      name.append(el('strong', null, one.name));
-      const note = one.data ? one.note : one.note || '';
-      if (note) name.append(el('span', 'sb-soft', note));
-      const size = el('td', 'sb-soft', one.size || '');
-      const from = el('td');
-      from.append(pill(one.kind));
-      const data = el('td', 'sb-study-data');
-      const has = el(
-        'span',
-        'sb-data',
-        one.data ? 'Data ready' : isProtocol ? 'Protocol only' : 'Settings only'
-      );
-      has.dataset.data = one.data ? 'ready' : 'settings';
-      data.append(
-        has,
-        el(
-          'span',
-          'sb-soft',
-          one.data
-            ? `Opens at once${one.megabytes ? `, ${one.megabytes} MB` : ''}${one.saved ? `: ${one.saved}` : ''}`
-            : isProtocol
-              ? 'A study can follow it; the builder makes the data'
-              : 'The builder makes the data: about a minute the first time'
-        )
-      );
-      const act = el('td', 'sb-study-act');
-      const buttons = el('div', 'sb-row');
-      // Every row is a study's configuration, and opens in the builder. One
-      // whose build is kept (it has data) opens as a study too.
-      if (one.data) {
-        // A page that shows a study elsewhere is told which; else it is opened here.
-        const open = button(
-          'sb-primary',
-          'Overview',
-          () => (links.study ? links.study(one.id) : attempt(one.open)),
-          'open'
-        );
-        open.setAttribute('aria-label', `Open the study ${one.name}`);
-        buttons.append(open);
-      }
-      const configure = button(
-        one.data ? '' : 'sb-primary',
-        'Open in builder',
-        () => {
-          if (links.builder) return links.builder(one.id, {});
-          return attempt(async () => {
-            if (isProtocol) return openDocument(await one.fetched(), 'from the study list');
-            take(await one.settings());
-            s.problems = [];
-            say('');
-            return go('describe');
-          });
-        },
-        'configure'
-      );
-      configure.setAttribute('aria-label', `Open ${one.name} in the study builder`);
-      buttons.append(configure);
-      if (one.remove) {
-        const remove = button('', 'Remove', () => attempt(one.remove), 'remove');
-        remove.setAttribute('aria-label', `Remove ${one.name} from this browser`);
-        buttons.append(remove);
-      }
-      act.append(buttons);
-      row.append(name, size, from, data, act);
-      tbody.append(row);
-    }
-    table.append(thead, tbody);
-    wrap.append(table);
-    page.append(wrap);
     page.append(
       el(
         'p',
@@ -295,6 +227,156 @@ export function portfolioScreen(app) {
       )
     );
     return page;
+  }
+
+  /** What a group's rows have in common, in a line under its heading. */
+  function groupSaid({ list, rows }) {
+    const some = rows.filter((one) => one.data).length;
+    if (list === 'saved') return 'Kept in this browser only.';
+    if (list === 'ready') {
+      if (some === rows.length) return 'Simulated ahead of time. Each opens at once.';
+      if (!some) return 'Settings to build a study from, in the study builder.';
+      return 'Simulated ahead of time. One marked Settings only is built in the study builder first.';
+    }
+    if (some === rows.length) return 'Each comes with a study simulated on its schedule.';
+    if (!some) return 'The study builder simulates a study that follows one.';
+    return 'Some come with a study simulated on their schedule; the study builder simulates one for the rest.';
+  }
+
+  function section(group) {
+    const box = el('section', 'sb-list');
+    box.dataset.list = group.list;
+    const heading = el('h3', null, group.title);
+    heading.id = app.id(`list-${group.list}`);
+    heading.append(' ', el('span', 'sb-list-count', String(group.rows.length)));
+    box.setAttribute('aria-labelledby', heading.id);
+    box.append(heading, el('p', 'sb-soft', groupSaid(group)));
+    const list = el('ul', 'sb-studies');
+    for (const one of group.rows) list.append(studyRow(one));
+    box.append(list);
+    return box;
+  }
+
+  // A ready-made study's name can end in its size ("…: 150 participants at
+  // 20 sites"), which the row says under it already. The row shows the part
+  // before; the full name stays in the details and the buttons' labels.
+  function shortName(one) {
+    if (!one.sizeSettings) return one.name;
+    const at = one.name.lastIndexOf(': ');
+    if (at < 1) return one.name;
+    const { participants, sites } = one.sizeSettings;
+    const tail = `${count(participants, 'participant')} at ${count(sites, 'site')}`;
+    return one.name.slice(at + 2) === tail ? one.name.slice(0, at) : one.name;
+  }
+
+  function studyRow(one) {
+    const isProtocol = one.kind === 'protocol';
+    const key = `row:${one.id}`;
+    const open = app.isOpen(key);
+    const row = el('li', 'sb-study');
+    if (one.data) row.dataset.study = one.id;
+    if (isProtocol) row.dataset.protocol = one.id;
+    else if (!one.data) row.dataset.settings = one.id;
+    const kind = one.data ? 'ready' : isProtocol ? 'protocol' : 'settings';
+    row.dataset.data = kind;
+    const badge = () => {
+      const made = el(
+        'span',
+        'sb-data',
+        one.data ? 'Data ready' : isProtocol ? 'Protocol only' : 'Settings only'
+      );
+      made.dataset.data = kind;
+      return made;
+    };
+
+    const main = el('div', 'sb-study-main');
+    const shown = shortName(one);
+    main.append(el('strong', 'sb-study-name', shown));
+    if (!one.data) main.append(badge());
+    main.append(el('span', 'sb-study-size', one.size || ''));
+
+    const act = el('div', 'sb-study-act');
+    // Every row is a study's configuration, and opens in the builder. One
+    // whose build is kept (it has data) opens as a study too.
+    if (one.data) {
+      // A page that shows a study elsewhere is told which; else it is opened here.
+      const opening = button(
+        'sb-primary',
+        'Open',
+        () => (links.study ? links.study(one.id) : attempt(one.open)),
+        'open'
+      );
+      opening.setAttribute('aria-label', `Open the study ${one.name}`);
+      act.append(opening);
+    }
+    const configure = button(
+      one.data ? 'sb-quiet' : 'sb-primary',
+      one.data ? 'Customize' : 'Set up and build',
+      () => {
+        if (links.builder) return links.builder(one.id, {});
+        return attempt(async () => {
+          if (isProtocol) return openDocument(await one.fetched(), 'from the study list');
+          take(await one.settings());
+          s.problems = [];
+          say('');
+          return go('describe');
+        });
+      },
+      'configure'
+    );
+    configure.setAttribute(
+      'aria-label',
+      one.data
+        ? `Customize ${one.name} in the study builder`
+        : `Set up and build ${one.name} in the study builder`
+    );
+    act.append(configure);
+
+    const more = el('div', 'sb-study-more');
+    more.id = app.id(key);
+    const details = button(
+      'sb-quiet sb-study-details',
+      'Details',
+      () => app.toggle(key),
+      'details'
+    );
+    details.dataset.more = key;
+    details.setAttribute('aria-expanded', String(open));
+    details.setAttribute('aria-controls', more.id);
+    details.setAttribute('aria-label', `Details of ${one.name}`);
+    const mark = el('span', 'sb-more-mark');
+    mark.setAttribute('aria-hidden', 'true');
+    details.append(mark);
+    act.append(details);
+
+    if (one.note) more.append(el('p', 'sb-study-about', one.note));
+    const facts = el('dl', 'sb-study-facts');
+    const fact = (term, ...said) => {
+      const value = el('dd');
+      value.append(...said);
+      facts.append(el('dt', null, term), value);
+    };
+    if (shown !== one.name) fact('Name', one.name);
+    const sentence = one.data
+      ? `Opens at once${one.megabytes ? `, ${one.megabytes} MB` : ''}${one.saved ? `: ${one.saved}` : ''}.`
+      : isProtocol
+        ? 'A study can follow it; the builder makes the data.'
+        : 'The builder makes the data: about a minute the first time.';
+    if (one.data) fact('Data', badge(), el('span', null, sentence));
+    else fact('Data', sentence);
+    fact('From', pill(one.kind));
+    more.append(facts);
+    if (one.remove) {
+      const remove = button('sb-quiet', 'Remove', () => attempt(one.remove), 'remove');
+      remove.setAttribute('aria-label', `Remove ${one.name} from this browser`);
+      const line = el('div', 'sb-row');
+      line.append(remove);
+      more.append(line);
+    }
+    more.hidden = !open;
+
+    row.append(main, act, more);
+    return row;
   }
 
   return library();

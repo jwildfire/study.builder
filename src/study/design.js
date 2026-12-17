@@ -4,6 +4,7 @@
 // beyond what the pills say.
 
 import { designSaid, endpointLink } from '../engine/protocol.js';
+import { scrolling } from './scroll.js';
 
 /**
  * The Design view, for a study that followed a protocol with a design.
@@ -38,7 +39,7 @@ export function design({ el }, protocol, box) {
   if (said.cells.length) {
     const kind = [said.model, said.blinding].filter(Boolean).join(', ');
     box.append(el('h4', 'sb-design-head', `Arms by epochs${kind ? ` · ${kind}` : ''}`));
-    const wrap = el('div', 'sb-schedule');
+    const wrap = scrolling(el('div', 'sb-schedule'), 'Arms by epochs');
     const grid = el('table', 'sb-grid sb-arms');
     const head = el('tr');
     const corner = el('th', null, 'Arm');

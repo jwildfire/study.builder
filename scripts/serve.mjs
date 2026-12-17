@@ -23,7 +23,8 @@ const TYPES = {
   '.yaml': 'text/yaml; charset=utf-8',
   '.R': 'text/plain; charset=utf-8',
   '.tgz': 'application/gzip',
-  '.gz': 'application/gzip'
+  '.gz': 'application/gzip',
+  '.svg': 'image/svg+xml'
 };
 
 http

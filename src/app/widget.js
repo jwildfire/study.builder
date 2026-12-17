@@ -55,6 +55,7 @@ export { saveFile };
  * @param {Object|false} [options.shelf] Where the reader's saved studies and settings are kept (`createShelf`); this browser unless told, and `false` for nowhere.
  * @param {Array<{label: string, url: string}>|false} [options.protocols] Ready-made protocols the form offers to try, each a name and the address of a protocol file; CDISC's five example protocols under the base unless told, and `false` for none.
  * @param {{study?: (id: string) => void, builder?: (id: ?string, how: {build?: boolean}) => void, portfolio?: () => void}} [options.links] For a page that shows a study, or the form, somewhere else: the portfolio calls `study` with a row's id (`preset:…` or `shelf:…`) where it would open it, `builder` where it would go to the form, with the row whose settings to take (or null for a new study) and whether to build at once; and `portfolio` where the form or the study would go back to the list.
+ * @param {string[]} [options.opened] The keys of the rows that start open: the parts of the form (`protocol`, `schedule`, `efficacy`, `layers`, `domains`, `assumptions`, `run`), the portfolio's details (`row:` and a row's id), and the study's Save or download panel (`files`). All closed unless told.
  * @param {Function} [options.createBuilder] Something else to make the builder with; used by the tests.
  * @param {(name: string, bytes: Uint8Array|string, type: string) => void} [options.save] Something else to save a file with; used by the tests.
  * @returns {{build: Function, open: Function, show: Function, study: Function, settings: Function, state: Function, destroy: Function}} The handle.
@@ -81,6 +82,7 @@ export function mount(
     presets: presetsGiven = undefined,
     shelf: shelfGiven = undefined,
     protocols: protocolsGiven = undefined,
+    opened: openedGiven = null,
     links = {}
   } = {}
 ) {
@@ -88,7 +90,7 @@ export function mount(
   if (!root) throw new Error('study.builder: there is no element to mount into.');
   const doc = root.ownerDocument;
   injectStyles(doc);
-  const { el, button } = domOf(doc);
+  const { el, button, more: moreOf, id: idOf } = domOf(doc);
 
   const withSlash = base.endsWith('/') ? base : `${base}/`;
   const readyProtocols =
@@ -125,6 +127,7 @@ export function mount(
     viewer: null, // study.viewer, while the study screen is on the page
     viewing: { ...(openingViewing || {}) }, // where the reader was in the viewer
     touched: false, // whether the reader has done anything yet
+    opened: new Set(Array.isArray(openedGiven) ? openedGiven.map(String) : []), // the rows that are open
     destroyed: false
   };
 
@@ -273,8 +276,11 @@ export function mount(
     return line;
   }
 
-  /** A hidden file input, and the button that opens it. */
-  function fileButton() {
+  /**
+   * A hidden file input, and the button that opens it.
+   * @param {string} [className] The button's weight: `sb-quiet` for a quiet one.
+   */
+  function fileButton(className = '') {
     const file = el('input');
     file.type = 'file';
     file.accept = '.json,application/json';
@@ -284,11 +290,22 @@ export function mount(
       const [picked] = file.files || [];
       if (picked) attempt(async () => openDocument(await picked.text(), `from ${picked.name}`));
     };
-    const press = button('', 'Open a file…', () => file.click(), 'open-file');
+    const press = button(className, 'Open a file…', () => file.click(), 'open-file');
     const wrap = el('span', 'sb-file');
     wrap.append(press, file);
     return wrap;
   }
+
+  // The rows that open: which are open is kept here, across draws.
+  const isOpen = (key) => s.opened.has(key);
+  function toggle(key, open = !s.opened.has(key)) {
+    if (open) s.opened.add(key);
+    else s.opened.delete(key);
+    draw();
+  }
+  /** The row that opens, with what is open kept in `s.opened`. */
+  const more = (key, label, now, body) =>
+    moreOf({ key, label, now, body, open: isOpen(key), onToggle: (open) => toggle(key, open) });
 
   // What a screen is handed: the shared state, and what the page can do.
   const app = {
@@ -314,6 +331,10 @@ export function mount(
     fileButton,
     refreshShelf,
     openDocument,
+    more,
+    isOpen,
+    toggle,
+    id: idOf,
     links: elsewhere
   };
 
@@ -336,7 +357,15 @@ export function mount(
       useLabel,
       listed,
       go,
-      saidLine
+      saidLine,
+      id: idOf,
+      // The study's own panels open and close where they are, so the viewer
+      // is not drawn again; the app only remembers which are open.
+      isOpen,
+      setOpen: (key, open) => {
+        if (open) s.opened.add(key);
+        else s.opened.delete(key);
+      }
     });
     s.viewer = viewer;
     return page;
@@ -350,10 +379,42 @@ export function mount(
         if (shell && !s.destroyed) themed(shell, theme, root);
       });
 
+  // How to find the focused control again after a draw: a field by its name,
+  // a row that opens (or a row's Details) by its key, the study's own buttons
+  // by what they do.
+  const quoted = (text) => `"${String(text).replace(/["\\]/g, '\\$&')}"`;
+  // The builder's choice buttons carry what they pick in one of these data attributes.
+  const CHOICES = [
+    'phase',
+    'area',
+    'outliers',
+    'snapshots',
+    'efficacy',
+    'better',
+    'layer',
+    'domain'
+  ];
+  function focusedSelector(active) {
+    if (!active || !root.contains(active)) return null;
+    const name = active.getAttribute('name');
+    if (name) return `[name=${quoted(name)}]`;
+    const action = active.getAttribute('data-action');
+    const key = active.getAttribute('data-more');
+    if ((action === 'more' || action === 'details') && key !== null) {
+      return `[data-action=${quoted(action)}][data-more=${quoted(key)}]`;
+    }
+    // The study's Save or download panel, and saving from it, which draws again.
+    if (action === 'files' || action === 'save-study') return `[data-action=${quoted(action)}]`;
+    for (const choice of CHOICES) {
+      const picks = active.localName === 'button' ? active.getAttribute(`data-${choice}`) : null;
+      if (picks !== null) return `button[data-${choice}=${quoted(picks)}]`;
+    }
+    return null;
+  }
+
   function draw() {
     if (s.destroyed) return;
-    const active = doc.activeElement;
-    const focused = active && root.contains(active) ? active.getAttribute('name') : null;
+    const focused = focusedSelector(doc.activeElement);
     if (s.viewer) s.viewer.destroy();
     s.viewer = null;
     root.textContent = '';
@@ -371,7 +432,7 @@ export function mount(
     );
     root.append(shell);
     if (focused) {
-      const again = root.querySelector(`[name="${focused}"]`);
+      const again = root.querySelector(focused);
       if (again && !again.disabled) {
         again.focus();
         return again;
@@ -503,7 +564,8 @@ export function mount(
       presets: s.presets.map((preset) => preset.id),
       protocols: s.protocols.map((protocol) => protocol.id),
       shelved: s.shelved.map((entry) => entry.id),
-      viewing: { ...s.viewing }
+      viewing: { ...s.viewing },
+      opened: [...s.opened].sort()
     }),
     /** Empty the element and let go of R, when it is study.builder's own. */
     destroy() {

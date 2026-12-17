@@ -18,7 +18,7 @@ Seven folders under `src/`. Each has one job, and a test (`tests/architecture.te
 
 | Folder           | Its job                                                                                                                                                                    | May read                                  |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `src/portfolio/` | The portfolio's screen: one table of every study a reader can have.                                                                                                        | shared, engine                            |
+| `src/portfolio/` | The portfolio's screen: every study a reader can have, in short lists.                                                                                                     | shared, engine                            |
 | `src/study/`     | The study view: its screen, the overview, the schedule grid, the design, efficacy and pipeline views, and `mountStudy`. Never reads the engine's build, so it starts no R. | shared, engine, viewer                    |
 | `src/builder/`   | The builder's form. It takes the schedule grid from the study view and lets it be changed.                                                                                 | shared, engine, study                     |
 | `src/app/`       | The three on one page: the form's settings, the open study, what was last said, and when the engine is asked.                                                              | shared, engine, portfolio, study, builder |

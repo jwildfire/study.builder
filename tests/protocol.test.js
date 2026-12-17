@@ -692,9 +692,9 @@ describe('a protocol in the loader', () => {
     expect(q('[name="participants"]').value).toBe('300');
     expect(q('[data-phase="P2"]').getAttribute('aria-pressed')).toBe('true');
     expect(q('[data-domain="VS"]').getAttribute('aria-pressed')).toBe('true');
-    expect(
-      [...document.querySelectorAll('.sb h3')].map((heading) => heading.textContent)
-    ).toContain('Schedule of activities: 16 visits, from the protocol');
+    expect(q('[data-more="schedule"] .sb-more-label').textContent).toBe('Schedule of activities');
+    expect(q('[data-more="schedule"] .sb-more-now').textContent).toContain('16 visits');
+    expect(q('[data-more="protocol"] .sb-more-now').textContent).toContain('16 visits');
     expect(document.querySelectorAll('.sb-grid thead th[data-visit]')).toHaveLength(16);
     // The activities that simulate something come first, each saying what it stands for.
     const first = q('.sb-grid tbody tr');
@@ -726,7 +726,7 @@ describe('a protocol in the loader', () => {
     vi.stubGlobal('fetch', fetched);
     mounted({ protocols: [{ label: 'pilot protocol', url: './p.json' }] });
     const tryIt = q('[data-action="try-protocol"]');
-    expect(tryIt.textContent).toBe('Try the pilot protocol');
+    expect(tryIt.textContent).toBe('Pilot protocol');
     tryIt.click();
     await new Promise((resolve) => setTimeout(resolve, 0));
     await new Promise((resolve) => setTimeout(resolve, 0));

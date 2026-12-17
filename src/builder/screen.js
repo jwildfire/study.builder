@@ -1,6 +1,9 @@
-// The study builder: the form. The trial, its schedule when it follows a
-// protocol, its layers as the pipeline they are, its raw domains, and what
-// building it will give.
+// The study builder: the form. Six basics (name, phase, area and the size)
+// and one Build button are all a reader must see. Everything else is an
+// option row, closed until opened, whose head says what it is set to now:
+// the protocol, its schedule and efficacy score when there is one, the
+// layers, the raw domains, the assumptions and the run settings. Beside the
+// form (below it, in a narrow box) is what building will give.
 
 import {
   AREAS,
@@ -45,6 +48,30 @@ export function downloadsSaid(downloads = DOWNLOADS) {
   const total = Math.round(downloads.reduce((sum, entry) => sum + entry.megabytes, 0));
   return `First build in this browser: about a minute and ${total} MB, to start R. Later builds take seconds. No study data is sent anywhere: R and its packages are downloaded from webr.r-wasm.org and repo.r-wasm.org.`;
 }
+
+/**
+ * Which row of the form a problem is in, by its words: null for the six
+ * basics, which are always in view. A problem with the protocol itself is in
+ * its schedule.
+ */
+const ROWS = [
+  ['efficacy', /efficacy|^The difference for |^The lowest score/],
+  ['assumptions', /leave early|is not an arm of this study|drug events|assumptions cannot/],
+  ['run', /outliers|seed|snapshots/],
+  ['domains', /domain/],
+  ['layers', /^Not a layer /]
+];
+const BASICS =
+  /^(Participants|Sites|Months) must|^Sites must be no more|^The study needs a name|^Choose a phase|^Choose a therapeutic area/;
+function rowOf(problem, withProtocol) {
+  const found = ROWS.find(([, pattern]) => pattern.test(problem));
+  if (found) return found[0] === 'efficacy' && !withProtocol ? null : found[0];
+  if (BASICS.test(problem)) return null;
+  return withProtocol ? 'schedule' : null;
+}
+
+/** The refusals whose rows were opened: each is opened once, so a row closed after stays closed. */
+const refusals = new WeakSet();
 
 /** Take a protocol: the form is filled from it, and its schedule is the form's. */
 export function takeProtocol(app, protocol, from) {
@@ -94,7 +121,9 @@ export function builderScreen(app) {
     attempt,
     saidLine,
     fileButton,
-    openDocument
+    openDocument,
+    more,
+    id
   } = app;
 
   /** Change the form's protocol, and draw. A change that leaves it no protocol is said, not made. */
@@ -113,8 +142,8 @@ export function builderScreen(app) {
     draw();
   }
 
-  /** The form's schedule: what the protocol is, its grid, and what can be done to it. */
-  function scheduleSection() {
+  /** The protocol in the form: what it is, its file, and a way to remove it. */
+  function protocolSection() {
     const protocol = s.form.protocol;
     const section = el('div', 'sb-protocol');
     section.dataset.protocol = protocol.name;
@@ -135,25 +164,8 @@ export function builderScreen(app) {
           .join(' ')
       )
     );
-    section.append(
-      scheduleGrid({ el }, protocol, { change: editProtocol, disabled: s.phase === 'building' })
-    );
     const acts = el('div', 'sb-row');
     acts.append(
-      button(
-        '',
-        'Add a visit',
-        () =>
-          editProtocol((next) => {
-            const last = Math.max(...next.visits.map((visit) => visit.day));
-            let number = next.visits.length + 1;
-            while (next.visits.some((visit) => visit.name === `Visit ${number}`)) number += 1;
-            const id = `added-${Date.now().toString(36)}-${number}`;
-            next.visits.push({ id, name: `Visit ${number}`, day: last + 7, before: 0, after: 0 });
-            next.schedule[id] = [];
-          }),
-        'add-visit'
-      ),
       button(
         '',
         'Protocol file',
@@ -174,6 +186,47 @@ export function builderScreen(app) {
           draw();
         },
         'remove-protocol'
+      )
+    );
+    section.append(acts);
+    return section;
+  }
+
+  /** The protocol's schedule of activities, as a grid that takes changes. */
+  function scheduleSection() {
+    const section = el('div', 'sb-protocol');
+    section.append(
+      el(
+        'p',
+        'sb-soft',
+        'Each column is a visit and each row an activity. Change a visit’s day, tick what is done at it, or remove it.'
+      ),
+      scheduleGrid({ el }, s.form.protocol, {
+        change: editProtocol,
+        disabled: s.phase === 'building'
+      })
+    );
+    const acts = el('div', 'sb-row');
+    acts.append(
+      button(
+        '',
+        'Add a visit',
+        () =>
+          editProtocol((next) => {
+            const last = Math.max(...next.visits.map((visit) => visit.day));
+            let number = next.visits.length + 1;
+            while (next.visits.some((visit) => visit.name === `Visit ${number}`)) number += 1;
+            const added = `added-${Date.now().toString(36)}-${number}`;
+            next.visits.push({
+              id: added,
+              name: `Visit ${number}`,
+              day: last + 7,
+              before: 0,
+              after: 0
+            });
+            next.schedule[added] = [];
+          }),
+        'add-visit'
       )
     );
     section.append(acts);
@@ -381,24 +434,26 @@ export function builderScreen(app) {
     const fields = el('div', 'sb-fields');
     fields.append(
       field(
-        'Share who leave early · 0 to 0.9',
+        'Share who leave early',
         number(
           'assumptions-dropout',
           held.dropout === undefined ? ASSUMED.dropout : held.dropout,
           (value) => set({ dropout: value }),
           { min: 0, max: 0.9 }
         ),
-        1.6
+        1.6,
+        { hint: '0 to 0.9' }
       ),
       field(
-        'Drug-type adverse events on an active arm · times placebo',
+        'Drug-type adverse events on an active arm',
         number(
           'assumptions-events',
           held.eventRatio === undefined ? ASSUMED.eventRatio : held.eventRatio,
           (value) => set({ eventRatio: value }),
           { min: 0.1, max: 5 }
         ),
-        2.4
+        2.4,
+        { hint: 'Times placebo, above 0 to 5' }
       )
     );
     section.append(fields);
@@ -424,6 +479,7 @@ export function builderScreen(app) {
   function segmented(name, options, onPick) {
     const group = el('div', 'sb-seg');
     group.setAttribute('role', 'group');
+    group.dataset.group = name;
     for (const [value, label] of options) {
       const one = el('button', null, label);
       one.type = 'button';
@@ -439,12 +495,36 @@ export function builderScreen(app) {
     return group;
   }
 
-  function field(labelText, control, grow = 1) {
-    const wrap = el(control.tagName === 'INPUT' ? 'label' : 'div', 'sb-field');
-    wrap.style.flexGrow = String(grow);
-    // A wider control asks for more room before the row wraps.
-    wrap.style.flexBasis = `${Math.round(grow * 6)}rem`;
-    wrap.append(el('span', 'sb-soft', labelText), control);
+  /**
+   * A control with its label above it and, when given, a soft hint under it.
+   * `grow` sizes it in a row of fields that wraps; 0 leaves it to the grid.
+   */
+  function field(labelText, control, grow = 1, { hint = '' } = {}) {
+    const key = control.name || control.dataset.group || labelText;
+    const wrap = el('div', 'sb-field');
+    wrap.dataset.field = key;
+    if (grow) {
+      wrap.style.flexGrow = String(grow);
+      // A wider control asks for more room before the row wraps.
+      wrap.style.flexBasis = `${Math.round(grow * 6)}rem`;
+    }
+    let label;
+    if (control.tagName === 'INPUT') {
+      label = el('label', 'sb-label', labelText);
+      control.id = id(`field-${key}`);
+      label.htmlFor = control.id;
+    } else {
+      label = el('span', 'sb-label', labelText);
+      label.id = id(`label-${key}`);
+      control.setAttribute('aria-labelledby', label.id);
+    }
+    wrap.append(label, control);
+    if (hint) {
+      const said = el('span', 'sb-hint', hint);
+      said.id = id(`hint-${key}`);
+      control.setAttribute('aria-describedby', said.id);
+      wrap.append(said);
+    }
     return wrap;
   }
 
@@ -467,17 +547,8 @@ export function builderScreen(app) {
     return control;
   }
 
-  function describe() {
-    const page = el('div', 'sb-screen sb-describe');
-    page.dataset.screen = 'describe';
-    const main = el('div', 'sb-describe-main');
-    const top = el('div');
-    if (listed()) top.append(button('sb-link', '← Studies', () => go('library'), 'back'));
-    top.append(el('h2', null, 'New study'));
-    main.append(top);
-    const line = saidLine();
-    if (line) main.append(line);
-
+  /** The six things every study is: name, phase, area and size. */
+  function basics() {
     const { participants, sites, months } = LIMITS;
     const trial = el('form', 'sb-trial');
     trial.noValidate = true;
@@ -485,11 +556,10 @@ export function builderScreen(app) {
       event.preventDefault();
       build();
     };
-    const first = el('div', 'sb-fields');
-    first.append(
-      field('Name', input('name'), 1.2),
+    trial.append(
+      field('Name', input('name'), 0),
       field(
-        'Phase: fills in a typical size',
+        'Phase',
         segmented(
           'phase',
           PHASES.map((entry) => [entry.id, entry.label.replace('Phase ', '')]),
@@ -497,7 +567,8 @@ export function builderScreen(app) {
             s.form = withPhase(s.form, value);
           }
         ),
-        2
+        0,
+        { hint: 'Choosing a phase fills in a typical size.' }
       ),
       field(
         'Therapeutic area',
@@ -508,106 +579,82 @@ export function builderScreen(app) {
             s.form = { ...s.form, area: value };
           }
         ),
-        3
-      )
+        0
+      ),
+      field('Participants', input('participants', { type: 'number', ...participants }), 0, {
+        hint: `${participants.min} to ${participants.max}`
+      }),
+      field('Sites', input('sites', { type: 'number', ...sites }), 0, {
+        hint: `${sites.min} to ${sites.max}`
+      }),
+      field('Months', input('months', { type: 'number', ...months }), 0, {
+        hint: `${months.min} to ${months.max}`
+      })
     );
-    const second = el('div', 'sb-fields');
-    second.append(
-      field(
-        `Participants · ${participants.min} to ${participants.max}`,
-        input('participants', { type: 'number', ...participants })
-      ),
-      field(`Sites · ${sites.min} to ${sites.max}`, input('sites', { type: 'number', ...sites })),
-      field(
-        `Months · ${months.min} to ${months.max}`,
-        input('months', { type: 'number', ...months })
-      ),
-      field(
-        'Outliers',
-        segmented(
-          'outliers',
-          OUTLIERS.map((entry) => [entry.id, entry.label.replace(' outliers', '')]),
-          (value) => {
-            s.form = { ...s.form, outliers: value };
-          }
-        ),
-        2.2
-      ),
-      field('Seed · optional', input('seed', { type: 'number', min: 0 })),
-      field(
-        'Snapshots kept',
-        segmented(
-          'snapshots',
-          SNAPSHOTS.map((entry) => [entry.id, entry.label]),
-          (value) => {
-            s.form = { ...s.form, snapshots: value };
-          }
-        ),
-        2
-      )
-    );
-    trial.append(first, second);
-    main.append(el('h3', null, 'The trial'), trial);
-    if (s.form.protocol) {
-      const planned = planOf(s.form.protocol);
-      main.append(
-        el('h3', null, `Schedule of activities: ${planned.length} visits, from the protocol`),
-        scheduleSection()
-      );
-    } else {
-      const ask = el('p', 'sb-soft sb-protocol-ask');
-      ask.append(
-        'Have a protocol? Open a CDISC USDM study definition (the data form of an ICH M11 protocol) and the study is built on its schedule of activities. ',
-        fileButton()
-      );
-      // A ready-made protocol, to try with no file at hand.
-      for (const ready of readyProtocols) {
-        const tryIt = button(
-          '',
-          `Try the ${ready.label}`,
-          () =>
-            attempt(async () => {
-              const response = await globalThis.fetch(ready.url);
-              if (!response || !response.ok) {
-                throw new Error(`The ${ready.label} could not be fetched from this page.`);
-              }
-              await openDocument(await response.json(), 'a ready-made protocol');
-            }),
-          'try-protocol'
-        );
-        ask.append(tryIt);
-      }
-      main.append(ask);
-      // Whose the ready-made protocols are, said where they are listed.
-      const credits = [...new Set(readyProtocols.map((ready) => ready.attribution))].filter(
-        Boolean
-      );
-      if (credits.length) {
-        const credit = el(
-          'p',
-          'sb-soft sb-attribution',
-          `The ready-made protocols are examples, cut down to what is simulated. ${credits.join(' ')}`
-        );
-        credit.dataset.attribution = 'ready-protocols';
-        main.append(credit);
-      }
-    }
-    if (s.form.protocol) {
-      const section = efficacySection();
-      if (section) main.append(el('h3', null, 'Efficacy: what the simulator assumes'), section);
-    }
+    return trial;
+  }
 
-    // The layers, as the pipeline they are: each is built from the one before.
-    const included = new Set(withLayerNeeds([...s.layersChosen]));
-    const layer = (id) => {
-      const one = LAYERS.find((each) => each.id === id);
+  /** The ready-made protocols and a file: how a protocol comes into the form. */
+  function protocolAsk() {
+    const ask = el(
+      'p',
+      'sb-soft sb-protocol-ask',
+      'Have a protocol? Open a CDISC USDM study definition (the data form of an ICH M11 protocol) and the study is built on its schedule of activities.'
+    );
+    const parts = [ask];
+    const opens = el('div', 'sb-row');
+    opens.append(fileButton());
+    parts.push(opens);
+    if (readyProtocols.length) {
+      // A ready-made protocol, to try with no file at hand.
+      const ready = el('div', 'sb-ready');
+      ready.append(el('span', 'sb-label', 'Or try a ready-made one'));
+      const list = el('div', 'sb-row');
+      for (const one of readyProtocols) {
+        list.append(
+          button(
+            '',
+            one.label.charAt(0).toUpperCase() + one.label.slice(1),
+            () =>
+              attempt(async () => {
+                const response = await globalThis.fetch(one.url);
+                if (!response || !response.ok) {
+                  throw new Error(`The ${one.label} could not be fetched from this page.`);
+                }
+                await openDocument(await response.json(), 'a ready-made protocol');
+              }),
+            'try-protocol'
+          )
+        );
+      }
+      ready.append(list);
+      parts.push(ready);
+    }
+    // Whose the ready-made protocols are, said where they are listed.
+    const credits = [...new Set(readyProtocols.map((one) => one.attribution))].filter(Boolean);
+    if (credits.length) {
+      const credit = el(
+        'p',
+        'sb-soft sb-attribution',
+        `The ready-made protocols are examples, cut down to what is simulated. ${credits.join(' ')}`
+      );
+      credit.dataset.attribution = 'ready-protocols';
+      parts.push(credit);
+    }
+    return parts;
+  }
+
+  /** The layers, as the pipeline they are: each is built from the one before. */
+  function layersSection(included) {
+    const layer = (key) => {
+      const one = LAYERS.find((each) => each.id === key);
       const neededBy = LAYERS.filter(
-        (other) => s.layersChosen.has(other.id) && (other.needs || []).includes(id)
+        (other) => s.layersChosen.has(other.id) && (other.needs || []).includes(key)
       ).map((other) => other.label);
-      const on = !one.optional || included.has(id);
+      const on = !one.optional || included.has(key);
       const press = el('button', 'sb-layer');
       press.type = 'button';
-      press.dataset.layer = id;
+      press.dataset.layer = key;
       press.setAttribute('aria-pressed', String(on));
       press.disabled = !one.optional || neededBy.length > 0 || s.phase === 'building';
       press.title = one.about;
@@ -620,8 +667,8 @@ export function builderScreen(app) {
             : 'Left out';
       press.append(el('strong', null, one.label), el('span', 'sb-soft', under));
       press.onclick = () => {
-        if (s.layersChosen.has(id)) s.layersChosen.delete(id);
-        else s.layersChosen.add(id);
+        if (s.layersChosen.has(key)) s.layersChosen.delete(key);
+        else s.layersChosen.add(key);
         draw();
       };
       return press;
@@ -643,29 +690,28 @@ export function builderScreen(app) {
       arrow(),
       layer('reporting')
     );
-    main.append(
-      el('h3', null, 'Layers: each is built from the one before it'),
-      pipe,
-      el('p', 'sb-soft', 'Press a layer to leave it out. A layer another is built from stays in.')
-    );
     // The pharmaverse layers, a second line off raw: left out unless pressed.
     const pharmaverse = el('div', 'sb-pipe');
     pharmaverse.append(layer('sdtm'), arrow(), layer('adam.admiral'));
-    main.append(
-      el('h3', null, 'Pharmaverse: SDTM and ADaM by sdtm.oak and admiral'),
+    return [
+      el(
+        'p',
+        'sb-soft',
+        'Each layer is built from the one before it. Press a layer to leave it out. A layer another is built from stays in.'
+      ),
+      pipe,
+      el('h4', null, 'Pharmaverse: SDTM and ADaM by sdtm.oak and admiral'),
       pharmaverse,
       el(
         'p',
         'sb-soft',
         'Left out unless you press one. Three domains, built off raw beside the layers above: DM, AE and LB, then ADSL, ADAE, ADLB and a Hy’s Law table. The first build with them fetches about 10 MB more.'
       )
-    );
+    ];
+  }
 
-    // The raw domains, as chips.
-    const inStudy = new Set(withNeeds([...s.chosen]));
-    // A domain that is asked for another way (scores, by an efficacy score) has no chip.
-    const pressed = DOMAINS.filter((domain) => !domain.asked);
-    main.append(el('h3', null, `Raw domains: ${inStudy.size} of ${pressed.length}`));
+  /** The raw domains, as chips. */
+  function domainsSection(inStudy, pressed) {
     const chips = el('div', 'sb-chips');
     for (const domain of pressed) {
       const neededBy = DOMAINS.filter(
@@ -691,22 +737,144 @@ export function builderScreen(app) {
       };
       chips.append(chip);
     }
-    main.append(chips);
-    main.append(
-      el('h3', null, 'Assumptions: who leaves early, and adverse events by arm'),
-      assumptionsSection()
-    );
+    return [
+      el(
+        'p',
+        'sb-soft',
+        'Press a domain to add it or leave it out. The four every study has, and any another needs, stay in.'
+      ),
+      chips
+    ];
+  }
 
-    // What building it will give, and the button.
+  /** How many outliers, the seed, and which snapshots are kept. */
+  function runSection() {
+    const fields = el('div', 'sb-fields sb-run');
+    fields.append(
+      field(
+        'Outliers',
+        segmented(
+          'outliers',
+          OUTLIERS.map((entry) => [entry.id, entry.label.replace(' outliers', '')]),
+          (value) => {
+            s.form = { ...s.form, outliers: value };
+          }
+        ),
+        2.2
+      ),
+      field('Seed', input('seed', { type: 'number', min: 0 }), 1, {
+        hint: 'Optional. Left empty, each build differs.'
+      }),
+      field(
+        'Snapshots kept',
+        segmented(
+          'snapshots',
+          SNAPSHOTS.map((entry) => [entry.id, entry.label]),
+          (value) => {
+            s.form = { ...s.form, snapshots: value };
+          }
+        ),
+        2,
+        { hint: 'One is made each month of the study.' }
+      )
+    );
+    return fields;
+  }
+
+  function describe() {
+    // A refused build opens the rows its problems are in, once for each refusal.
+    if (s.problems.length && !refusals.has(s.problems)) {
+      refusals.add(s.problems);
+      for (const problem of s.problems) {
+        const key = rowOf(problem, Boolean(s.form.protocol));
+        if (key) s.opened.add(key);
+      }
+    }
+
+    const page = el('div', 'sb-screen sb-describe');
+    page.dataset.screen = 'describe';
+    const main = el('div', 'sb-describe-main');
+    const top = el('div', 'sb-describe-top');
+    if (listed()) top.append(button('sb-link', '← Studies', () => go('library'), 'back'));
+    top.append(
+      el('h2', null, 'New study'),
+      el('p', 'sb-lede', 'Choose a phase and a size, then build. Everything else is optional.')
+    );
+    main.append(top);
+    const line = saidLine();
+    if (line) main.append(line);
+    main.append(basics());
+
+    // The options: each row says its setting and opens to change it.
+    const protocol = s.form.protocol;
+    const included = new Set(withLayerNeeds([...s.layersChosen]));
+    const inStudy = new Set(withNeeds([...s.chosen]));
+    // A domain that is asked for another way (scores, by an efficacy score) has no chip.
+    const pressed = DOMAINS.filter((domain) => !domain.asked);
+    const options = el('div', 'sb-options');
+    options.append(
+      more(
+        'protocol',
+        'Protocol',
+        protocol ? protocolNow(protocol) : 'None: a typical schedule for the phase',
+        protocol ? protocolSection() : protocolAsk()
+      )
+    );
+    if (protocol) {
+      options.append(
+        more('schedule', 'Schedule of activities', scheduleNow(protocol), scheduleSection())
+      );
+      const efficacy = efficacySection();
+      if (efficacy) {
+        const on = s.form.efficacy;
+        options.append(
+          more(
+            'efficacy',
+            'Efficacy endpoint',
+            on
+              ? `${on.name || 'A score with no name'} · ${on.better === 'higher' ? 'higher' : 'lower'} is better`
+              : 'Off',
+            [el('p', 'sb-soft', 'What the simulator assumes about the score.'), efficacy]
+          )
+        );
+      }
+    }
+    options.append(
+      more('layers', 'Layers', layersNow(included), layersSection(included)),
+      more(
+        'domains',
+        'Raw domains',
+        `${inStudy.size} of ${pressed.length}`,
+        domainsSection(inStudy, pressed)
+      ),
+      more('assumptions', 'Assumptions', assumptionsNow(), [
+        el('p', 'sb-soft', 'Who leaves early, and how adverse events follow the arm.'),
+        assumptionsSection()
+      ]),
+      more('run', 'Run settings', runNow(), runSection())
+    );
+    const optional = el('div', 'sb-optional');
+    optional.append(
+      el('h3', null, 'Options'),
+      el('p', 'sb-soft', 'Each is set to a sensible default. Open one to change it.'),
+      options
+    );
+    main.append(optional);
+
+    page.append(main, summary(included, inStudy));
+    return page;
+  }
+
+  /** What building it will give, the button, and ways to keep the settings. */
+  function summary(included, inStudy) {
     const side = el('aside', 'sb-summary');
     const read = readSettings(current());
-    side.append(
-      el('h3', null, s.phase === 'building' ? `Building ${s.form.name}` : 'What you will get')
-    );
-    if (s.phase === 'building') {
+    const building = s.phase === 'building';
+    side.append(el('h3', null, building ? `Building ${s.form.name}` : 'What you will get'));
+    const at = STAGES.findIndex((one) => one.id === s.stage);
+    if (building) {
       const steps = el('ol', 'sb-steps');
       steps.setAttribute('role', 'status');
-      const at = STAGES.findIndex((one) => one.id === s.stage);
       STAGES.forEach((one, index) => {
         const step = el('li', null, one.label);
         step.dataset.step = index < at ? 'done' : index === at ? 'now' : 'next';
@@ -715,42 +883,63 @@ export function builderScreen(app) {
       side.append(steps);
     } else {
       const facts = el('dl', 'sb-facts');
-      const fact = (label, value) => facts.append(el('dt', null, label), el('dd', null, value));
+      const fact = (label, value) => {
+        const one = el('div');
+        one.append(el('dt', null, label), el('dd', null, String(value)));
+        facts.append(one);
+      };
       if (read.args) {
-        fact('Participants', `${read.args.participants} at ${count(read.args.sites, 'site')}`);
-        fact(
-          'Monthly snapshots',
-          read.args.history
-            ? `${read.args.months}, every one kept`
-            : `${read.args.months}, the last kept`
-        );
+        fact('Participants', read.args.participants);
+        fact('Sites', read.args.sites);
+        fact('Months', read.args.months);
+        fact('Snapshots', read.args.history ? read.args.months : 1);
       }
-      if (s.form.protocol) fact('Planned visits', String(s.form.protocol.visits.length));
-      fact('Raw domains', String(inStudy.size));
-      fact('Layers', String(1 + included.size));
+      if (s.form.protocol) fact('Planned visits', s.form.protocol.visits.length);
+      fact('Raw domains', inStudy.size);
+      fact('Layers', 1 + included.size);
       side.append(facts);
-      if (!builder.started()) side.append(el('p', 'sb-warn', downloadsSaid()));
     }
+
+    // The problems sit with the button, and both stay in view on a narrow page.
+    const dock = el('div', 'sb-dock');
     if (s.problems.length) {
       const box = el('ul', 'sb-problems');
       box.setAttribute('role', 'alert');
       for (const problem of s.problems) box.append(el('li', null, problem));
-      side.append(box);
+      dock.append(box);
     }
     if (s.phase === 'failed') {
       const box = el('p', 'sb-problems', s.failure);
       box.setAttribute('role', 'alert');
-      side.append(box);
+      dock.append(box);
+    }
+    const bar = el('div', 'sb-dock-go');
+    // A short line beside the button, shown only when the summary is a bar.
+    const said = el('p', 'sb-dock-line');
+    said.setAttribute('aria-hidden', 'true');
+    if (building) {
+      const spin = el('span', 'sb-spin');
+      spin.setAttribute('aria-hidden', 'true');
+      said.append(spin, at === -1 ? 'Building' : STAGES[at].label);
+    } else {
+      said.textContent = read.args
+        ? `${count(read.args.participants, 'participant')} · ${count(read.args.sites, 'site')} · ${count(read.args.months, 'month')}`
+        : 'Something in the form needs a change.';
     }
     const run = button(
       'sb-primary',
-      s.phase === 'building' ? 'Building…' : 'Build the study',
+      building ? 'Building…' : 'Build the study',
       () => build(),
       'build'
     );
-    run.disabled = s.phase === 'building';
-    side.append(run);
-    const keepers = el('div', 'sb-row');
+    run.disabled = building;
+    bar.append(said, run);
+    dock.append(bar);
+    side.append(dock);
+
+    if (!builder.started()) side.append(el('p', 'sb-note', downloadsSaid()));
+
+    const keeping = el('div', 'sb-keep');
     const withConfig = (then) => () => {
       try {
         then(configOf(current()));
@@ -759,11 +948,12 @@ export function builderScreen(app) {
         draw();
       }
     };
+    const keepers = el('div', 'sb-row');
     if (shelf && shelf.available) {
       keepers.append(
         button(
-          '',
-          'Save settings',
+          'sb-quiet',
+          'Save in this browser',
           withConfig((config) => keep(config, 'These settings')),
           'save-settings'
         )
@@ -771,8 +961,8 @@ export function builderScreen(app) {
     }
     keepers.append(
       button(
-        '',
-        'Settings file',
+        'sb-quiet',
+        'Download',
         withConfig((config) =>
           save(
             `${config.name}.settings.json`,
@@ -783,19 +973,86 @@ export function builderScreen(app) {
         'download-settings'
       )
     );
-    side.append(keepers);
+    keeping.append(el('span', 'sb-label', 'Keep these settings'), keepers);
+    side.append(keeping);
     if (s.study) {
       side.append(button('sb-link', `Back to ${s.study.id}`, () => go('study'), 'to-study'));
     }
     side.append(
       el(
         'p',
-        'sb-soft',
+        'sb-soft sb-foot',
         `Every row is synthetic. Phase and area shape the results a little. ${profileSaid(s.form.phase, s.form.area)}`
       )
     );
-    page.append(main, side);
-    return page;
+    return side;
+  }
+
+  /** The Protocol row's setting: the protocol's name, arms and visits. */
+  function protocolNow(protocol) {
+    return [
+      protocol.name,
+      protocol.arms.length ? count(protocol.arms.length, 'arm') : '',
+      count(protocol.visits.length, 'visit')
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  }
+
+  /** The Schedule row's setting: how many visits, and how many activities are at them. */
+  function scheduleNow(protocol) {
+    const at = new Set(Object.values(protocol.schedule).flat());
+    const activities = protocol.activities.filter((activity) => at.has(activity.id)).length;
+    return `${count(protocol.visits.length, 'visit')} · ${activities} ${activities === 1 ? 'activity' : 'activities'}`;
+  }
+
+  /** The Layers row's setting: the layers built, in the order they are drawn. */
+  function layersNow(included) {
+    const label = (key) => LAYERS.find((one) => one.id === key).label;
+    const main = ['raw', 'raw.rbqm', 'adam', 'analysis', 'reporting'].filter(
+      (key) => key === 'raw' || included.has(key)
+    );
+    const said = main.map(label).join(', ');
+    if (included.has('adam.admiral')) return `${said} · with SDTM and ADaM by admiral`;
+    if (included.has('sdtm')) return `${said} · with SDTM`;
+    return said;
+  }
+
+  /** The Assumptions row's setting: who leaves early, and drug-type adverse events. */
+  function assumptionsNow() {
+    const arms = s.form.protocol ? s.form.protocol.arms : undefined;
+    const read = readAssumptions(s.form.assumptions || {}, arms ? { arms } : {});
+    if (!read.assumptions) return 'Needs a change before a build';
+    const { dropout, dropoutByArm, eventRatio } = read.assumptions;
+    const leave = Object.keys(dropoutByArm).length
+      ? 'Who leaves early is set by arm'
+      : !dropout
+        ? 'Nobody leaves early'
+        : dropout < 0.01
+          ? 'Fewer than 1 in 100 leave early'
+          : `About ${Math.round(dropout * 100)} in 100 leave early`;
+    return `${leave} · drug-type adverse events ${eventRatio} times placebo`;
+  }
+
+  /** The Run settings row's setting: outliers, snapshots and seed. */
+  function runNow() {
+    const outliers = { few: 'Few outliers', typical: 'Typical outliers', many: 'Many outliers' }[
+      s.form.outliers
+    ];
+    const snapshots = { last: 'last snapshot only', all: 'every monthly snapshot' }[
+      s.form.snapshots
+    ];
+    const given =
+      s.form.seed === null || s.form.seed === undefined ? '' : String(s.form.seed).trim();
+    const seed =
+      given === ''
+        ? 'seed chosen for you'
+        : /^\d+$/.test(given) && Number(given) <= 2147483647
+          ? `seed ${Number(given)}`
+          : 'the seed needs a change';
+    return [outliers || 'Outliers not chosen', snapshots || 'snapshots not chosen', seed].join(
+      ' · '
+    );
   }
 
   return describe();

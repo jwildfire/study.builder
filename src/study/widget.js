@@ -21,6 +21,7 @@ import { studyScreen } from './screen.js';
  * @param {(at: Object) => void} [options.onView] Called as the reader moves between views and tables.
  * @param {boolean} [options.operations] `false` to leave out the RBQM and Safety views, for a page that has charts of its own for them; One participant then stands alone.
  * @param {(name: string, bytes: Uint8Array|string, type: string) => void} [options.save] Something else to save a file with.
+ * @param {(box: Element, study: Object) => void} [options.overviewTop] Draws something of the page's own at the top of the Overview, such as a summary from another app. The page owns what it draws.
  * @returns {{study: Function, state: Function, destroy: Function}} The handle.
  */
 export function mountStudy(target, options = {}) {
@@ -30,7 +31,8 @@ export function mountStudy(target, options = {}) {
     viewing: opening = null,
     onView = null,
     operations = true,
-    save = saveFile
+    save = saveFile,
+    overviewTop = null
   } = options;
   if (!study) throw new Error('study.builder: mountStudy needs a study.');
   const root = typeof target === 'string' ? document.querySelector(target) : target;
@@ -51,6 +53,7 @@ export function mountStudy(target, options = {}) {
     operations,
     theme,
     save,
+    overviewTop,
     viewing,
     onChange: (at) => {
       viewing = at;
