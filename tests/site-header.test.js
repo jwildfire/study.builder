@@ -31,11 +31,12 @@ describe('the site header', () => {
       const doc = new DOMParser().parseFromString(html, 'text/html');
       const header = doc.querySelector('.site-head');
       expect(header).not.toBeNull();
-      const links = [...header.querySelectorAll('a')].filter(
-        (link) => link.getAttribute('href') === REPO
+      const links = [...header.querySelectorAll('a')].filter((link) =>
+        (link.getAttribute('href') || '').startsWith(REPO)
       );
       expect(links).toHaveLength(1);
       const [link] = links;
+      expect(link.getAttribute('href')).toBe(REPO);
       expect(link.querySelector('svg')).not.toBeNull();
       expect(link.querySelector('use').getAttribute('href')).toBe('./icons.svg#github');
       expect(link.getAttribute('aria-label')).toBe('study.builder on GitHub');

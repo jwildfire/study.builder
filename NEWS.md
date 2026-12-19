@@ -1,10 +1,10 @@
 # study.builder v0.9.1
 
-The header's link to the repository is now a GitHub icon at the right end of the header on every page. Its accessible name is "study.builder on GitHub".
+The header's link to the repository is now a GitHub icon at the right end of the header on every page that has one. Its accessible name is "study.builder on GitHub".
 
 ## What's new
 
-- **A GitHub icon in the header.** It replaces the text link, sits at the right end of the header on every page, and takes the page's light or dark colors.
+- **A GitHub icon in the header.** It replaces the text link, sits at the right end of the header on every page that has one, and takes the page's light or dark colors.
 - **Nothing else changed.** The data, the R code, the modules and the saved studies are as in v0.9.0.
 
 ## Tests
