@@ -179,6 +179,21 @@ main > header::after {
   width: 1.125rem;
   height: 1.125rem;
 }
+/* The repository link: the GitHub mark, last in the menu and so at the right
+   end of the header. The left margin keeps it at the right end when the menu
+   wraps on a phone. The link is a 2rem square so the mark is easy to hit. */
+.site-nav a.site-repo {
+  justify-content: center;
+  margin-left: auto;
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: 0.375rem;
+}
+.site-nav .repo-icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
 
 /* The three modules' icons, one definition each in icons.svg: a small hex in
    the module's own hue, with a glyph inside in the color of the words beside
