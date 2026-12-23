@@ -68,6 +68,17 @@ describe('the studies feed', () => {
     }
   });
 
+  it('gives no two studies the same name, so a list tells them apart', () => {
+    const names = FEED.studies.map((entry) => entry.name);
+    expect(names.filter((name, at) => names.indexOf(name) !== at)).toEqual([]);
+    // The two files of CDISC's pilot have one title: each says which file it is from.
+    const pilot = (id) => FEED.studies.find((entry) => entry.id === id).name;
+    expect(pilot('protocol:cdisc-pilot')).toMatch(/, from CDISC_Pilot_Study\.json\)$/);
+    expect(pilot('protocol:cdisc-pilot-devices')).toMatch(/, from devices\.json\)$/);
+    // One that shares its title with no other is named as before.
+    expect(pilot('protocol:observational')).not.toMatch(/, from /);
+  });
+
   it('reads back with each file’s address made whole, and leaves out what is not whole', () => {
     const entries = readStudies(FEED, 'https://example.org/sb/studies/index.json');
     expect(entries).toHaveLength(FEED.studies.length);
