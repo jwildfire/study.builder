@@ -17,7 +17,7 @@ import {
   WORKFLOW_HELPERS
 } from './files.js';
 import { metadataOf } from './metadata.js';
-import { readProtocol } from './protocol.js';
+import { protocolSent, readProtocol } from './protocol.js';
 import { manifestOf } from './manifest.js';
 
 /** The packages R installs: the ones gsm.datasim's code calls, and three of gsm's own. */
@@ -158,6 +158,8 @@ export function createBuilder({
           ...(read.args.layers.includes('analysis') ? { kri: KRI, qtl: QTL } : {}),
           ...(read.args.layers.includes('reporting') ? { reporting: REPORTING } : {}),
           ...read.args,
+          // Of a protocol, R is sent what a build follows, as before it held more.
+          ...(read.args.protocol ? { protocol: protocolSent(read.args.protocol) } : {}),
           // Raw is always named: an empty list does not cross to R.
           layers: ['raw', ...read.args.layers]
         }

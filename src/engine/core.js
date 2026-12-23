@@ -7,7 +7,7 @@
 // into the study table as chosen, and shape the study results a little:
 // gsm.datasim's study profile (`PROFILE_SAID` says what each changes).
 
-import { planOf, readProtocol } from './protocol.js';
+import { armNames, planOf, readProtocol } from './protocol.js';
 
 const isRecord = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const isText = (value) => typeof value === 'string' && value.trim() !== '';
@@ -459,7 +459,7 @@ export function readSettings(settings = {}) {
   let assumed = null;
   if (given.assumptions !== null && given.assumptions !== undefined) {
     const read = readAssumptions(given.assumptions, {
-      arms: protocol ? protocol.arms : DEFAULT_ARMS,
+      arms: protocol ? armNames(protocol.arms) : DEFAULT_ARMS,
       // The share that leaves has left by the last planned visit, or the study's end.
       day: protocol
         ? Math.max(2, ...protocol.visits.map((visit) => visit.day))
@@ -505,10 +505,11 @@ export const ASSUMED = Object.freeze({ dropout: 0, eventRatio: 1.5 });
 /**
  * Read what the simulator is to assume and write it back whole, or say what is wrong with it.
  * @param {Object} given `dropout` (the share of enrolled participants who leave early, 0 to 0.9), `dropoutByArm` (a share for any arm that differs, by arm name) and `eventRatio` (how many times as common an adverse event typical of a study drug is on an active arm as on placebo, above 0 to 5).
- * @param {{arms: string[], day: number}} study The study's arms, and the study day by which the share has left.
+ * @param {{arms: string[], day: number}} study The study's arms, as a protocol holds them, and the study day by which the share has left.
  * @returns {{problems: string[], assumptions: ?Object, sent: ?Object}} The problems; the assumptions with every field filled in; and what R is sent, null when they are the simulator's own.
  */
-export function readAssumptions(given, { arms = DEFAULT_ARMS, day = 180 } = {}) {
+export function readAssumptions(given, { arms: armsGiven = DEFAULT_ARMS, day = 180 } = {}) {
+  const arms = armNames(armsGiven);
   const problems = [];
   if (!isRecord(given)) {
     return { problems: ['The assumptions cannot be read.'], assumptions: null, sent: null };
@@ -569,7 +570,8 @@ const finite = (value) => {
 
 /** The arm the others are compared with: the first named placebo or control, or the first. */
 export function referenceArm(arms) {
-  return arms.find((arm) => /placebo|control/i.test(arm)) || arms[0] || '';
+  const names = armNames(arms);
+  return names.find((arm) => /placebo|control/i.test(arm)) || names[0] || '';
 }
 
 /**
@@ -609,7 +611,7 @@ export function readEfficacy(given, protocol) {
   }
   const reference = referenceArm(protocol.arms);
   const effects = {};
-  for (const arm of protocol.arms.filter((one) => one !== reference)) {
+  for (const arm of armNames(protocol.arms).filter((one) => one !== reference)) {
     const said = isRecord(given.effects) ? given.effects[arm] : undefined;
     const value = said === undefined ? 0 : finite(said);
     if (value === null) problems.push(`The difference for ${arm} must be a number.`);

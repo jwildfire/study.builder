@@ -211,10 +211,33 @@ study.protocol.visits; // the schedule the build followed
 ```
 
 - **What is read.** The first design's main timeline: each visit's name, epoch, study day and window; the activities; which activity is at which visit; and what an activity collects, where the protocol lists it. Also the phase, planned participants, arms and indication.
+- **What is read to be shown.** The official title, or else the public one, or else the first; the acronym and the short title; the therapeutic area in the file's own words (often a disease, and mapped to nothing); the investigational product's name; the planned age; and the eligibility criteria as plain text, inclusion and exclusion apart. A criterion's references to other parts of the file are filled in, and one that cannot be is named in square brackets. A table's row is a line with bars between its cells, and a power stays apart from its number (10⁹, or `10^x` where Unicode has no raised character). An image is its alternative text or `[image]`. Struck-out text (by its element or its styling), comments and elements a page shows no text of are left out, with a space where they stood and a count in the notes; what is not markup beyond doubt stays as typed. A protocol that lacks one of these has no field for it.
+- **What is not read.** `protocol.notes` says it in sentences, and the study's Design view lists them: other timelines and designs, decision points, cohorts, doses, devices, procedures, sites, amendments and so on, each with how many there are.
+- **How much is read.** A text is kept up to 10,000 characters, a kind of criterion up to 1,000, and at most 10 million characters are read for markup in a file's titles, its eligibility criteria and what they refer to, however often the file points at them. What a limit leaves out is in `protocol.notes`.
+- **An arm** is a name, or `{ name, weight }` where a person adds the randomization ratio: no USDM file holds one. Weights are kept and shown, and not simulated yet. `StudyBuilder.armNames(protocol.arms)` gives the names of either form.
+- **The format** is written down in `protocols/protocol.schema.json`, with a minimal and a full example, both made up, in `protocols/examples/`. `npm run protocols:check` holds the reader and the files to it.
 - **What a build does with it.** Visits, vital signs and labs follow the schedule. An activity stands for a domain by its name (`ACTIVITY_DOMAINS`); a page may set `activity.domain` itself.
-- **What it does not do yet.** Branching and sub-timelines, eligibility, and endpoints other than one efficacy score are kept and shown, and simulate nothing. Arms are simulated. FHIR is not read, and a protocol is not written back as USDM.
+- **What it does not do yet.** Sub-timelines and branching are not read. Eligibility, the planned age and endpoints other than one efficacy score are kept and shown, and simulate nothing. Arms are simulated. FHIR is not read, and a protocol is not written back as USDM.
 - **Why USDM.** ICH M11's technical specification leaves the schedule of activities as a table, text or image. CDISC's USDM is the model that carries it as data.
 - **The example.** `vendor/cdisc-ddf-ra/` holds CDISC's pilot study as a USDM file, from [DDF-RA](https://github.com/cdisc-org/DDF-RA) under CC-BY-4.0, with its record. `npm run protocols` reads it into `protocols/cdisc-pilot.protocol.json`.
+
+### The hosted protocols and studies wait for a rebuild
+
+The five files in `protocols/`, the studies built on them and the two presets on the CDISC pilot protocol are as v0.10.0 made them. Each hosted study holds the protocol it was built on, so a protocol file is not changed without its study. Until they are rebuilt:
+
+- the five files have the first title of each CDISC file ("LZZT"), and no `acronym`, `short_title`, `therapeutic_area`, `product`, `age` or `eligibility`, and the shorter `notes`;
+- `npm run protocols:check` lets them differ from the reader in those fields alone, and says so.
+
+The rebuild that brings gsm's full set of metrics to the hosted studies brings these too, in one step:
+
+```sh
+npm run protocols && npm run protocols:build && npm run presets && npm run studies
+```
+
+- **What changes in a hosted study by it.** The protocol among its settings: `title`, `notes` and the six new fields. No table changes for it: R is not sent the new fields and reads neither the title nor the notes, so any change in a study's key is the metrics' alone.
+- **What changes in the lists.** The titles and notes in `protocols/index.json`; and in the studies feed each protocol's `name`, which starts with its title, with the checksums and sizes of its files.
+- **To do in the same step, before the command: the objectives and endpoints.** They are still read in an older way that drops whatever stands between a `<` and the next `>`. Reading them with `plainText` (`src/engine/plain.js`), as the eligibility criteria are, changes two of the five protocol files, so it waits for the same rebuild. It repairs two texts: the safety endpoint of the Alexion protocol, five list items that now run together in one line without a mark between them; and the second objective of the observational example, which now ends "over the age of" and loses the reference `min_age` after it. `designOf` in `src/engine/protocol.js` must then keep a `<` too, and the schema's word on it in `design` goes.
+- **Then** take `HELD` out of `scripts/protocols.mjs`, and say in its `CHANGES` that the titles, product, age and eligibility criteria are kept too.
 
 ## How it is put together
 
