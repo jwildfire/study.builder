@@ -65,6 +65,10 @@ A layer made from another brings it: reporting brings analysis, and analysis bri
   - Study: `qtl0001` (ineligibility) and `qtl0002` (leaving the study), gsm.qtl's two quality tolerance limits.
   - `kri0013` needs PK, `kri0014` and `qtl0001` need eligibility and protocol deviations, `kri0015` and `pat0015` need deaths. None of those but deviations is on by default.
   - A reader of Results or Metrics that wants sites alone filters on `GroupLevel`: `Site`. The study view's Operations section shows the first twelve site metrics.
+  - A study with eligibility and protocol deviations has the Raw.RBQM table `Mapped_EXCLUSION`, which `kri0014`, `cou0014` and `qtl0001` read.
+  - Metrics has a row for every metric that ran, and up to five columns the new metrics bring, before `MetricID`: `ScoreCol`, `WindowDays`, `Priority`, `nPropRate` and `nNumDeviations`.
+  - A country's normal-approximation score can be no larger than the square root of the number of countries. With three countries or fewer it never reaches 2, so no country gets an upper flag on those metrics.
+  - The site risk score covers the site metrics that ran in that study and carry weights. It is empty when none carry weights.
 
 ## Metadata
 

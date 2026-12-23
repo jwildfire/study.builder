@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { DOMAINS } from '../src/engine/core.js';
 import { startR } from './r-node.mjs';
 import { firstRows } from '../src/shared/csv.js';
+import { presetDrift } from './preset-drift.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const failures = [];
@@ -998,23 +999,17 @@ const metricsChanged = rebuilt.layers
   .tables.filter((table) => /^kri/.test(table.id) && !sameText('analysis', table.id))
   .map((table) => table.id);
 check('so every site metric is as it was', metricsChanged.length === 0, metricsChanged.join(' '));
-// A hosted study kept from before a metric was added has every table it had. What is new is tables
-// beside them, rows after theirs in Results and Bounds, and rows and columns in Metrics.
-const moved = kept.layers.flatMap((layer) =>
-  layer.tables
-    .filter((table) => {
-      const now = (rebuilt.table(layer.id, table.id) || {}).text || '';
-      if (table.table === 'Reporting_Metrics') return !now;
-      return ['Reporting_Results', 'Reporting_Bounds'].includes(table.table)
-        ? !now.startsWith(table.text)
-        : now !== table.text;
-    })
-    .map((table) => `${layer.id}/${table.id}`)
-);
+// The hosted study is the one its settings build: the same key. Until the hosted presets are
+// rebuilt with the metrics added since, a study kept from before them passes if, in every
+// snapshot, it has every table it had, as it was, beside only the tables those metrics make;
+// Results and Bounds have its rows first, as they were; and Metrics has its rows and columns,
+// as they were, with rows and only the columns those metrics bring added (preset-drift.mjs).
+// This allowance is temporary: once `npm run presets` keeps them, the keys agree again.
+const drift = presetDrift(kept, rebuilt, hosted.key);
 check(
   `the hosted preset ${hosted.id} is the study its settings build, but for metrics added since`,
-  kept.manifest.key === hosted.key && moved.length === 0,
-  moved.join(' ')
+  kept.manifest.key === hosted.key && drift.length === 0,
+  drift.join('; ')
 );
 if (rebuilt.manifest.key !== hosted.key) {
   console.log(
