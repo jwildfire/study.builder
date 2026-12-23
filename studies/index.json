@@ -2132,7 +2132,7 @@
     {
       "id": "protocol:cdisc-pilot",
       "kind": "protocol",
-      "name": "Safety and Efficacy of the Xanomeline Transdermal Therapeutic System (TTS) in Patients with Mild to Moderate Alzheimer's Disease (CDISC PILOT - LZZT)",
+      "name": "Safety and Efficacy of the Xanomeline Transdermal Therapeutic System (TTS) in Patients with Mild to Moderate Alzheimer's Disease (CDISC PILOT - LZZT, from CDISC_Pilot_Study.json)",
       "about": "30 activities scheduled, 6 simulated. From CDISC DDF-RA, CDISC_Pilot_Study.json. Its saved study, SIM-CDISC-PILOT-LZZT, is simulated: 120 participants at 12 sites.",
       "facts": {
         "phase": "P2",
@@ -2160,7 +2160,7 @@
     {
       "id": "protocol:cdisc-pilot-devices",
       "kind": "protocol",
-      "name": "Safety and Efficacy of the Xanomeline Transdermal Therapeutic System (TTS) in Patients with Mild to Moderate Alzheimer's Disease (CDISC PILOT - LZZT)",
+      "name": "Safety and Efficacy of the Xanomeline Transdermal Therapeutic System (TTS) in Patients with Mild to Moderate Alzheimer's Disease (CDISC PILOT - LZZT, from devices.json)",
       "about": "30 activities scheduled, 6 simulated. From CDISC DDF-RA, devices.json. Its saved study, SIM-LZZT-DEVICES, is simulated: 120 participants at 12 sites.",
       "facts": {
         "phase": "P2",
