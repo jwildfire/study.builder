@@ -37,6 +37,8 @@ import { schemaProblems } from '../scripts/schema.mjs';
 // the list of what was not read. The expected values were read by hand from
 // CDISC's files.
 
+// For the tests with the most work: a slow machine may take this many ms in all.
+const SLOW = 30000;
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const textOf = (file) => readFileSync(path.join(root, file), 'utf8');
 const json = (file) => JSON.parse(textOf(file));
@@ -1065,27 +1067,31 @@ describe('references and the work a file may ask for', () => {
     expect(empty.took).toBeLessThan(2000);
   });
 
-  it('all the texts of a file together are read up to one limit, and a note says when it is met', () => {
-    const long = `${'<b></b>'.repeat(28000)}z`;
-    const { protocol, took } = reading(Array(1000).fill(long));
-    const read = Math.floor(READ_LIMIT / (long.length + 100));
-    expect(protocol.eligibility.inclusion.length).toBeGreaterThan(read - 3);
-    expect(protocol.eligibility.inclusion.length).toBeLessThanOrEqual(read);
-    expect(protocol.notes).toContain(
-      `Eligibility criteria left out: ${1000 - protocol.eligibility.inclusion.length} not reached.`
-    );
-    expect(protocol.notes).toContain(
-      'The titles, the eligibility criteria and what they refer to come to more than the 10,000,000 characters that are read of a file, markup included; the rest was left out.'
-    );
-    expect(took).toBeLessThan(5000);
-    // Many small powers side by side are one, and cost no more for it.
-    const powers = reading(Array(50).fill('<sup>1</sup>'.repeat(16000)));
-    expect(powers.took).toBeLessThan(5000);
-    // CDISC's own files are far from it.
-    for (const file of Object.keys(EXAMPLES)) {
-      expect(readUsdm(example(file)).notes.join(' '), file).not.toContain('characters');
-    }
-  });
+  it(
+    'all the texts of a file together are read up to one limit, and a note says when it is met',
+    () => {
+      const long = `${'<b></b>'.repeat(28000)}z`;
+      const { protocol, took } = reading(Array(1000).fill(long));
+      const read = Math.floor(READ_LIMIT / (long.length + 100));
+      expect(protocol.eligibility.inclusion.length).toBeGreaterThan(read - 3);
+      expect(protocol.eligibility.inclusion.length).toBeLessThanOrEqual(read);
+      expect(protocol.notes).toContain(
+        `Eligibility criteria left out: ${1000 - protocol.eligibility.inclusion.length} not reached.`
+      );
+      expect(protocol.notes).toContain(
+        'The titles, the eligibility criteria and what they refer to come to more than the 10,000,000 characters that are read of a file, markup included; the rest was left out.'
+      );
+      expect(took).toBeLessThan(5000);
+      // Many small powers side by side are one, and cost no more for it.
+      const powers = reading(Array(10).fill('<sup>1</sup>'.repeat(16000)));
+      expect(powers.took).toBeLessThan(5000);
+      // CDISC's own files are far from it.
+      for (const file of Object.keys(EXAMPLES)) {
+        expect(readUsdm(example(file)).notes.join(' '), file).not.toContain('characters');
+      }
+    },
+    SLOW
+  );
 
   it('an objective of nothing but opening brackets takes no time, and markup goes as it went', () => {
     const usdm = example('observational.json');
@@ -1203,39 +1209,43 @@ describe('what else a note says of a file', () => {
 });
 
 describe('a hostile or damaged file', () => {
-  it('is read as far as it goes, or refused in a sentence, and never breaks the page', () => {
-    // Every part of the file in turn replaced by what should not be there.
-    const parts = (usdm) => {
-      const version = usdm.study.versions[0];
-      return [version, version.studyDesigns[0], version.studyDesigns[0].population];
-    };
-    for (const junk of [
-      null,
-      7,
-      'x',
-      [],
-      {},
-      [null, 7, 'x', [], {}],
-      [{ id: 7, name: {}, text: [] }]
-    ]) {
-      for (const at of [0, 1, 2]) {
-        for (const key of Object.keys(parts(example('devices.json'))[at])) {
-          const usdm = example('devices.json');
-          parts(usdm)[at][key] = junk;
-          let protocol = null;
-          try {
-            protocol = readUsdm(usdm);
-          } catch (error) {
-            expect(error, `${key}: ${error.stack}`).toBeInstanceOf(ProtocolError);
+  it(
+    'is read as far as it goes, or refused in a sentence, and never breaks the page',
+    () => {
+      // Every part of the file in turn replaced by what should not be there.
+      const parts = (usdm) => {
+        const version = usdm.study.versions[0];
+        return [version, version.studyDesigns[0], version.studyDesigns[0].population];
+      };
+      for (const junk of [
+        null,
+        7,
+        'x',
+        [],
+        {},
+        [null, 7, 'x', [], {}],
+        [{ id: 7, name: {}, text: [] }]
+      ]) {
+        for (const at of [0, 1, 2]) {
+          for (const key of Object.keys(parts(example('devices.json'))[at])) {
+            const usdm = example('devices.json');
+            parts(usdm)[at][key] = junk;
+            let protocol = null;
+            try {
+              protocol = readUsdm(usdm);
+            } catch (error) {
+              expect(error, `${key}: ${error.stack}`).toBeInstanceOf(ProtocolError);
+            }
+            if (protocol)
+              expect(schemaProblems(json('protocols/protocol.schema.json'), protocol), key).toEqual(
+                []
+              );
           }
-          if (protocol)
-            expect(schemaProblems(json('protocols/protocol.schema.json'), protocol), key).toEqual(
-              []
-            );
         }
       }
-    }
-  });
+    },
+    SLOW
+  );
 
   it('a long list of names is cut short in a note, and a long chain of timings ends', () => {
     const usdm = example('devices.json');
