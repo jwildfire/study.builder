@@ -14,7 +14,6 @@ import { fileURLToPath } from 'node:url';
 import { DOMAINS } from '../src/engine/core.js';
 import { startR } from './r-node.mjs';
 import { firstRows } from '../src/shared/csv.js';
-import { presetDrift } from './preset-drift.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const failures = [];
@@ -999,23 +998,12 @@ const metricsChanged = rebuilt.layers
   .tables.filter((table) => /^kri/.test(table.id) && !sameText('analysis', table.id))
   .map((table) => table.id);
 check('so every site metric is as it was', metricsChanged.length === 0, metricsChanged.join(' '));
-// The hosted study is the one its settings build: the same key. Until the hosted presets are
-// rebuilt with the metrics added since, a study kept from before them passes if, in every
-// snapshot, it has every table it had, as it was, beside only the tables those metrics make;
-// Results and Bounds have its rows first, as they were; and Metrics has its rows and columns,
-// as they were, with rows and only the columns those metrics bring added (preset-drift.mjs).
-// This allowance is temporary: once `npm run presets` keeps them, the keys agree again.
-const drift = presetDrift(kept, rebuilt, hosted.key);
+// The hosted study is the one its settings build: the same key.
 check(
-  `the hosted preset ${hosted.id} is the study its settings build, but for metrics added since`,
-  kept.manifest.key === hosted.key && drift.length === 0,
-  drift.join('; ')
+  `the hosted preset ${hosted.id} is the study its settings build`,
+  kept.manifest.key === hosted.key && rebuilt.manifest.key === hosted.key,
+  `its key is now ${rebuilt.manifest.key}: \`npm run presets\` keeps it.`
 );
-if (rebuilt.manifest.key !== hosted.key) {
-  console.log(
-    `  its key is now ${rebuilt.manifest.key}: \`npm run presets\` keeps it with every metric.`
-  );
-}
 
 close();
 if (failures.length) {

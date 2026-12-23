@@ -11,15 +11,10 @@
 //   npm run protocols:check    the copies match their record, and the
 //                              protocols are what the reader makes of them now
 //
-// The five protocols are held: they stay as the reader made them before it read
-// the official title, the product, the eligibility criteria and the other facts
-// in HELD. Each has a study kept beside it, which holds the protocol it was
+// Each protocol has a study kept beside it, which holds the protocol it was
 // built on, so a protocol is written again together with its study:
 //
 //   npm run protocols && npm run protocols:build && npm run presets && npm run studies
-//
-// Until then the check lets a file differ from the reader in those facts alone,
-// and says so. No build follows any of them. HELD goes when they are rebuilt.
 
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -44,32 +39,9 @@ const MADE = [
 
 /** What was done to CDISC's file to make a protocol here: CC-BY asks that changes are said. */
 const CHANGES =
-  'Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names.';
-/** What the held files may lack or say as they did: see above. */
-const HELD = [
-  'title',
-  'acronym',
-  'short_title',
-  'therapeutic_area',
-  'product',
-  'age',
-  'eligibility',
-  'notes'
-];
-/** Whether a kept file is an earlier reading of the same protocol, apart in nothing but HELD. */
-function earlierOf(kept, made, titles) {
-  const rest = (protocol) =>
-    JSON.stringify(Object.entries(protocol).filter(([key]) => !HELD.includes(key)));
-  return (
-    rest(kept) === rest(made) &&
-    titles.includes(kept.title) &&
-    (kept.notes || []).every((note) => made.notes.includes(note)) &&
-    HELD.filter((key) => key !== 'title' && key !== 'notes').every((key) => !(key in kept))
-  );
-}
+  'Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities) and what it shows (the titles, the product, the planned age and the eligibility criteria). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names.';
 const schema = JSON.parse(readFileSync(path.join(root, 'protocols/protocol.schema.json'), 'utf8'));
 const problems = [];
-let held = 0;
 for (const entry of record.files) {
   const sum = createHash('sha256')
     .update(readFileSync(path.join(root, folder, entry.file)))
@@ -80,7 +52,7 @@ const checking = process.argv.includes('--check');
 const listed = [];
 for (const { from, to } of MADE) {
   const usdm = JSON.parse(readFileSync(path.join(root, folder, from), 'utf8'));
-  let protocol = readUsdm(usdm);
+  const protocol = readUsdm(usdm);
   // Where it came from, for whoever opens the file.
   protocol.source = {
     ...protocol.source,
@@ -104,18 +76,7 @@ for (const { from, to } of MADE) {
     } catch {
       // Not written yet.
     }
-    if (current !== text) {
-      const kept = current ? JSON.parse(current) : {};
-      const titles = usdm.study.versions[0].titles.map((title) => title.text);
-      if (earlierOf(kept, protocol, titles)) {
-        // The list below is of what is kept.
-        protocol = kept;
-        held += 1;
-        for (const problem of schemaProblems(schema, kept)) {
-          problems.push(`${to} is not what the schema says: ${problem}`);
-        }
-      } else problems.push(`${to} is out of date: run \`npm run protocols\`.`);
-    }
+    if (current !== text) problems.push(`${to} is out of date: run \`npm run protocols\`.`);
   }
   const plan = planOf(protocol);
   const at = new Set(Object.values(protocol.schedule).flat());
@@ -182,9 +143,4 @@ if (checking) {
   console.log(
     '✓ protocols/ is what the reader makes of the copied examples, and what the schema says.'
   );
-  if (held) {
-    console.log(
-      `  ${held} are held as they were first read, with their studies: they lack ${HELD.filter((key) => key !== 'title' && key !== 'notes').join(', ')} and the longer notes, and may have another of the file’s titles.`
-    );
-  }
 }

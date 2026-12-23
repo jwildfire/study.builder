@@ -28,9 +28,9 @@
       },
       "build": {
         "url": "../presets/phase1-small.study.json.gz",
-        "sha256": "e37c8d3741b2ac9de68b5c0647d4a9f8bac447ca344f3bc169631eb98a90ee31",
-        "bytes": 1163283,
-        "key": "sha256:45b7142bb06f5fee9d81a90e1b34668a87653a29ba13eeedc08f1d2af2838dca"
+        "sha256": "a11a66a9da8594e94599088e0cb26159f670bf13c1d0b13ddd209b742c9dec3d",
+        "bytes": 1348167,
+        "key": "sha256:ee02f26a8d3c3e42bb3e5042b4d96d1951c365399079303aaae59f3cce45e8b6"
       }
     },
     {
@@ -59,9 +59,9 @@
       },
       "build": {
         "url": "../presets/phase2-oncology.study.json.gz",
-        "sha256": "d83bc677869c2af85f6e9092a5b57f6d2fbe6a804069122c3cc40764f0cee8b6",
-        "bytes": 1346818,
-        "key": "sha256:001a419ded7a107c6f2ee8b932fb70578550b5830f67a134e0321f4682f488e9"
+        "sha256": "46b9d52dd355af714d954f6d1c4e0d64d401a6fbef0441a6e591bcf3871834a2",
+        "bytes": 1534996,
+        "key": "sha256:6a37576923e9d6cb3a8078435c73cb9126e999c31532f7d0c2fbe5e775e1ce0a"
       }
     },
     {
@@ -92,9 +92,9 @@
       },
       "build": {
         "url": "../presets/phase2-many-outliers.study.json.gz",
-        "sha256": "3a6eaef2c42f31573109f494bed2c8cac696b70841969fa16378f805705310a6",
-        "bytes": 8067827,
-        "key": "sha256:a0eb2e7ffa88d0f639bcdd8036b51e536adbc5d069592c91d775d56741f6002b"
+        "sha256": "fb2b263753a6a5dfae787cbe8e40884a0043a03f8858cf17d527bd41e3a8ecdc",
+        "bytes": 9518538,
+        "key": "sha256:7acdf093e34fff7858e04c5026e0635c06e6cadcdacccf5244aa324126fea91e"
       }
     },
     {
@@ -123,9 +123,9 @@
       },
       "build": {
         "url": "../presets/phase3-large.study.json.gz",
-        "sha256": "eb7ee29ab8e1196698a88792cddb81fba19ff7bcbed82988cabbeb52b3aadc79",
-        "bytes": 4322731,
-        "key": "sha256:896e1396a2759084183fa1eb39609bab5333b07cb746f630ee700745b9ab2205"
+        "sha256": "4d6c8913ab941148780e212ac18c9a59f3d2ff74c5561795ceee16da0f591bde",
+        "bytes": 4523464,
+        "key": "sha256:db7810c5d11c6016d70f8d44ff887ee1c5c93df35912d8209f63139262740ae8"
       }
     },
     {
@@ -184,7 +184,9 @@
         "protocol": {
           "format": "study.builder/protocol/1",
           "name": "CDISC PILOT - LZZT",
-          "title": "LZZT",
+          "title": "Safety and Efficacy of the Xanomeline Transdermal Therapeutic System (TTS) in Patients with Mild to Moderate Alzheimer's Disease",
+          "acronym": "LZZT",
+          "short_title": "Xanomeline (LY246708)",
           "source": {
             "kind": "usdm",
             "version": "4.0.0",
@@ -196,11 +198,18 @@
             "license": "CC-BY-4.0",
             "license_url": "https://creativecommons.org/licenses/by/4.0/",
             "attribution": "Content based on DDF-RA (GitHub), https://github.com/cdisc-org/DDF-RA, used under the CC-BY-4.0 licence.",
-            "changes": "Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
+            "changes": "Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities) and what it shows (the titles, the product, the planned age and the eligibility criteria). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
           },
           "phase": "P2",
           "indication": "Alzheimer's disease",
+          "therapeutic_area": "Mild to Moderate Alzheimer's Disease",
+          "product": "Xinomiline",
           "participants": 300,
+          "age": {
+            "min": 50,
+            "max": 100,
+            "unit": "Year"
+          },
           "arms": [
             "Placebo",
             "Xanomeline Low Dose",
@@ -1064,17 +1073,58 @@
               ]
             }
           },
+          "eligibility": {
+            "inclusion": [
+              "Males and postmenopausal females at least 50 years of age.",
+              "Patients with Probable Mild to Moderate Alzheimer's Disease as defined by National Institute of Neurological and Communicative Disorders and Stroke (NINCDS) and the Alzheimer's Disease and Related Disorders Association (ADRDA) guidelines (Attachment LZZT.7).",
+              "MMSE score of 10 to 23.",
+              "Hachinski Ischemic Scale score of ≤4 (Attachment LZZT.8).",
+              "CNS imaging (CT scan or MRI of brain) compatible with AD within past 1 year.\nThe following findings are incompatible with AD:\n- Large vessel strokes\n  - Any definite area of encephalomalacia consistent with ischemic necrosis in any cerebral artery territory.\n  - Large, confluent areas of encephalomalacia in parieto-occipital or frontal regions consistent with watershed infarcts.\n    The above are exclusionary. Exceptions are made for small areas of cortical asymmetry which may represent a small cortical stroke or a focal area of atrophy provided there is no abnormal signal intensity in the immediately underlying parenchyma. Only one such questionable area allowed per scan, and size is restricted to ≤1cm in frontal/parietal/temporal cortices and ≤2 cm in occipital cortex.\n- Small vessel ischemia\n  - Lacunar infarct is defined as an area of abnormal intensity seen on CT scan or on both T1 and T2 weighted MRI images in the basal ganglia, thalamus or deep white matter which is ≤1 cm in maximal diameter. A maximum of one lacune is allowed per scan.\n  - Leukoariosis or leukoencephalopathy is regarded as an abnormality seen on T2 but not T1 weighted MRIs, or on CT. This is accepted if mild or moderate in extent, meaning involvement of less than 25% of cortical white matter.\n- Miscellaneous\n  - Benign small extra-axial tumors (ie, meningiomas) are accepted if they do not contact or indent the brain parenchyma.\n  - Small extra-axial arachnoid cysts are accepted if they do not indent or deform the brain parenchyma.",
+              "Investigator has obtained informed consent signed by the patient (and/or legal representative) and by the caregiver.",
+              "Geographic proximity to investigator's site that allows adequate follow-up.",
+              "A reliable caregiver who is in frequent or daily contact with the patient and who will accompany the patient to the office and/or be available by telephone at designated times, will monitor administration of prescribed medications, and will be responsible for the overall care of the patient at home. The caregiver and the patient must be able to communicate in English and willing to comply with 26 weeks of transdermal therapy."
+            ],
+            "exclusion": [
+              "Persons who have previously completed or withdrawn from this study or any other study investigating xanomeline TTS or the oral formulation of xanomeline.",
+              "Use of any investigational agent or approved Alzheimer's therapeutic medication within 30 days prior to enrollment into the study.",
+              "Serious illness which required hospitalization within 3 months of screening.",
+              "Diagnosis of serious neurological conditions, including\n- Stroke or vascular dementia documented by clinical history and/or radiographic findings interpretable by the investigator as indicative of these disorders\n- Seizure disorder other than simple childhood febrile seizures\n- Severe head trauma resulting in protracted loss of consciousness within the last 5 years, or multiple episodes of head trauma\n- Parkinson's disease\n- Multiple sclerosis\n- Amyotrophic lateral sclerosis\n- Myasthenia gravis.",
+              "Episode of depression meeting DSM-IV criteria within 3 months of screening.",
+              "A history within the last 5 years of the following:\n- Schizophrenia\n- Bipolar Disease\n- Ethanol or psychoactive drug abuse or dependence.",
+              "A history of syncope within the last 5 years.",
+              "Evidence from ECG recording at screening of any of the following conditions :\n- Left bundle branch block\n- Bradycardia ≤50 beats per minute\n- Sinus pauses >2 seconds\n- Second or third degree heart block unless treated with a pacemaker\n- Wolff-Parkinson-White syndrome\n- Sustained supraventricular tachyarrhythmia including SVT≥10 sec, atrial fibrillation, atrial flutter.\n- Ventricular tachycardia at a rate of ≥120 beats per minute lasting≥10 seconds.",
+              "A history within the last 5 years of a serious cardiovascular disorder, including\n- Clinically significant arrhythmia\n- Symptomatic sick sinus syndrome not treated with a pacemaker\n- Congestive heart failure refractory to treatment\n- Angina except angina controlled with PRN nitroglycerin\n- Resting heart rate <50 or >100 beats per minute, on physical exam\n- Uncontrolled hypertension.",
+              "A history within the last 5 years of a serious gastrointestinal disorder, including\n- Chronic peptic/duodenal/gastric/esophageal ulcer that are untreated or refractory to treatment\n- Symptomatic diverticular disease\n- Inflammatory bowel disease\n- Pancreatitis\n- Hepatitis\n- Cirrhosis of the liver.",
+              "A history within the last 5 years of a serious endocrine disorder, including\n- Uncontrolled Insulin Dependent Diabetes Mellitus (IDDM)\n- Diabetic ketoacidosis\n- Untreated hyperthyroidism\n- Untreated hypothyroidism\n- Other untreated endocrinological disorder",
+              "A history within the last 5 years of a serious respiratory disorder, including\n- Asthma with bronchospasm refractory to treatment\n- Decompensated chronic obstructive pulmonary disease.",
+              "A history within the last 5 years of a serious genitourinary disorder, including\n- Renal failure\n- Uncontrolled urinary retention.",
+              "A history within the last 5 years of a serious rheumatologic disorder, including\n- Lupus\n- Temporal arteritis\n- Severe rheumatoid arthritis.",
+              "A known history of human immunodeficiency virus (HIV) within the last 5 years.",
+              "A history within the last 5 years of a serious infectious disease including\n- a) Neurosyphilis\n- b) Meningitis\n- c) Encephalitis.",
+              "A history within the last 5 years of a primary or recurrent malignant disease with the exception of resected cutaneous squamous cell carcinoma in situ, basal cell carcinoma, cervical carcinoma in situ, or in situ prostate cancer with a normal PSA postresection.",
+              "Visual, hearing, or communication disabilities impairing the ability to participate in the study; (for example, inability to speak or understand English, illiteracy).",
+              "Laboratory test values exceeding the Lilly Reference Range III for the patient's age in any of the following analytes: ↑ creatinine, ↑ total bilirubin, ↑ SGOT, ↑ SGPT, ↑ alkaline phosphatase, ↑ GGT, ↑↓ hemoglobin, ↑↓ white blood cell count, ↑↓ platelet count, ↑↓ serum sodium, potassium, or calcium.\nIf values exceed these laboratory reference ranges, clinical significance will be judged by the monitoring physicians. If the monitoring physician determines that the deviation from the reference range is not clinically significant, the patient may be included in the study. This decision will be documented.",
+              "Central laboratory test values below reference range for folate, and Vitamin B 12 , and outside reference range for thyroid function tests.\n- Folate reference range 2.0 to 25.0 ng/mL. Patients will be allowed to enroll if their folate levels are above the upper end of the range if patients are taking vitamin supplements.\n- Vitamin B 12 reference range 130 to 900 pg/mL. Patients will be allowed to enroll if their B 12 levels are above the upper reference range if patients are taking oral vitamin supplements.\n- Thyroid functions\n  - Thyroid Uptake reference range 25 to 38%. Patients will be allowed to enroll with results of 23 to 51% provided the remainder of the thyroid profile is normal and there are no clinical signs or symptoms of thyroid abnormality.\n  - TSH reference range 0.32 to 5.0. Patients will be allowed to enroll with results of 0.03 to 6.2 if patients are taking stable doses of exogenous thyroid supplements, with normal free thyroid index, and show no clinical signs or symptoms of thyroid abnormality.\n  - Total T4 reference range 4.5 to 12.5. Patients will be allowed to enroll with results of 4.1 to 13.4 if patients are taking stable doses of exogenous thyroid hormone, with normal free thyroid index, and show no clinical signs or symptoms of thyroid abnormality.\n  - Free Thyroid Index reference range 1.1 to 4.6.",
+              "Positive syphilis screening.\nPositive syphilis screening. As determined by positive RPR followed up by confirmatory FTA-Abs. Confirmed patients are excluded unless there is a documented medical history of an alternative disease (for example, yaws) which caused the lab abnormality.",
+              "Glycosylated hemoglobin (A1C). Required only on patients with known diabetes mellitus or random blood sugar >200 on screening labs. Patients will be excluded if levels are >9.5%",
+              "Treatment with the following medications within the specified washout periods prior to enrollment and during the study:\n- Anticonvulsants including but not limited to\n  Depakote® (valproic acid) | 2 weeks\n  Dilantin® (phenytoin) | 2 weeks\n  Felbatol® (felbamate) | 1 month\n  Klonopin® (clonazepam) | 2 weeks\n  Lamictal® (lamotrigine) | 2 weeks\n  Mysoline® (primidone) | 1 month\n  Neurontin® (gabapentin) | 2 weeks\n  Phenobarbitol | 1 month\n  Tegretol® (carbamazepine) | 2 weeks\n- Alpha receptor blockers including but not limited to\n  Aldomet® (methyldopa) | 2 weeks\n  Cardura® (doxazosin) | 2 weeks\n  Catapres® (clonidine) | 2 weeks\n  Hytrin® (terazosin) | 2 weeks\n  Minipress® (prazosin) | 2 weeks\n  Tenex® (guanfacine) | 2 weeks\n  Wytensin® (guanabenz) | 2 weeks\n  The use of low doses (2 mg daily) of either Hytrin® or Cardura® for relief of urinary retention for patients with prostatic hypertrophy will be considered on a case-by-case basis provided blood pressure is stable and the medication has not had demonstrable effect on dementia symptoms in the opinion of the treating physician. Contact CRO medical monitor.\n- Calcium channel blockers that are CNS active including but not limited to\n  Calan® , Isoptin® , Verelan® (verapamil) | 2 weeks\n  Cardizem® (diltiazem) | 2 weeks\n  Nimotop® (nimodipine) | 2 weeks\n  Adalat® , Procardia XL® (nifedipine) | 2 weeks\n  Cardene® (nicardipine), Norvasc® , (amlodipine), and DynaCirc® (isradipine) will be allowed during the study. If a patient is taking an excluded calcium channel blocker and is changed to an equivalent dose of an allowed calcium channel blocker, enrollment may proceed in as little as 24 hours though 1 week is preferred when possible.\n- Beta blockers including but not limited to\n  Betapace® (sotalol) | 2 weeks\n  Inderal® (propranolol) | 2 weeks\n  Lopressor® , Toprol XL® (metoprolol) | 2 weeks\n  Corgard® (nadolol) | 2 weeks\n  Sectral® (acebutolol) | 2 weeks\n  Tenormin® (atenolol) | 2 weeks\n  Visken® (pindolol) | 2 weeks\n  Beta blocker eye drops for glaucoma will be considered on a case-by-case basis. Call medical monitor.\n- Beta sympathomimetics (unless inhaled) including but not limited to\n  Alupent® tablets (metaproterenol) | 2 weeks\n  Brethine® tablets (terbutaline) | 2 weeks\n  Dopamine | 2 weeks\n  Proventil Repetabs® , Ventolin® tablets (albuterol tablets) | 2 weeks\n- Parasympathomimetics (cholinergics) (unless opthalmic) including but not limited to\n  Antilirium® (physostigmine) | 1 month\n  Aricept® (donepezil) | 1 month\n  Cognex® (tacrine) | 1 month\n  Mestinon® (pyridostigmine) | 1 week\n  Reglan® (metoclopramide) | 2 weeks\n  Urecholine® , Duvoid (bethanechol) | 2 weeks\n  Cholinergic eye drops for treatment of glaucoma will be allowed during the study on a case-by-case basis. Please contact the CRO medical monitor.\n- Muscle relaxants-centrally active including but not limited to\n  Equanil® (meprobamate) | 2 weeks\n  Flexeril® (cyclobenzaprine) | 2 weeks\n  Lioresal® (baclofen) | 2 weeks\n  Norflex® (orphenadrine) | 2 weeks\n  Parafon Forte® (chlorzoxazone) | 2 weeks\n  Robaxin® (methocarbamol) | 2 weeks\n  Skelaxin® (metaxalone) | 2 weeks\n  Soma® (carisoprodol) | 2 weeks\n- Monamine oxidase inhibitors (MAOI) including but not limited to\n  Eldepryl® (selegiline) | 1 month\n  Nardil® (phenelzine) | 1 month\n  Parnate® (tranylcypromine) | 1 month\n- Parasympatholytics including but not limited to\n  Antivert® , Bonine® , Dramamine II® (meclizine) | 3 days\n  Artane® (trihexyphenidyl) | 2 weeks\n  Bellergal-S® (alkaloids of belladonna and ergotamine) | 2 weeks\n  Bentyl® (dicyclomine) | 3 days\n  Cogentin® (benztropine) | 2 weeks\n  Cystospaz®, Levsin® , Levsinex® (hyoscyamine) | 2 weeks\n  Ditropan® (oxybutynin) | 2 weeks\n  Donnatal® , Hyosophen® (atropine, scopolamine, hyoscyamine and phenobarbitol) | 1 month\n  Dramamine® (dimenhydrinate) | 3 days\n  Lomotil®, Lonox® (atropine, diphenoxylate) | 2 weeks\n  Pro-Banthine®(propantheline) | 2 weeks\n  Robinul® (glycopyrrolate) | 3 days\n  Tigan® (trimethobenzamide) | 3 days\n  Transderm-Scop® (scopolamine) | 2 weeks\n  Urispas® (flavoxate) | 2 weeks\n- Antidepressants including but not limited to\n  Anafranil® (clomipramine) | 1 month\n  Asendin® (amoxapine) | 1 month\n  Desyrel® (trazodone) | 1 month\n  Effexor® (venlafaxine) | 1 month\n  Elavil® (amitriptyline) | 1 month\n  Ludiomil® (maprotiline) | 1 month\n  Norpramin® (desipramine) | 1 month\n  Pamelor® , Aventyl® (nortriptyline) | 1 month\n  Paxil® (paroxetine) | 1 month\n  Prozac® (fluoxetine | 1 month\n  Remeron® (mirtazapine) | 1 month\n  Serzone® (nefazodone) | 1 month\n  Sinequan® (doxepin) | 1 month\n  Tofranil® (imipramine) | 1 month\n  Vivactil® (protriptyline) | 1 month\n  Wellbutrin® (bupropion) | 1 month\n  Zoloft® (sertraline) | 1 month\n- Systemic corticosteroids including but not limited to\n  Cortisone | 2 weeks\n  Decadron® (dexamethasone) | 2 weeks\n  Depo-Medrol® (methylprednisolone) | 1 month |\n  Prednisone | 2 weeks\n- Xanthine derivatives including but not limited to\n  Aminophylline | 2 weeks |\n  Fioricet® , Esgic® , Phrenilin Forte® (caffeine, butalbital) | 3 days |\n  Theo-Dur® (theophylline) | 2 weeks |\n  Wigraine® , Cafergot® (caffeine, ergotamine) | 3 days |\n- Histamine (H2 ) antagonists including but not limited to\n  Axid® (nizatidine) | 1 week\n  Pepcid® (famotidine) | 1 week\n  Tagamet® (cimetidine) | 1 week\n  Zantac® (ranitidine) | 1 week\n  If an H 2 antagonist is needed by the patient, Axid® will be allowed on a case-by-case basis. Please consult CRO medical monitor.\n- Narcotic Analgesics including but not limited to\n  Darvocet-N 100® , (propoxyphene) | 1 week\n  Demerol® (meperidine) | 1 week\n  Dilaudid® (hydromorphone) | 1 week\n  Duragesic® (fentanyl) | 1 week\n  MS Contin® , Roxanol® , Oramorph® (morphine) | 1 week\n  Percocet® , Roxicet® (oxycodone with acetaminophen) | 3 days\n  Percodan® , Roxiprin | 1 week\n  Stadol® (butorphanol) | 1 week\n  Talacen® (pentazocine) | 1 week\n  Tylenol #2® , #3® , #4® (codeine and acetaminophen) | 3 days\n  Tylox® , Roxilox® (oxycodone) | 3 days\n  Vicodin®, Lorcet® (hydrocodone) | 1 week\n  Percocet (oxycodone with acetaminophen) and Tylenol® with codeine #2, #3, #4 (acetaminophen + codeine) ARE allowed in the month prior to enrollment, but are not permitted in the 3 days prior to enrollment.\n- Neuroleptics (antipsychotics) including but not limited to\n  Clozaril® (clozapine) | 2 weeks\n  Haldol® (haloperidol) | 2 weeks\n  Loxitane® (loxapine) | 2 weeks\n  Mellaril® (thioridazine) | 2 weeks\n  Moban® (molindone) | 2 weeks\n  Navane® (thiothixene) | 2 weeks\n  Orap® (pimozide) | 2 weeks\n  Prolixin® (fluphenazine) | 1 month\n  Risperdal® (risperidone) | 2 weeks\n  Stelazine® (trifluoperazine) | 2 weeks\n  Thorazine® (chlorpromazine) | 2 weeks\n  Trilafon® (perphenazine) | 2 weeks\n  Serentil® (mesoridazine) | 2 weeks\n  The use of neuroleptics on a daily basis must be discontinued 2 to 4 weeks prior to enrollment. The use of neuroleptics on an as-needed basis is allowable during the screening period, but the last dose must be at least 7 days prior to enrollment.\n- Antianxiety agents including but not limited to\n  Atarax® (hydroxyzine) | 2 weeks\n  BuSpar® (buspirone) | 2 weeks\n  Librium® (chlordiazepoxide) | 2 weeks\n  Serax® (oxazepam) | 2 weeks\n  Tranxene® (clorazepate) | 2 weeks\n  Valium® (diazepam) | 2 weeks\n  Vistaril® (hydroxyzine pamoate) | 2 weeks\n  Xanax® (alprazolam) | 2 weeks\n  Ativan® (lorazepam) should be discontinued on a daily basis 2 weeks\n  prior to enrollment. It may be used on an as-needed basis during the screening period, but is not permitted in the 24 hours prior to enrollment.\n- Hypnotics/Sedatives including but not limited to\n  Ambien® (zolpidem) | 3 days\n  Dalmane® (flurazepam) | 3 days\n  Doral® (quazepam) | 3 days\n  Halcion® (triazolam) | 3 days\n  Nembutal® | 2 weeks\n  ProSom® (estazolam) | 3 days\n  Restoril® (temazepam) | 3 days\n  Seconal® | 2 weeks\n  Chloral Hydrate is allowed on an as-needed basis during screening, but is not permitted in the 24 hours prior to enrollment.\n- Histamine (H1 ) antagonists including but not limited to\n  Actifed® , Actifed Plus® (triprolidine) Benadryl® , Unisom® , Tylenol P.M.® | 3 days\n  (diphenhydramine) | 3 days\n  Compazine® (prochlorperazine) | 3 days\n  Contac® , Coricidin D® , Sinutab® , Novahistine® , Alka Seltzer Plus® , Naldecon® , Sudafed Plus® , Tylenol Cold® , Tylenol Cold and Flu® (chlorpheniramine) | 3 days\n  Dimetapp® (brompheniramine) | 3 days\n  Drixoral® (dexbrompheniramine) | 3 days\n  Hismanal® (astemizole) | 1 week\n  Phenergan® (promethazine) | 3 days\n  Seldane® (terfenadine) | 1 week\n  Tavist® (clemastine fumarate) | 3 days\n  Zyrtec® (cetrizine) | 1 week\n  Allegra® (fexofenadine hydrochloride) or Claritin® (loratadine) may be taken on as-needed basis during screening but must be discontinued within 24 hours of enrollment.\n- Stimulants including but not limited to\n  Cylert® (pemoline) | 1 month\n  Ritalin® (methylphenidate) | 1 month\n- Antiarrhythmics including but not limited to the following\n  Adenocard® (adenosine)\n  Cordarone® (amiodarone)\n  Ethmozine® (moricizine)\n  Mexitil® (mexiletine)\n  Norpace® (disopyramide)\n  Procan® (procainamide)\n  Quinaglute® (quinidine)\n  Rythmol® (propafenone)\n  Tambocor® (flecainide)\n  Tonocard® (tocainide)\n  Requirement of these drugs for control of cardiac arrhythmia indicates that the patient should be excluded from the study. If discontinuation of an antiarrhythmic is considered, please discuss case with CRO medical monitor.\n- Miscellaneous drugs including but not limited to\n  Coenzyme Q | 2 weeks\n  Eskalith® , Lithobid® (lithium) | 2 weeks\n  Ginkgo biloba | 1 week\n  Lecithin | 1 week\n  Lecithin | 1 week\n  Lupron | 2 weeks\n  Tamoxifen | 1 month\n- Estrogen supplements are permitted during the study, but dosage must be stable for at least 3 months prior to enrollment."
+            ]
+          },
           "notes": [
             "3 other timelines in the file are not simulated (Adverse Event Timeline, Early Termination Timeline, Vital Sign Blood Pressure Timeline): the times within a visit, and what happens off the schedule.",
-            "2 activities have a timeline of their own within a visit (sampling at set hours, say); they are simulated once a visit."
+            "2 activities have a timeline of their own within a visit (sampling at set hours, say); they are simulated once a visit.",
+            "Not read, of the design: 1 more therapeutic area (Alzheimer's disease); 2 characteristics (EXTENSION, ADAPTIVE); 15 start and end rules; whether healthy volunteers take part (no).",
+            "Not read, of the treatment: the dose, route and timing of 1 intervention (Xinomiline).",
+            "Not read, of the schedule: 3 procedures; 2 conditions; where and how 12 visits take place.",
+            "Not read, of the trial and its document: the sponsor (Eli Lilly); 2 other organizations; 1 site; 1 amendment; 1 date; 2 identifiers; 85 text sections."
           ]
         }
       },
       "build": {
         "url": "../presets/cdisc-pilot-protocol.study.json.gz",
-        "sha256": "4f0ffc815754534516839212370a12b9c1cfb5cd3e1f8a84d3e3b08708b0fed8",
-        "bytes": 2313688,
-        "key": "sha256:9e41ba70f50756281cc1d75663231303257bf61c7dcb1eed6bfc0297c5923cd1"
+        "sha256": "e5d89bea7e93a17bf65d80a389061557392bed9d6d91f694623f6977f4db6f3e",
+        "bytes": 3381344,
+        "key": "sha256:6a9465294fb3c20725e98892198a53fe01f7facd8b24089e935300a538f7b827"
       }
     },
     {
@@ -1136,7 +1186,9 @@
         "protocol": {
           "format": "study.builder/protocol/1",
           "name": "CDISC PILOT - LZZT",
-          "title": "LZZT",
+          "title": "Safety and Efficacy of the Xanomeline Transdermal Therapeutic System (TTS) in Patients with Mild to Moderate Alzheimer's Disease",
+          "acronym": "LZZT",
+          "short_title": "Xanomeline (LY246708)",
           "source": {
             "kind": "usdm",
             "version": "4.0.0",
@@ -1148,11 +1200,18 @@
             "license": "CC-BY-4.0",
             "license_url": "https://creativecommons.org/licenses/by/4.0/",
             "attribution": "Content based on DDF-RA (GitHub), https://github.com/cdisc-org/DDF-RA, used under the CC-BY-4.0 licence.",
-            "changes": "Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
+            "changes": "Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities) and what it shows (the titles, the product, the planned age and the eligibility criteria). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
           },
           "phase": "P2",
           "indication": "Alzheimer's disease",
+          "therapeutic_area": "Mild to Moderate Alzheimer's Disease",
+          "product": "Xinomiline",
           "participants": 300,
+          "age": {
+            "min": 50,
+            "max": 100,
+            "unit": "Year"
+          },
           "arms": [
             "Placebo",
             "Xanomeline Low Dose",
@@ -2016,23 +2075,64 @@
               ]
             }
           },
+          "eligibility": {
+            "inclusion": [
+              "Males and postmenopausal females at least 50 years of age.",
+              "Patients with Probable Mild to Moderate Alzheimer's Disease as defined by National Institute of Neurological and Communicative Disorders and Stroke (NINCDS) and the Alzheimer's Disease and Related Disorders Association (ADRDA) guidelines (Attachment LZZT.7).",
+              "MMSE score of 10 to 23.",
+              "Hachinski Ischemic Scale score of ≤4 (Attachment LZZT.8).",
+              "CNS imaging (CT scan or MRI of brain) compatible with AD within past 1 year.\nThe following findings are incompatible with AD:\n- Large vessel strokes\n  - Any definite area of encephalomalacia consistent with ischemic necrosis in any cerebral artery territory.\n  - Large, confluent areas of encephalomalacia in parieto-occipital or frontal regions consistent with watershed infarcts.\n    The above are exclusionary. Exceptions are made for small areas of cortical asymmetry which may represent a small cortical stroke or a focal area of atrophy provided there is no abnormal signal intensity in the immediately underlying parenchyma. Only one such questionable area allowed per scan, and size is restricted to ≤1cm in frontal/parietal/temporal cortices and ≤2 cm in occipital cortex.\n- Small vessel ischemia\n  - Lacunar infarct is defined as an area of abnormal intensity seen on CT scan or on both T1 and T2 weighted MRI images in the basal ganglia, thalamus or deep white matter which is ≤1 cm in maximal diameter. A maximum of one lacune is allowed per scan.\n  - Leukoariosis or leukoencephalopathy is regarded as an abnormality seen on T2 but not T1 weighted MRIs, or on CT. This is accepted if mild or moderate in extent, meaning involvement of less than 25% of cortical white matter.\n- Miscellaneous\n  - Benign small extra-axial tumors (ie, meningiomas) are accepted if they do not contact or indent the brain parenchyma.\n  - Small extra-axial arachnoid cysts are accepted if they do not indent or deform the brain parenchyma.",
+              "Investigator has obtained informed consent signed by the patient (and/or legal representative) and by the caregiver.",
+              "Geographic proximity to investigator's site that allows adequate follow-up.",
+              "A reliable caregiver who is in frequent or daily contact with the patient and who will accompany the patient to the office and/or be available by telephone at designated times, will monitor administration of prescribed medications, and will be responsible for the overall care of the patient at home. The caregiver and the patient must be able to communicate in English and willing to comply with 26 weeks of transdermal therapy."
+            ],
+            "exclusion": [
+              "Persons who have previously completed or withdrawn from this study or any other study investigating xanomeline TTS or the oral formulation of xanomeline.",
+              "Use of any investigational agent or approved Alzheimer's therapeutic medication within 30 days prior to enrollment into the study.",
+              "Serious illness which required hospitalization within 3 months of screening.",
+              "Diagnosis of serious neurological conditions, including\n- Stroke or vascular dementia documented by clinical history and/or radiographic findings interpretable by the investigator as indicative of these disorders\n- Seizure disorder other than simple childhood febrile seizures\n- Severe head trauma resulting in protracted loss of consciousness within the last 5 years, or multiple episodes of head trauma\n- Parkinson's disease\n- Multiple sclerosis\n- Amyotrophic lateral sclerosis\n- Myasthenia gravis.",
+              "Episode of depression meeting DSM-IV criteria within 3 months of screening.",
+              "A history within the last 5 years of the following:\n- Schizophrenia\n- Bipolar Disease\n- Ethanol or psychoactive drug abuse or dependence.",
+              "A history of syncope within the last 5 years.",
+              "Evidence from ECG recording at screening of any of the following conditions :\n- Left bundle branch block\n- Bradycardia ≤50 beats per minute\n- Sinus pauses >2 seconds\n- Second or third degree heart block unless treated with a pacemaker\n- Wolff-Parkinson-White syndrome\n- Sustained supraventricular tachyarrhythmia including SVT≥10 sec, atrial fibrillation, atrial flutter.\n- Ventricular tachycardia at a rate of ≥120 beats per minute lasting≥10 seconds.",
+              "A history within the last 5 years of a serious cardiovascular disorder, including\n- Clinically significant arrhythmia\n- Symptomatic sick sinus syndrome not treated with a pacemaker\n- Congestive heart failure refractory to treatment\n- Angina except angina controlled with PRN nitroglycerin\n- Resting heart rate <50 or >100 beats per minute, on physical exam\n- Uncontrolled hypertension.",
+              "A history within the last 5 years of a serious gastrointestinal disorder, including\n- Chronic peptic/duodenal/gastric/esophageal ulcer that are untreated or refractory to treatment\n- Symptomatic diverticular disease\n- Inflammatory bowel disease\n- Pancreatitis\n- Hepatitis\n- Cirrhosis of the liver.",
+              "A history within the last 5 years of a serious endocrine disorder, including\n- Uncontrolled Insulin Dependent Diabetes Mellitus (IDDM)\n- Diabetic ketoacidosis\n- Untreated hyperthyroidism\n- Untreated hypothyroidism\n- Other untreated endocrinological disorder",
+              "A history within the last 5 years of a serious respiratory disorder, including\n- Asthma with bronchospasm refractory to treatment\n- Decompensated chronic obstructive pulmonary disease.",
+              "A history within the last 5 years of a serious genitourinary disorder, including\n- Renal failure\n- Uncontrolled urinary retention.",
+              "A history within the last 5 years of a serious rheumatologic disorder, including\n- Lupus\n- Temporal arteritis\n- Severe rheumatoid arthritis.",
+              "A known history of human immunodeficiency virus (HIV) within the last 5 years.",
+              "A history within the last 5 years of a serious infectious disease including\n- a) Neurosyphilis\n- b) Meningitis\n- c) Encephalitis.",
+              "A history within the last 5 years of a primary or recurrent malignant disease with the exception of resected cutaneous squamous cell carcinoma in situ, basal cell carcinoma, cervical carcinoma in situ, or in situ prostate cancer with a normal PSA postresection.",
+              "Visual, hearing, or communication disabilities impairing the ability to participate in the study; (for example, inability to speak or understand English, illiteracy).",
+              "Laboratory test values exceeding the Lilly Reference Range III for the patient's age in any of the following analytes: ↑ creatinine, ↑ total bilirubin, ↑ SGOT, ↑ SGPT, ↑ alkaline phosphatase, ↑ GGT, ↑↓ hemoglobin, ↑↓ white blood cell count, ↑↓ platelet count, ↑↓ serum sodium, potassium, or calcium.\nIf values exceed these laboratory reference ranges, clinical significance will be judged by the monitoring physicians. If the monitoring physician determines that the deviation from the reference range is not clinically significant, the patient may be included in the study. This decision will be documented.",
+              "Central laboratory test values below reference range for folate, and Vitamin B 12 , and outside reference range for thyroid function tests.\n- Folate reference range 2.0 to 25.0 ng/mL. Patients will be allowed to enroll if their folate levels are above the upper end of the range if patients are taking vitamin supplements.\n- Vitamin B 12 reference range 130 to 900 pg/mL. Patients will be allowed to enroll if their B 12 levels are above the upper reference range if patients are taking oral vitamin supplements.\n- Thyroid functions\n  - Thyroid Uptake reference range 25 to 38%. Patients will be allowed to enroll with results of 23 to 51% provided the remainder of the thyroid profile is normal and there are no clinical signs or symptoms of thyroid abnormality.\n  - TSH reference range 0.32 to 5.0. Patients will be allowed to enroll with results of 0.03 to 6.2 if patients are taking stable doses of exogenous thyroid supplements, with normal free thyroid index, and show no clinical signs or symptoms of thyroid abnormality.\n  - Total T4 reference range 4.5 to 12.5. Patients will be allowed to enroll with results of 4.1 to 13.4 if patients are taking stable doses of exogenous thyroid hormone, with normal free thyroid index, and show no clinical signs or symptoms of thyroid abnormality.\n  - Free Thyroid Index reference range 1.1 to 4.6.",
+              "Positive syphilis screening.\nPositive syphilis screening. As determined by positive RPR followed up by confirmatory FTA-Abs. Confirmed patients are excluded unless there is a documented medical history of an alternative disease (for example, yaws) which caused the lab abnormality.",
+              "Glycosylated hemoglobin (A1C). Required only on patients with known diabetes mellitus or random blood sugar >200 on screening labs. Patients will be excluded if levels are >9.5%",
+              "Treatment with the following medications within the specified washout periods prior to enrollment and during the study:\n- Anticonvulsants including but not limited to\n  Depakote® (valproic acid) | 2 weeks\n  Dilantin® (phenytoin) | 2 weeks\n  Felbatol® (felbamate) | 1 month\n  Klonopin® (clonazepam) | 2 weeks\n  Lamictal® (lamotrigine) | 2 weeks\n  Mysoline® (primidone) | 1 month\n  Neurontin® (gabapentin) | 2 weeks\n  Phenobarbitol | 1 month\n  Tegretol® (carbamazepine) | 2 weeks\n- Alpha receptor blockers including but not limited to\n  Aldomet® (methyldopa) | 2 weeks\n  Cardura® (doxazosin) | 2 weeks\n  Catapres® (clonidine) | 2 weeks\n  Hytrin® (terazosin) | 2 weeks\n  Minipress® (prazosin) | 2 weeks\n  Tenex® (guanfacine) | 2 weeks\n  Wytensin® (guanabenz) | 2 weeks\n  The use of low doses (2 mg daily) of either Hytrin® or Cardura® for relief of urinary retention for patients with prostatic hypertrophy will be considered on a case-by-case basis provided blood pressure is stable and the medication has not had demonstrable effect on dementia symptoms in the opinion of the treating physician. Contact CRO medical monitor.\n- Calcium channel blockers that are CNS active including but not limited to\n  Calan® , Isoptin® , Verelan® (verapamil) | 2 weeks\n  Cardizem® (diltiazem) | 2 weeks\n  Nimotop® (nimodipine) | 2 weeks\n  Adalat® , Procardia XL® (nifedipine) | 2 weeks\n  Cardene® (nicardipine), Norvasc® , (amlodipine), and DynaCirc® (isradipine) will be allowed during the study. If a patient is taking an excluded calcium channel blocker and is changed to an equivalent dose of an allowed calcium channel blocker, enrollment may proceed in as little as 24 hours though 1 week is preferred when possible.\n- Beta blockers including but not limited to\n  Betapace® (sotalol) | 2 weeks\n  Inderal® (propranolol) | 2 weeks\n  Lopressor® , Toprol XL® (metoprolol) | 2 weeks\n  Corgard® (nadolol) | 2 weeks\n  Sectral® (acebutolol) | 2 weeks\n  Tenormin® (atenolol) | 2 weeks\n  Visken® (pindolol) | 2 weeks\n  Beta blocker eye drops for glaucoma will be considered on a case-by-case basis. Call medical monitor.\n- Beta sympathomimetics (unless inhaled) including but not limited to\n  Alupent® tablets (metaproterenol) | 2 weeks\n  Brethine® tablets (terbutaline) | 2 weeks\n  Dopamine | 2 weeks\n  Proventil Repetabs® , Ventolin® tablets (albuterol tablets) | 2 weeks\n- Parasympathomimetics (cholinergics) (unless opthalmic) including but not limited to\n  Antilirium® (physostigmine) | 1 month\n  Aricept® (donepezil) | 1 month\n  Cognex® (tacrine) | 1 month\n  Mestinon® (pyridostigmine) | 1 week\n  Reglan® (metoclopramide) | 2 weeks\n  Urecholine® , Duvoid (bethanechol) | 2 weeks\n  Cholinergic eye drops for treatment of glaucoma will be allowed during the study on a case-by-case basis. Please contact the CRO medical monitor.\n- Muscle relaxants-centrally active including but not limited to\n  Equanil® (meprobamate) | 2 weeks\n  Flexeril® (cyclobenzaprine) | 2 weeks\n  Lioresal® (baclofen) | 2 weeks\n  Norflex® (orphenadrine) | 2 weeks\n  Parafon Forte® (chlorzoxazone) | 2 weeks\n  Robaxin® (methocarbamol) | 2 weeks\n  Skelaxin® (metaxalone) | 2 weeks\n  Soma® (carisoprodol) | 2 weeks\n- Monamine oxidase inhibitors (MAOI) including but not limited to\n  Eldepryl® (selegiline) | 1 month\n  Nardil® (phenelzine) | 1 month\n  Parnate® (tranylcypromine) | 1 month\n- Parasympatholytics including but not limited to\n  Antivert® , Bonine® , Dramamine II® (meclizine) | 3 days\n  Artane® (trihexyphenidyl) | 2 weeks\n  Bellergal-S® (alkaloids of belladonna and ergotamine) | 2 weeks\n  Bentyl® (dicyclomine) | 3 days\n  Cogentin® (benztropine) | 2 weeks\n  Cystospaz®, Levsin® , Levsinex® (hyoscyamine) | 2 weeks\n  Ditropan® (oxybutynin) | 2 weeks\n  Donnatal® , Hyosophen® (atropine, scopolamine, hyoscyamine and phenobarbitol) | 1 month\n  Dramamine® (dimenhydrinate) | 3 days\n  Lomotil®, Lonox® (atropine, diphenoxylate) | 2 weeks\n  Pro-Banthine®(propantheline) | 2 weeks\n  Robinul® (glycopyrrolate) | 3 days\n  Tigan® (trimethobenzamide) | 3 days\n  Transderm-Scop® (scopolamine) | 2 weeks\n  Urispas® (flavoxate) | 2 weeks\n- Antidepressants including but not limited to\n  Anafranil® (clomipramine) | 1 month\n  Asendin® (amoxapine) | 1 month\n  Desyrel® (trazodone) | 1 month\n  Effexor® (venlafaxine) | 1 month\n  Elavil® (amitriptyline) | 1 month\n  Ludiomil® (maprotiline) | 1 month\n  Norpramin® (desipramine) | 1 month\n  Pamelor® , Aventyl® (nortriptyline) | 1 month\n  Paxil® (paroxetine) | 1 month\n  Prozac® (fluoxetine | 1 month\n  Remeron® (mirtazapine) | 1 month\n  Serzone® (nefazodone) | 1 month\n  Sinequan® (doxepin) | 1 month\n  Tofranil® (imipramine) | 1 month\n  Vivactil® (protriptyline) | 1 month\n  Wellbutrin® (bupropion) | 1 month\n  Zoloft® (sertraline) | 1 month\n- Systemic corticosteroids including but not limited to\n  Cortisone | 2 weeks\n  Decadron® (dexamethasone) | 2 weeks\n  Depo-Medrol® (methylprednisolone) | 1 month |\n  Prednisone | 2 weeks\n- Xanthine derivatives including but not limited to\n  Aminophylline | 2 weeks |\n  Fioricet® , Esgic® , Phrenilin Forte® (caffeine, butalbital) | 3 days |\n  Theo-Dur® (theophylline) | 2 weeks |\n  Wigraine® , Cafergot® (caffeine, ergotamine) | 3 days |\n- Histamine (H2 ) antagonists including but not limited to\n  Axid® (nizatidine) | 1 week\n  Pepcid® (famotidine) | 1 week\n  Tagamet® (cimetidine) | 1 week\n  Zantac® (ranitidine) | 1 week\n  If an H 2 antagonist is needed by the patient, Axid® will be allowed on a case-by-case basis. Please consult CRO medical monitor.\n- Narcotic Analgesics including but not limited to\n  Darvocet-N 100® , (propoxyphene) | 1 week\n  Demerol® (meperidine) | 1 week\n  Dilaudid® (hydromorphone) | 1 week\n  Duragesic® (fentanyl) | 1 week\n  MS Contin® , Roxanol® , Oramorph® (morphine) | 1 week\n  Percocet® , Roxicet® (oxycodone with acetaminophen) | 3 days\n  Percodan® , Roxiprin | 1 week\n  Stadol® (butorphanol) | 1 week\n  Talacen® (pentazocine) | 1 week\n  Tylenol #2® , #3® , #4® (codeine and acetaminophen) | 3 days\n  Tylox® , Roxilox® (oxycodone) | 3 days\n  Vicodin®, Lorcet® (hydrocodone) | 1 week\n  Percocet (oxycodone with acetaminophen) and Tylenol® with codeine #2, #3, #4 (acetaminophen + codeine) ARE allowed in the month prior to enrollment, but are not permitted in the 3 days prior to enrollment.\n- Neuroleptics (antipsychotics) including but not limited to\n  Clozaril® (clozapine) | 2 weeks\n  Haldol® (haloperidol) | 2 weeks\n  Loxitane® (loxapine) | 2 weeks\n  Mellaril® (thioridazine) | 2 weeks\n  Moban® (molindone) | 2 weeks\n  Navane® (thiothixene) | 2 weeks\n  Orap® (pimozide) | 2 weeks\n  Prolixin® (fluphenazine) | 1 month\n  Risperdal® (risperidone) | 2 weeks\n  Stelazine® (trifluoperazine) | 2 weeks\n  Thorazine® (chlorpromazine) | 2 weeks\n  Trilafon® (perphenazine) | 2 weeks\n  Serentil® (mesoridazine) | 2 weeks\n  The use of neuroleptics on a daily basis must be discontinued 2 to 4 weeks prior to enrollment. The use of neuroleptics on an as-needed basis is allowable during the screening period, but the last dose must be at least 7 days prior to enrollment.\n- Antianxiety agents including but not limited to\n  Atarax® (hydroxyzine) | 2 weeks\n  BuSpar® (buspirone) | 2 weeks\n  Librium® (chlordiazepoxide) | 2 weeks\n  Serax® (oxazepam) | 2 weeks\n  Tranxene® (clorazepate) | 2 weeks\n  Valium® (diazepam) | 2 weeks\n  Vistaril® (hydroxyzine pamoate) | 2 weeks\n  Xanax® (alprazolam) | 2 weeks\n  Ativan® (lorazepam) should be discontinued on a daily basis 2 weeks\n  prior to enrollment. It may be used on an as-needed basis during the screening period, but is not permitted in the 24 hours prior to enrollment.\n- Hypnotics/Sedatives including but not limited to\n  Ambien® (zolpidem) | 3 days\n  Dalmane® (flurazepam) | 3 days\n  Doral® (quazepam) | 3 days\n  Halcion® (triazolam) | 3 days\n  Nembutal® | 2 weeks\n  ProSom® (estazolam) | 3 days\n  Restoril® (temazepam) | 3 days\n  Seconal® | 2 weeks\n  Chloral Hydrate is allowed on an as-needed basis during screening, but is not permitted in the 24 hours prior to enrollment.\n- Histamine (H1 ) antagonists including but not limited to\n  Actifed® , Actifed Plus® (triprolidine) Benadryl® , Unisom® , Tylenol P.M.® | 3 days\n  (diphenhydramine) | 3 days\n  Compazine® (prochlorperazine) | 3 days\n  Contac® , Coricidin D® , Sinutab® , Novahistine® , Alka Seltzer Plus® , Naldecon® , Sudafed Plus® , Tylenol Cold® , Tylenol Cold and Flu® (chlorpheniramine) | 3 days\n  Dimetapp® (brompheniramine) | 3 days\n  Drixoral® (dexbrompheniramine) | 3 days\n  Hismanal® (astemizole) | 1 week\n  Phenergan® (promethazine) | 3 days\n  Seldane® (terfenadine) | 1 week\n  Tavist® (clemastine fumarate) | 3 days\n  Zyrtec® (cetrizine) | 1 week\n  Allegra® (fexofenadine hydrochloride) or Claritin® (loratadine) may be taken on as-needed basis during screening but must be discontinued within 24 hours of enrollment.\n- Stimulants including but not limited to\n  Cylert® (pemoline) | 1 month\n  Ritalin® (methylphenidate) | 1 month\n- Antiarrhythmics including but not limited to the following\n  Adenocard® (adenosine)\n  Cordarone® (amiodarone)\n  Ethmozine® (moricizine)\n  Mexitil® (mexiletine)\n  Norpace® (disopyramide)\n  Procan® (procainamide)\n  Quinaglute® (quinidine)\n  Rythmol® (propafenone)\n  Tambocor® (flecainide)\n  Tonocard® (tocainide)\n  Requirement of these drugs for control of cardiac arrhythmia indicates that the patient should be excluded from the study. If discontinuation of an antiarrhythmic is considered, please discuss case with CRO medical monitor.\n- Miscellaneous drugs including but not limited to\n  Coenzyme Q | 2 weeks\n  Eskalith® , Lithobid® (lithium) | 2 weeks\n  Ginkgo biloba | 1 week\n  Lecithin | 1 week\n  Lecithin | 1 week\n  Lupron | 2 weeks\n  Tamoxifen | 1 month\n- Estrogen supplements are permitted during the study, but dosage must be stable for at least 3 months prior to enrollment."
+            ]
+          },
           "notes": [
             "3 other timelines in the file are not simulated (Adverse Event Timeline, Early Termination Timeline, Vital Sign Blood Pressure Timeline): the times within a visit, and what happens off the schedule.",
-            "2 activities have a timeline of their own within a visit (sampling at set hours, say); they are simulated once a visit."
+            "2 activities have a timeline of their own within a visit (sampling at set hours, say); they are simulated once a visit.",
+            "Not read, of the design: 1 more therapeutic area (Alzheimer's disease); 2 characteristics (EXTENSION, ADAPTIVE); 15 start and end rules; whether healthy volunteers take part (no).",
+            "Not read, of the treatment: the dose, route and timing of 1 intervention (Xinomiline).",
+            "Not read, of the schedule: 3 procedures; 2 conditions; where and how 12 visits take place.",
+            "Not read, of the trial and its document: the sponsor (Eli Lilly); 2 other organizations; 1 site; 1 amendment; 1 date; 2 identifiers; 85 text sections."
           ]
         }
       },
       "build": {
         "url": "../presets/cdisc-pilot-monitoring.study.json.gz",
-        "sha256": "646cd82ab7088bf66ed21479d920c6219ef6b0c924a4b54c747d24a55a0d4332",
-        "bytes": 5794070,
-        "key": "sha256:3bf6768725204fe921544eb7619b705a7a40110c00924f52b81809bff4892c29"
+        "sha256": "802608805f96d7be38a1258301d3fab5eb1f1ba98c862bc5e623909a6051cb0e",
+        "bytes": 7210025,
+        "key": "sha256:606a8b6c7469b2d2b2de19c2f8fe0db05ba93405fcf97c9fd2bcb96976ab030b"
       }
     },
     {
       "id": "protocol:cdisc-pilot",
       "kind": "protocol",
-      "name": "LZZT (CDISC PILOT - LZZT)",
+      "name": "Safety and Efficacy of the Xanomeline Transdermal Therapeutic System (TTS) in Patients with Mild to Moderate Alzheimer's Disease (CDISC PILOT - LZZT)",
       "about": "30 activities scheduled, 6 simulated. From CDISC DDF-RA, CDISC_Pilot_Study.json. Its saved study, SIM-CDISC-PILOT-LZZT, is simulated: 120 participants at 12 sites.",
       "facts": {
         "phase": "P2",
@@ -2045,22 +2145,22 @@
       "line": "Phase 2 · 300 participants planned · 3 arms · 16 visits",
       "protocol": {
         "url": "../protocols/cdisc-pilot.protocol.json",
-        "sha256": "2a2534f203de2b45ef1eccf379afe2743d3d763f364c2e6e66cbab0ecca2261b",
-        "bytes": 21687
+        "sha256": "79d4b5aec9f2c1c7e284c1be3784ab76acdf4858e453c059a9477fe089602b88",
+        "bytes": 41899
       },
       "build": {
         "url": "../protocols/cdisc-pilot.study.json.gz",
-        "sha256": "9ae32b5f438842a57559401982341ea1b7a88521afd969b3ca4a99ac17410df5",
-        "bytes": 2423616,
-        "key": "sha256:d59cca8611e0f69beb11c210a845451b0f5960c41e36cf725c69f5d26744426d"
+        "sha256": "33b9755dbd4241f855840b3cabdea945b6b8ed447809a2162d97f43226a8c397",
+        "bytes": 3470615,
+        "key": "sha256:5937a18645c5ad245839213bdb379aab8242a0f770f4368e90bec6cf5f010466"
       },
       "license": "CC-BY-4.0",
-      "attribution": "Content based on DDF-RA (GitHub), https://github.com/cdisc-org/DDF-RA, used under the CC-BY-4.0 licence. Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
+      "attribution": "Content based on DDF-RA (GitHub), https://github.com/cdisc-org/DDF-RA, used under the CC-BY-4.0 licence. Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities) and what it shows (the titles, the product, the planned age and the eligibility criteria). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
     },
     {
       "id": "protocol:cdisc-pilot-devices",
       "kind": "protocol",
-      "name": "H2Q-MC-LZZT (CDISC PILOT - LZZT)",
+      "name": "Safety and Efficacy of the Xanomeline Transdermal Therapeutic System (TTS) in Patients with Mild to Moderate Alzheimer's Disease (CDISC PILOT - LZZT)",
       "about": "30 activities scheduled, 6 simulated. From CDISC DDF-RA, devices.json. Its saved study, SIM-LZZT-DEVICES, is simulated: 120 participants at 12 sites.",
       "facts": {
         "phase": "P2",
@@ -2073,22 +2173,22 @@
       "line": "Phase 2 · 300 participants planned · 3 arms · 16 visits",
       "protocol": {
         "url": "../protocols/cdisc-pilot-devices.protocol.json",
-        "sha256": "134342038941d20f6cfb4f58ca1d1d1a9153176550a2593e66b9cccc93c59495",
-        "bytes": 19544
+        "sha256": "8af25664003d58ce5a40550c328a8bf04dff36bbf98af0c37504d5a3b826025e",
+        "bytes": 21046
       },
       "build": {
         "url": "../protocols/cdisc-pilot-devices.study.json.gz",
-        "sha256": "28e82f134d59935a493ebf380ba58b74c9dd10e12c45d1f3add5da889ca24936",
-        "bytes": 2431413,
-        "key": "sha256:74b0cc16be10f6e4403c3d16693655ae0ebf90de6ea34cacc4aa7960954f414f"
+        "sha256": "63316f454728635d29039eda61c1ac288ff33574c48312af4dcb6c67ae0428c3",
+        "bytes": 3493887,
+        "key": "sha256:95600e5265e37a8e19cb4f565acc0bc3ea82767c670f12aa6701dddb643156ee"
       },
       "license": "CC-BY-4.0",
-      "attribution": "Content based on DDF-RA (GitHub), https://github.com/cdisc-org/DDF-RA, used under the CC-BY-4.0 licence. Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
+      "attribution": "Content based on DDF-RA (GitHub), https://github.com/cdisc-org/DDF-RA, used under the CC-BY-4.0 licence. Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities) and what it shows (the titles, the product, the planned age and the eligibility criteria). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
     },
     {
       "id": "protocol:alexion-wilsons",
       "kind": "protocol",
-      "name": "Copper and Molybdenum Balance in Participants with Wilson Disease Treated with ALXN1840 (ALXN1840-WD-204)",
+      "name": "A Phase 2, Open-label Study to Assess Copper and Molybdenum Balance in Participants with Wilson Disease Treated with ALXN1840 (ALXN1840-WD-204)",
       "about": "35 activities scheduled, 8 simulated. From CDISC DDF-RA, Alexion_NCT04573309_Wilsons.json. Its saved study, SIM-ALXN1840-WD-204, is simulated: 20 participants at 2 sites.",
       "facts": {
         "phase": "P2",
@@ -2101,22 +2201,22 @@
       "line": "Phase 2 · 10 participants planned · 1 arm · 51 visits",
       "protocol": {
         "url": "../protocols/alexion-wilsons.protocol.json",
-        "sha256": "caf501792b4f70e62326ba827869c2290cf73a2aa6c372fc4f11be0214b72164",
-        "bytes": 35034
+        "sha256": "b41b493710a76c325571f067d370b972fd4560bfe7c89a5101ef26d3f88b373d",
+        "bytes": 43142
       },
       "build": {
         "url": "../protocols/alexion-wilsons.study.json.gz",
-        "sha256": "245ba0f25136c32c6d1dca3951193d2f3651587e4745c1033bebc289b4ebed22",
-        "bytes": 261487,
-        "key": "sha256:a5fe1b0a728d8a815b20bc54fd33729a7e66cf6565eeb3a9ebe0c2209e3d08d4"
+        "sha256": "3ab4a9d09b891f971d2ef4023c04bdae1fcaeea55ce114550fe65892be56f298",
+        "bytes": 407609,
+        "key": "sha256:2f2e7205aad5282c9295a32c82aff73de2ed33395cb9e8ec9b924eedefbaca2d"
       },
       "license": "CC-BY-4.0",
-      "attribution": "Content based on DDF-RA (GitHub), https://github.com/cdisc-org/DDF-RA, used under the CC-BY-4.0 licence. Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
+      "attribution": "Content based on DDF-RA (GitHub), https://github.com/cdisc-org/DDF-RA, used under the CC-BY-4.0 licence. Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities) and what it shows (the titles, the product, the planned age and the eligibility criteria). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
     },
     {
       "id": "protocol:lilly-nasal-glucagon",
       "kind": "protocol",
-      "name": "A Study of Nasal Glucagon (LY900018) in Japanese Participants With Diabetes Mellitus (LY900018)",
+      "name": "A Phase 3 Study of Nasal Glucagon (LY900018) Compared to Intramuscular Glucagon for Treatment of Insulin-induced Hypoglycemia in Japanese Patients with Diabetes Mellitus (LY900018)",
       "about": "26 activities scheduled, 6 simulated. From CDISC DDF-RA, EliLilly_NCT03421379_Diabetes.json. Its saved study, SIM-LY900018, is simulated: 75 participants at 8 sites.",
       "facts": {
         "phase": "P3",
@@ -2129,22 +2229,22 @@
       "line": "Phase 3 · 75 participants planned · 2 arms · 15 visits",
       "protocol": {
         "url": "../protocols/lilly-nasal-glucagon.protocol.json",
-        "sha256": "56d13dc4c1940be076e2c4ce8fdaa349ab6c5372ffbacbb94593eccdadd5adb5",
-        "bytes": 17983
+        "sha256": "fecb32b99b9e165a24b57fd0138f346d8fccd584430f6905aa09bacb53341fac",
+        "bytes": 28368
       },
       "build": {
         "url": "../protocols/lilly-nasal-glucagon.study.json.gz",
-        "sha256": "53aae68f7e96017afa8353fd682dafe2f8db59057b41d46d9c5eebfdd4bfc402",
-        "bytes": 673323,
-        "key": "sha256:9037295622718e01e1a8e9943942f5666b254d4b1680525ffed2afbe7d520231"
+        "sha256": "399f3a85ee179f2d3c96b9565342eda54b632dcdb3f09e77df5e96c56bc58667",
+        "bytes": 1011614,
+        "key": "sha256:bca484585c8b15d6c46407d99a00a69fbe031cca600e47dfa1b8770ba75f9afa"
       },
       "license": "CC-BY-4.0",
-      "attribution": "Content based on DDF-RA (GitHub), https://github.com/cdisc-org/DDF-RA, used under the CC-BY-4.0 licence. Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
+      "attribution": "Content based on DDF-RA (GitHub), https://github.com/cdisc-org/DDF-RA, used under the CC-BY-4.0 licence. Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities) and what it shows (the titles, the product, the planned age and the eligibility criteria). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
     },
     {
       "id": "protocol:observational",
       "kind": "protocol",
-      "name": "SIMPLE (SCOPE1)",
+      "name": "Something Very Official (SCOPE1)",
       "about": "4 activities scheduled, 3 simulated. From CDISC DDF-RA, observational.json. Its saved study, SIM-SCOPE1, is simulated: 120 participants at 12 sites.",
       "facts": {
         "phase": "P3",
@@ -2157,17 +2257,17 @@
       "line": "Phase 3 · 120 participants planned · 2 arms · 6 visits",
       "protocol": {
         "url": "../protocols/observational.protocol.json",
-        "sha256": "ccd83d65375bbc04bb530272eef80e361e551f203dfe4c47eb6590997485f61a",
-        "bytes": 8506
+        "sha256": "8a1b4de9988a74919e0cb3c3920f7dd868917c623b5a50809bff3fc6ca96f387",
+        "bytes": 10231
       },
       "build": {
         "url": "../protocols/observational.study.json.gz",
-        "sha256": "efb441312f95f7cd86e4fe95fd39bb2f31104e3a4ff2c9bb1417a0edbe5a2e40",
-        "bytes": 591851,
-        "key": "sha256:c0d7d26f5432973ed6e6620c67d8a2c955db1943081878b87eb910dc4b58e5a0"
+        "sha256": "9758f10c05edc316a12601960ea07aeeb0ef7fff13e957491a2319a0e8f42ed7",
+        "bytes": 1051599,
+        "key": "sha256:d20886069473bc38c19cf667556c4826e301af78a5d2249abbcd58f5503e7aff"
       },
       "license": "CC-BY-4.0",
-      "attribution": "Content based on DDF-RA (GitHub), https://github.com/cdisc-org/DDF-RA, used under the CC-BY-4.0 licence. Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
+      "attribution": "Content based on DDF-RA (GitHub), https://github.com/cdisc-org/DDF-RA, used under the CC-BY-4.0 licence. Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities) and what it shows (the titles, the product, the planned age and the eligibility criteria). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
     }
   ]
 }

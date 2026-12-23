@@ -1,7 +1,9 @@
 {
   "format": "study.builder/protocol/1",
   "name": "SCOPE1",
-  "title": "SIMPLE",
+  "title": "Something Very Official",
+  "acronym": "SIMPLE",
+  "short_title": "Something Brief",
   "source": {
     "kind": "usdm",
     "version": "4.0.0",
@@ -13,11 +15,18 @@
     "license": "CC-BY-4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "attribution": "Content based on DDF-RA (GitHub), https://github.com/cdisc-org/DDF-RA, used under the CC-BY-4.0 licence.",
-    "changes": "Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
+    "changes": "Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities) and what it shows (the titles, the product, the planned age and the eligibility criteria). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
   },
   "phase": "P3",
   "indication": "Indication 1",
+  "therapeutic_area": "Type 2 diabetes",
+  "product": "Int Label 1",
   "participants": 120,
+  "age": {
+    "min": 18,
+    "max": 70,
+    "unit": "Year"
+  },
   "arms": [
     "Active Substance",
     "Placebo"
@@ -278,7 +287,7 @@
       },
       {
         "level": "Secondary Objective",
-        "text": "The secondary efficacy objective for this study is to evaluate the efficacy of TCZ compared with placebo in combination with SOC for the treatment of severe COVID-19 pneumonia over the age of",
+        "text": "The secondary efficacy objective for this study is to evaluate the efficacy of TCZ compared with placebo in combination with SOC for the treatment of severe COVID-19 pneumonia over the age of [min_age]",
         "endpoints": [
           {
             "id": "Endpoint_2",
@@ -343,8 +352,26 @@
       ]
     }
   },
+  "eligibility": {
+    "inclusion": [
+      "Subjects shall be between [min_age] and [max_age]",
+      "Subjects shall be between [min_age] and [max_agexxx]"
+    ],
+    "exclusion": [
+      "Subjects has been treated with Drug A at any time in the past",
+      "Pick up activity Demographics",
+      "If the value is equal to 1234.0"
+    ]
+  },
   "notes": [
     "The schedule has 1 decision point; every visit is read as if each participant has it, whichever way a decision goes.",
-    "1 study day has more than one visit; they are kept apart by name, and simulated on the same day."
+    "1 study day has more than one visit; they are kept apart by name, and simulated on the same day.",
+    "The planned age is given by cohort (COHORT1 18 to 30 years, COHORT2 31 to 70 years); the lowest and the highest of them were read.",
+    "4 references in the eligibility criteria could not be resolved; their names stand in square brackets in the text (min_age, max_age, max_agexxx).",
+    "1 reference in the design could not be resolved; its name stands in square brackets in the text (min_age).",
+    "Not read, of the design: the study type (Observational Study); 1 more indication (Indication 2); 1 more therapeutic area (Diabetes mellitus (disorder)); 2 cohorts (COHORT1, COHORT2); 2 characteristics (EXTENSION, ADAPTIVE); 13 start and end rules; whether healthy volunteers take part (yes).",
+    "Not read, of the treatment: the dose, route and timing of 2 interventions (Int Label 1, Int Label 2).",
+    "Not read, of the schedule: 2 procedures; 3 conditions; where and how 6 visits take place.",
+    "Not read, of the trial and its document: the sponsor (ACME Pharma); 6 other organizations; 3 sites; 4 amendments; 1 date; 5 identifiers; 6 text sections."
   ]
 }
