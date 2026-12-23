@@ -24,6 +24,7 @@ gsm's metrics by country, by participant and for the study, and the site risk sc
 - New tests of what is read of each of CDISC's five files, field by field against values read by hand; of damaged and hostile files; of arms in both forms through the form, the settings, the views and saved files; of files saved before; and of the format's schema.
 - `npm run test:r` holds a hosted preset to its key again: the study its settings build in R today is the one hosted, with the same key.
 - New tests that the two repaired texts of the design are whole, and that a `<` in a design is kept.
+- `npm run presets` writes `presets/index.json` the way `npm run format:check` wants it, so a rebuild needs no second step. The file itself is unchanged.
 
 # study.builder v0.10.0
 
