@@ -230,7 +230,7 @@ npm run protocols && npm run protocols:build && npm run presets && npm run studi
 ```
 
 - **What the protocol files hold.** All the reader reads today: the official title, and where the CDISC file has them the acronym, short title, therapeutic area, product, planned age and eligibility criteria, with the longer notes. `npm run protocols:check` holds each file to the reader, letter for letter.
-- **What the hosted studies hold.** gsm's full set of metrics: the fifteen site metrics, the site risk score, the country and participant metrics and the study-level limits.
+- **What the hosted studies hold.** Every gsm metric the study's tables allow: site metrics of the fifteen, the site risk score, country and participant metrics and the study-level limits. A study's notes name the metrics not run for want of a table.
 - **Run it again** when the reader, `r/builder.R`, a workflow or a copied package changes. `npm run protocols:build:check`, `npm run presets:check` and `npm run studies:check` say, with no R, whether the files and lists agree; `npm run test:r` builds a hosted preset again in R and holds it to its key.
 
 ## How it is put together
