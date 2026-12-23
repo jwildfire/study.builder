@@ -115,25 +115,14 @@ export function daysOf(value) {
   return Math.round(Number(years) * 365 + Number(months) * 30 + Number(weeks) * 7 + Number(days));
 }
 
-/** A text with what stands between a `<` and the next `>` left out; in one pass, whatever it holds. */
-function untagged(said) {
-  let out = '';
-  let at = 0;
-  for (;;) {
-    const open = said.indexOf('<', at);
-    const close = open < 0 ? -1 : said.indexOf('>', open);
-    if (close < 0) return out + said.slice(at);
-    out += `${said.slice(at, open)} `;
-    at = close + 1;
-  }
-}
-
-const words = (value) => untagged(text(value)).replace(/\s+/g, ' ').trim();
+/** A design's text on one line, as typed: plain text, so a `<` stays. */
+const words = (value) => oneLine(text(value));
 
 /**
  * A protocol's design, read and written back whole: what the protocol says of
  * arms, epochs, objectives, endpoints, estimands and the population. Nothing
- * here is simulated; it is kept to be shown.
+ * here is simulated; it is kept to be shown. Its texts are plain text, as the
+ * other fields' are: a `<` stays as typed.
  * @param {*} given A design, as `readUsdm` makes one.
  * @returns {?Object} The design, or null when there is none to keep.
  */
@@ -659,9 +648,11 @@ function outSaid(out) {
     ...Object.entries(hidden).map(([name, count]) => counted(count, `${name} element`))
   ].filter(Boolean);
   return [
-    left.length ? `Left out of the titles and the eligibility criteria: ${left.join(', ')}.` : '',
+    left.length
+      ? `Left out of the titles, the eligibility criteria and the design: ${left.join(', ')}.`
+      : '',
     img
-      ? `The titles and the eligibility criteria hold ${counted(img, 'image')}; ${img === 1 ? 'it stands' : 'each stands'} as the words the file gives for it, or as [image].`
+      ? `The titles, the eligibility criteria and the design hold ${counted(img, 'image')}; ${img === 1 ? 'it stands' : 'each stands'} as the words the file gives for it, or as [image].`
       : ''
   ].filter(Boolean);
 }
@@ -705,14 +696,12 @@ function inOrder(criteria) {
 }
 
 /**
- * A USDM file's eligibility criteria, as plain text.
- * @returns {{eligibility: Object, notes: string[], out: Object<string, number>}} The criteria, a sentence for what could not be read of them, and how many parts are not in them as words.
+ * What the references in a file's texts stand for: `referIn(dictionaryId)`
+ * gives the `refer` that `plainText` takes, for a text of that dictionary.
+ * Each reference and each text is worked out once: a file may repeat one at will.
  */
-function criteriaOf(version, design, byId, texts) {
-  const items = new Map(records(version.eligibilityCriterionItems).map((item) => [item.id, item]));
+function referencesOf(version, byId, texts) {
   const dictionaries = new Map(records(version.dictionaries).map((one) => [one.id, one]));
-  // What each reference and each text comes to, worked out once: a file may
-  // repeat one at will.
   const pointedTo = new Map();
   const pointed = (attributes) => {
     const id = attributes.get('id');
@@ -740,11 +729,22 @@ function criteriaOf(version, design, byId, texts) {
         : wordsOf(reference, texts)
     );
   };
-  const referIn = (dictionary) => (element, attributes) => {
-    if (element === 'usdm:ref') return pointed(attributes);
-    if (element !== 'usdm:tag' || !dictionary) return null;
-    return tagged(dictionary, attributes.get('name'));
+  return (dictionaryId) => {
+    const dictionary = dictionaries.get(dictionaryId);
+    return (element, attributes) => {
+      if (element === 'usdm:ref') return pointed(attributes);
+      if (element !== 'usdm:tag' || !dictionary) return null;
+      return tagged(dictionary, attributes.get('name'));
+    };
   };
+}
+
+/**
+ * A USDM file's eligibility criteria, as plain text.
+ * @returns {{eligibility: Object, notes: string[], out: Object<string, number>}} The criteria, a sentence for what could not be read of them, and how many parts are not in them as words.
+ */
+function criteriaOf(version, design, referIn, texts) {
+  const items = new Map(records(version.eligibilityCriterionItems).map((item) => [item.id, item]));
   const readOnce = new Map();
   const eligibility = { inclusion: [], exclusion: [] };
   const out = {};
@@ -774,7 +774,7 @@ function criteriaOf(version, design, byId, texts) {
     }
     const item = items.get(criterion.criterionItemId);
     const read = once(readOnce, item, () =>
-      texts.read(item && item.text, referIn(dictionaries.get(item && item.dictionaryId)))
+      texts.read(item && item.text, referIn(item && item.dictionaryId))
     );
     if (!read) {
       unread += 1;
@@ -1190,64 +1190,11 @@ export function readUsdm(given) {
   };
   const planned = numberOf(population.plannedEnrollmentNumber);
   const phase = isRecord(design.studyPhase) ? design.studyPhase.standardCode : null;
-  // The design: what each arm gets in each epoch, the objectives with their
-  // endpoints, the estimands and the population, as the file says them.
   const armNames = new Map(records(design.arms).map((arm) => [arm.id, called(arm)]));
   const elements = new Map(records(design.elements).map((element) => [element.id, element]));
   const interventions = new Map(
     records(version.studyInterventions).map((one) => [one.id, called(one)])
   );
-  const analysisSets = new Map(
-    records(design.analysisPopulations).map((one) => [one.id, text(one.text) || called(one)])
-  );
-  const described = {
-    model: decode(design.model),
-    blinding: decode(isRecord(design.blindingSchema) ? design.blindingSchema.standardCode : null),
-    arms: records(design.arms).map((arm) => ({
-      name: called(arm),
-      type: decode(arm.type),
-      about: text(arm.description)
-    })),
-    epochs: records(design.epochs).map((epoch) => ({
-      name: called(epoch),
-      type: decode(epoch.type),
-      about: text(epoch.description)
-    })),
-    cells: records(design.studyCells).map((cell) => ({
-      arm: armNames.get(cell.armId),
-      epoch: called(epochs.get(cell.epochId)),
-      elements: list(cell.elementIds)
-        .map((id) => elements.get(id))
-        .filter(Boolean)
-        .map((element) => ({ name: called(element), about: text(element.description) }))
-    })),
-    objectives: records(design.objectives).map((objective) => ({
-      level: decode(objective.level),
-      text: objective.text,
-      endpoints: records(objective.endpoints).map((endpoint) => ({
-        id: endpoint.id,
-        level: decode(endpoint.level),
-        text: endpoint.text
-      }))
-    })),
-    estimands: records(design.estimands).map((estimand) => ({
-      name: called(estimand),
-      summary: estimand.populationSummary,
-      population: analysisSets.get(estimand.analysisPopulationId),
-      endpoint: estimand.variableOfInterestId,
-      interventions: list(estimand.interventionIds).map((id) => interventions.get(id)),
-      events: records(estimand.intercurrentEvents).map((event) => ({
-        text: event.text,
-        strategy: event.strategy
-      }))
-    })),
-    population: {
-      about: text(population.description),
-      completes: numberOf(population.plannedCompletionNumber),
-      sex: list(population.plannedSex).map(decode).filter(Boolean).join(', '),
-      analysis: [...analysisSets.values()]
-    }
-  };
   const indication = records(design.indications)[0] || {};
   const { byId, extensions } = elementsOf(study);
   // A title is known by its kind and not by its place. Where none is marked
@@ -1260,7 +1207,86 @@ export function readUsdm(given) {
   const titled = (kind) => (titles.find((title) => isOf(title.type, TITLES[kind])) || {}).text;
   const { product, notes: ofProduct } = productOf(version, design);
   const { age, notes: ofAge } = plannedAge(population);
-  const { eligibility, notes: ofCriteria, out } = criteriaOf(version, design, byId, texts);
+  const referIn = referencesOf(version, byId, texts);
+  const { eligibility, notes: ofCriteria, out } = criteriaOf(version, design, referIn, texts);
+  // The design: what each arm gets in each epoch, the objectives with their
+  // endpoints, the estimands and the population, as the file says them. Its
+  // texts are read as the eligibility criteria are, after them, by the same reader.
+  const ofDesign = { out: {}, unresolved: new Set(), references: 0, shortened: 0 };
+  const plain = (entry, field) => {
+    const read = texts.read(entry[field], referIn(entry.dictionaryId));
+    if (!read) return '';
+    for (const [what, count] of Object.entries(read.out)) {
+      ofDesign.out[what] = (ofDesign.out[what] || 0) + count;
+    }
+    ofDesign.references += read.unresolved.length;
+    for (const name of read.unresolved) ofDesign.unresolved.add(name);
+    if (read.cut) ofDesign.shortened += 1;
+    return oneLine(read.text);
+  };
+  const analysisSets = new Map(
+    records(design.analysisPopulations).map((one) => [one.id, plain(one, 'text') || called(one)])
+  );
+  const described = {
+    model: decode(design.model),
+    blinding: decode(isRecord(design.blindingSchema) ? design.blindingSchema.standardCode : null),
+    arms: records(design.arms).map((arm) => ({
+      name: called(arm),
+      type: decode(arm.type),
+      about: plain(arm, 'description')
+    })),
+    epochs: records(design.epochs).map((epoch) => ({
+      name: called(epoch),
+      type: decode(epoch.type),
+      about: plain(epoch, 'description')
+    })),
+    cells: records(design.studyCells).map((cell) => ({
+      arm: armNames.get(cell.armId),
+      epoch: called(epochs.get(cell.epochId)),
+      elements: list(cell.elementIds)
+        .map((id) => elements.get(id))
+        .filter(Boolean)
+        .map((element) => ({ name: called(element), about: plain(element, 'description') }))
+    })),
+    objectives: records(design.objectives).map((objective) => ({
+      level: decode(objective.level),
+      text: plain(objective, 'text'),
+      endpoints: records(objective.endpoints).map((endpoint) => ({
+        id: endpoint.id,
+        level: decode(endpoint.level),
+        text: plain(endpoint, 'text')
+      }))
+    })),
+    estimands: records(design.estimands).map((estimand) => ({
+      name: called(estimand),
+      summary: plain(estimand, 'populationSummary'),
+      population: analysisSets.get(estimand.analysisPopulationId),
+      endpoint: estimand.variableOfInterestId,
+      interventions: list(estimand.interventionIds).map((id) => interventions.get(id)),
+      events: records(estimand.intercurrentEvents).map((event) => ({
+        text: plain(event, 'text'),
+        strategy: plain(event, 'strategy')
+      }))
+    })),
+    population: {
+      about: plain(population, 'description'),
+      completes: numberOf(population.plannedCompletionNumber),
+      sex: list(population.plannedSex).map(decode).filter(Boolean).join(', '),
+      analysis: [...analysisSets.values()]
+    }
+  };
+  for (const [what, count] of Object.entries(ofDesign.out)) out[what] = (out[what] || 0) + count;
+  if (ofDesign.references) {
+    const its = ofDesign.references === 1 ? 'its name stands' : 'their names stand';
+    ofCriteria.push(
+      `${counted(ofDesign.references, 'reference')} in the design could not be resolved; ${its} in square brackets in the text (${named([...ofDesign.unresolved], 6)}).`
+    );
+  }
+  if (ofDesign.shortened) {
+    ofCriteria.push(
+      `${counted(ofDesign.shortened, 'text of the design was', 'texts of the design were')} shortened, with an ellipsis where the text ends.`
+    );
+  }
   for (const title of titles) {
     for (const [what, count] of Object.entries(title.out)) out[what] = (out[what] || 0) + count;
   }
@@ -1270,7 +1296,7 @@ export function readUsdm(given) {
   }
   if (texts.over) {
     ofCriteria.push(
-      `The titles, the eligibility criteria and what they refer to come to more than the ${READ_LIMIT.toLocaleString('en-US')} characters that are read of a file, markup included; the rest was left out.`
+      `The titles, the eligibility criteria, the design and what they refer to come to more than the ${READ_LIMIT.toLocaleString('en-US')} characters that are read of a file, markup included; the rest was left out.`
     );
   }
   left.push(...ofProduct, ...ofAge, ...ofCriteria, ...notRead(version, design, extensions));

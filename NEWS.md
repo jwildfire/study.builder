@@ -1,6 +1,6 @@
 # study.builder, unreleased
 
-gsm's metrics by country, by participant and for the study, and the site risk score, beside the twelve site metrics; and more of a CDISC USDM protocol read and shown. Every table a study had before is as it was; the reporting tables gain rows, and the hosted studies are not rebuilt yet.
+gsm's metrics by country, by participant and for the study, and the site risk score, beside the twelve site metrics; and more of a CDISC USDM protocol read and shown. Every table a study had before is as it was; the reporting tables gain rows. The hosted protocols and studies are rebuilt with both.
 
 ## What's new
 
@@ -16,13 +16,14 @@ gsm's metrics by country, by participant and for the study, and the site risk sc
 - **A hostile file does not hold up the page.** What a text refers to is read once, and the texts read of one file have a limit, said in a note when it is met.
 - **An arm may carry a weight.** `{ name, weight }` beside a plain name, for the randomization ratio a person adds. It is kept in files, settings and studies, and shown; it is not simulated yet. `StudyBuilder.armNames` and `StudyBuilder.ageSaid` are new.
 - **The protocol format is written down.** `protocols/protocol.schema.json` is a JSON Schema of `study.builder/protocol/1`, with two made-up examples. Every file saved before is still one, and opens as it did. A study.builder before this one passes over the new fields, and drops an arm that carries a weight.
-- **The hosted protocols are not read again yet.** The five files keep their earlier titles until their studies are rebuilt; the README says how, in one step with the metrics.
-- **Not rebuilt yet.** The hosted ready-made studies and the protocols' studies were built before these metrics. `npm run test:r` accepts a hosted study whose tables are as they were with only these additions; that allowance goes once they are rebuilt.
+- **An objective's and an endpoint's text is read as plain text,** as the eligibility criteria are, with what it refers to filled in. Before, whatever stood between a `<` and the next `>` was dropped. Two texts in CDISC's examples are whole again: the Alexion protocol's safety endpoint, five list items that ran together and now each start with a dash, and the observational example's second objective, which ended "over the age of" and now ends with the reference the file gives, `[min_age]`, in square brackets since the file gives no value for it. A `<` in a design kept in a file stays as typed.
+- **The hosted protocols and studies are rebuilt.** The five protocol files hold the official title and the new fields, and their `notes` say more. The protocols' studies and the hosted ready-made studies carry every gsm metric their tables allow, and a note names the rest. The temporary allowances that let `npm run protocols:check` and `npm run test:r` pass them as they were are gone.
 
 ## Tests
 
 - New tests of what is read of each of CDISC's five files, field by field against values read by hand; of damaged and hostile files; of arms in both forms through the form, the settings, the views and saved files; of files saved before; and of the format's schema.
-- New unit tests for the check `npm run test:r` makes of a hosted study: kept rows pass; a changed value in Metrics, a column or a table no new metric makes, a missing table and a change in an earlier snapshot each fail; and a study whose key matches passes outright.
+- `npm run test:r` holds a hosted preset to its key again: the study its settings build in R today is the one hosted, with the same key.
+- New tests that the two repaired texts of the design are whole, and that a `<` in a design is kept.
 
 # study.builder v0.10.0
 

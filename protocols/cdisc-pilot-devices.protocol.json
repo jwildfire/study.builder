@@ -1,7 +1,9 @@
 {
   "format": "study.builder/protocol/1",
   "name": "CDISC PILOT - LZZT",
-  "title": "H2Q-MC-LZZT",
+  "title": "Safety and Efficacy of the Xanomeline Transdermal Therapeutic System (TTS) in Patients with Mild to Moderate Alzheimer's Disease",
+  "acronym": "H2Q-MC-LZZT",
+  "short_title": "Xanomeline (LY246708)",
   "source": {
     "kind": "usdm",
     "version": "4.0.0",
@@ -13,11 +15,18 @@
     "license": "CC-BY-4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "attribution": "Content based on DDF-RA (GitHub), https://github.com/cdisc-org/DDF-RA, used under the CC-BY-4.0 licence.",
-    "changes": "Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
+    "changes": "Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities) and what it shows (the titles, the product, the planned age and the eligibility criteria). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
   },
   "phase": "P2",
   "indication": "Indication 1",
+  "therapeutic_area": "Mild to Moderate Alzheimer's Disease",
+  "product": "Brillo Product 1",
   "participants": 300,
+  "age": {
+    "min": 50,
+    "max": 100,
+    "unit": "Year"
+  },
   "arms": [
     "Placebo",
     "Xanomeline Low Dose",
@@ -823,8 +832,22 @@
       "analysis": []
     }
   },
+  "eligibility": {
+    "inclusion": [
+      "Subjects shall be between 50 years and 100 years",
+      "Patients with Probable Mild to Moderate Alzheimer's Disease as defined by the NINCDS and the ADRDA guidelines (Attachment LZZT.7)",
+      "MMSE score of 10 to 23"
+    ],
+    "exclusion": [
+      "Persons who have previously completed or withdrawn from this study or any other study investigating xanomeline TTS or the oral formulation of xanomeline."
+    ]
+  },
   "notes": [
     "3 other timelines in the file are not simulated (Adverse Event Timeline, Early Termination Timeline, Vital Sign Blood Pressure Timeline): the times within a visit, and what happens off the schedule.",
-    "2 activities have a timeline of their own within a visit (sampling at set hours, say); they are simulated once a visit."
+    "2 activities have a timeline of their own within a visit (sampling at set hours, say); they are simulated once a visit.",
+    "Not read, of the design: 1 more indication (Indication 2); 1 more therapeutic area (Alzheimer's disease); 2 cohorts (POP2, POP3); 15 start and end rules; whether healthy volunteers take part (no).",
+    "Not read, of the treatment: the dose, route and timing of 2 interventions (Int Label 1, Int Label 2); 2 devices (New infusion pump, Injection).",
+    "Not read, of the schedule: 3 procedures; where and how 12 visits take place.",
+    "Not read, of the trial and its document: the sponsor (Eli Lilly); 3 other organizations; 3 sites; 1 amendment; 1 date; 2 identifiers; 133 text sections."
   ]
 }

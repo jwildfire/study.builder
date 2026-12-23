@@ -1373,7 +1373,7 @@ describe('the loader on a page', () => {
         one.querySelector('.sb-next-line').textContent
       ])
     ).toEqual([
-      ['tables', 'Browse the tables', '42 tables in 5 layers, raw to reporting.'],
+      ['tables', 'Browse the tables', '59 tables in 5 layers, raw to reporting.'],
       [
         'rbqm',
         'Check the sites',

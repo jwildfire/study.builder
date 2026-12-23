@@ -3,7 +3,7 @@
     "id": "cdisc-pilot",
     "file": "cdisc-pilot.protocol.json",
     "name": "CDISC PILOT - LZZT",
-    "title": "LZZT",
+    "title": "Safety and Efficacy of the Xanomeline Transdermal Therapeutic System (TTS) in Patients with Mild to Moderate Alzheimer's Disease",
     "phase": "P2",
     "indication": "Alzheimer's disease",
     "participants": 300,
@@ -30,19 +30,23 @@
     },
     "notes": [
       "3 other timelines in the file are not simulated (Adverse Event Timeline, Early Termination Timeline, Vital Sign Blood Pressure Timeline): the times within a visit, and what happens off the schedule.",
-      "2 activities have a timeline of their own within a visit (sampling at set hours, say); they are simulated once a visit."
+      "2 activities have a timeline of their own within a visit (sampling at set hours, say); they are simulated once a visit.",
+      "Not read, of the design: 1 more therapeutic area (Alzheimer's disease); 2 characteristics (EXTENSION, ADAPTIVE); 15 start and end rules; whether healthy volunteers take part (no).",
+      "Not read, of the treatment: the dose, route and timing of 1 intervention (Xinomiline).",
+      "Not read, of the schedule: 3 procedures; 2 conditions; where and how 12 visits take place.",
+      "Not read, of the trial and its document: the sponsor (Eli Lilly); 2 other organizations; 1 site; 1 amendment; 1 date; 2 identifiers; 85 text sections."
     ],
     "source": "CDISC_Pilot_Study.json",
     "license": "CC-BY-4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "attribution": "Content based on DDF-RA (GitHub), https://github.com/cdisc-org/DDF-RA, used under the CC-BY-4.0 licence.",
-    "changes": "Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
+    "changes": "Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities) and what it shows (the titles, the product, the planned age and the eligibility criteria). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
   },
   {
     "id": "cdisc-pilot-devices",
     "file": "cdisc-pilot-devices.protocol.json",
     "name": "CDISC PILOT - LZZT",
-    "title": "H2Q-MC-LZZT",
+    "title": "Safety and Efficacy of the Xanomeline Transdermal Therapeutic System (TTS) in Patients with Mild to Moderate Alzheimer's Disease",
     "phase": "P2",
     "indication": "Indication 1",
     "participants": 300,
@@ -69,19 +73,23 @@
     },
     "notes": [
       "3 other timelines in the file are not simulated (Adverse Event Timeline, Early Termination Timeline, Vital Sign Blood Pressure Timeline): the times within a visit, and what happens off the schedule.",
-      "2 activities have a timeline of their own within a visit (sampling at set hours, say); they are simulated once a visit."
+      "2 activities have a timeline of their own within a visit (sampling at set hours, say); they are simulated once a visit.",
+      "Not read, of the design: 1 more indication (Indication 2); 1 more therapeutic area (Alzheimer's disease); 2 cohorts (POP2, POP3); 15 start and end rules; whether healthy volunteers take part (no).",
+      "Not read, of the treatment: the dose, route and timing of 2 interventions (Int Label 1, Int Label 2); 2 devices (New infusion pump, Injection).",
+      "Not read, of the schedule: 3 procedures; where and how 12 visits take place.",
+      "Not read, of the trial and its document: the sponsor (Eli Lilly); 3 other organizations; 3 sites; 1 amendment; 1 date; 2 identifiers; 133 text sections."
     ],
     "source": "devices.json",
     "license": "CC-BY-4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "attribution": "Content based on DDF-RA (GitHub), https://github.com/cdisc-org/DDF-RA, used under the CC-BY-4.0 licence.",
-    "changes": "Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
+    "changes": "Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities) and what it shows (the titles, the product, the planned age and the eligibility criteria). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
   },
   {
     "id": "alexion-wilsons",
     "file": "alexion-wilsons.protocol.json",
     "name": "ALXN1840-WD-204",
-    "title": "Copper and Molybdenum Balance in Participants with Wilson Disease Treated with ALXN1840",
+    "title": "A Phase 2, Open-label Study to Assess Copper and Molybdenum Balance in Participants with Wilson Disease Treated with ALXN1840",
     "phase": "P2",
     "indication": "Wilson's Disease",
     "participants": 10,
@@ -108,19 +116,23 @@
       "4 other timelines in the file are not simulated (Adverse Event Timeline, Early Termination Timeline, PKPD Timeline, Unscheduled Timeline): the times within a visit, and what happens off the schedule.",
       "The schedule has 1 decision point; every visit is read as if each participant has it, whichever way a decision goes.",
       "1 study day has more than one visit; they are kept apart by name, and simulated on the same day.",
-      "1 activity has a timeline of its own within a visit (sampling at set hours, say); it is simulated once a visit."
+      "1 activity has a timeline of its own within a visit (sampling at set hours, say); it is simulated once a visit.",
+      "Not read, of the design: 2 cohorts (Cohort 1 (treatment experienced), Cohort 2 (treatment naïve)); 1 characteristic (ADAPTIVE); 4 start and end rules; whether healthy volunteers take part (no).",
+      "Not read, of the treatment: the dose, route and timing of 1 intervention (ALXN1840).",
+      "Not read, of the schedule: 1 procedure; 26 conditions; where and how 50 visits take place.",
+      "Not read, of the trial and its document: the sponsor (Alexion); 4 other organizations; 1 site; 4 amendments; 4 identifiers; 17 abbreviations; 105 text sections."
     ],
     "source": "Alexion_NCT04573309_Wilsons.json",
     "license": "CC-BY-4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "attribution": "Content based on DDF-RA (GitHub), https://github.com/cdisc-org/DDF-RA, used under the CC-BY-4.0 licence.",
-    "changes": "Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
+    "changes": "Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities) and what it shows (the titles, the product, the planned age and the eligibility criteria). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
   },
   {
     "id": "lilly-nasal-glucagon",
     "file": "lilly-nasal-glucagon.protocol.json",
     "name": "LY900018",
-    "title": "A Study of Nasal Glucagon (LY900018) in Japanese Participants With Diabetes Mellitus",
+    "title": "A Phase 3 Study of Nasal Glucagon (LY900018) Compared to Intramuscular Glucagon for Treatment of Insulin-induced Hypoglycemia in Japanese Patients with Diabetes Mellitus",
     "phase": "P3",
     "indication": "T1DM",
     "participants": 75,
@@ -147,19 +159,25 @@
     "notes": [
       "2 other timelines in the file are not simulated (Hypoinduction, Treatment Phase): the times within a visit, and what happens off the schedule.",
       "3 study days have more than one visit; they are kept apart by name, and simulated on the same day.",
-      "2 activities have a timeline of their own within a visit (sampling at set hours, say); they are simulated once a visit."
+      "2 activities have a timeline of their own within a visit (sampling at set hours, say); they are simulated once a visit.",
+      "The file marks 2 interventions as experimental (LY900018, GlucaGen); the first was read as the product.",
+      "The planned age is given by cohort (Type-1 Diabetes Mellitus Cohort 18 to 64 years, Type-2 Diabetes Mellitus Cohort 20 to 70 years); the lowest and the highest of them were read.",
+      "Not read, of the design: 1 more indication (T2DM); 2 cohorts (Type-1 Diabetes Mellitus Cohort, Type-2 Diabetes Mellitus Cohort); 10 start and end rules; whether healthy volunteers take part (no).",
+      "Not read, of the treatment: the dose, route and timing of 2 interventions (LY900018, GlucaGen).",
+      "Not read, of the schedule: 8 procedures; 25 conditions; where and how 7 visits take place.",
+      "Not read, of the trial and its document: the sponsor (Eli Lilly Japan K.K); 1 other organization; 1 amendment; 1 date; 2 identifiers; 112 text sections."
     ],
     "source": "EliLilly_NCT03421379_Diabetes.json",
     "license": "CC-BY-4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "attribution": "Content based on DDF-RA (GitHub), https://github.com/cdisc-org/DDF-RA, used under the CC-BY-4.0 licence.",
-    "changes": "Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
+    "changes": "Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities) and what it shows (the titles, the product, the planned age and the eligibility criteria). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
   },
   {
     "id": "observational",
     "file": "observational.protocol.json",
     "name": "SCOPE1",
-    "title": "SIMPLE",
+    "title": "Something Very Official",
     "phase": "P3",
     "indication": "Indication 1",
     "participants": 120,
@@ -185,12 +203,19 @@
     },
     "notes": [
       "The schedule has 1 decision point; every visit is read as if each participant has it, whichever way a decision goes.",
-      "1 study day has more than one visit; they are kept apart by name, and simulated on the same day."
+      "1 study day has more than one visit; they are kept apart by name, and simulated on the same day.",
+      "The planned age is given by cohort (COHORT1 18 to 30 years, COHORT2 31 to 70 years); the lowest and the highest of them were read.",
+      "4 references in the eligibility criteria could not be resolved; their names stand in square brackets in the text (min_age, max_age, max_agexxx).",
+      "1 reference in the design could not be resolved; its name stands in square brackets in the text (min_age).",
+      "Not read, of the design: the study type (Observational Study); 1 more indication (Indication 2); 1 more therapeutic area (Diabetes mellitus (disorder)); 2 cohorts (COHORT1, COHORT2); 2 characteristics (EXTENSION, ADAPTIVE); 13 start and end rules; whether healthy volunteers take part (yes).",
+      "Not read, of the treatment: the dose, route and timing of 2 interventions (Int Label 1, Int Label 2).",
+      "Not read, of the schedule: 2 procedures; 3 conditions; where and how 6 visits take place.",
+      "Not read, of the trial and its document: the sponsor (ACME Pharma); 6 other organizations; 3 sites; 4 amendments; 1 date; 5 identifiers; 6 text sections."
     ],
     "source": "observational.json",
     "license": "CC-BY-4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "attribution": "Content based on DDF-RA (GitHub), https://github.com/cdisc-org/DDF-RA, used under the CC-BY-4.0 licence.",
-    "changes": "Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
+    "changes": "Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities) and what it shows (the titles, the product, the planned age and the eligibility criteria). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
   }
 ]

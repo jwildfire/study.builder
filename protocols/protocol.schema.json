@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://jwildfire.github.io/study.builder/protocols/protocol.schema.json",
   "title": "study.builder protocol",
-  "description": "The design of one trial, as far as a simulated study follows or shows it: small enough to write by hand. study.builder reads it from a CDISC USDM 4 study definition, or as it is. Only format and visits are needed. A field left out is one the protocol does not say; a reader passes over a field it does not know. Every text is plain text, never markup; those of design are still read in an older way, which its description tells. A length here is a number of characters, counted as Unicode code points. Version 1.",
+  "description": "The design of one trial, as far as a simulated study follows or shows it: small enough to write by hand. study.builder reads it from a CDISC USDM 4 study definition, or as it is. Only format and visits are needed. A field left out is one the protocol does not say; a reader passes over a field it does not know. Every text is plain text, never markup: a < is kept as typed. A length here is a number of characters, counted as Unicode code points. Version 1.",
   "type": "object",
   "required": [
     "format",
@@ -342,7 +342,7 @@
     },
     "design": {
       "type": "object",
-      "description": "What the protocol says of the trial’s design. Shown, not simulated. Its texts, objectives and endpoints among them, are not yet plain text in full: a reader takes whatever stands between a < and the next > for markup and drops it, a comparison too, and keeps no line breaks. Write “below 7% or above 10%” there and not “<7% or >10%”.",
+      "description": "What the protocol says of the trial’s design. Shown, not simulated. Its texts are plain text, as every other one is, each on one line.",
       "properties": {
         "model": {
           "type": "string",
