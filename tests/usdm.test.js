@@ -175,6 +175,7 @@ const EXAMPLES = {
     notes: [
       'The planned age is given by cohort (COHORT1 18 to 30 years, COHORT2 31 to 70 years); the lowest and the highest of them were read.',
       '4 references in the eligibility criteria could not be resolved; their names stand in square brackets in the text (min_age, max_age, max_agexxx).',
+      '1 reference in the design could not be resolved; its name stands in square brackets in the text (min_age).',
       'Not read, of the design: the study type (Observational Study); 1 more indication (Indication 2); 1 more therapeutic area (Diabetes mellitus (disorder)); 2 cohorts (COHORT1, COHORT2); 2 characteristics (EXTENSION, ADAPTIVE); 13 start and end rules; whether healthy volunteers take part (yes).',
       'Not read, of the treatment: the dose, route and timing of 2 interventions (Int Label 1, Int Label 2).',
       'Not read, of the schedule: 2 procedures; 3 conditions; where and how 6 visits take place.',
@@ -1036,10 +1037,10 @@ describe('references and the work a file may ask for', () => {
     );
     expect(protocol.eligibility.inclusion).toEqual(['6 8 [image]', 'b']);
     expect(protocol.notes).toContain(
-      'Left out of the titles and the eligibility criteria: 3 struck-out parts, 1 comment, 1 svg element.'
+      'Left out of the titles, the eligibility criteria and the design: 3 struck-out parts, 1 comment, 1 svg element.'
     );
     expect(protocol.notes).toContain(
-      'The titles and the eligibility criteria hold 2 images; each stands as the words the file gives for it, or as [image].'
+      'The titles, the eligibility criteria and the design hold 2 images; each stands as the words the file gives for it, or as [image].'
     );
   });
 
@@ -1079,7 +1080,7 @@ describe('references and the work a file may ask for', () => {
         `Eligibility criteria left out: ${1000 - protocol.eligibility.inclusion.length} not reached.`
       );
       expect(protocol.notes).toContain(
-        'The titles, the eligibility criteria and what they refer to come to more than the 10,000,000 characters that are read of a file, markup included; the rest was left out.'
+        'The titles, the eligibility criteria, the design and what they refer to come to more than the 10,000,000 characters that are read of a file, markup included; the rest was left out.'
       );
       expect(took).toBeLessThan(5000);
       // Many small powers side by side are one, and cost no more for it.
@@ -1093,7 +1094,7 @@ describe('references and the work a file may ask for', () => {
     SLOW
   );
 
-  it('an objective of nothing but opening brackets takes no time, and markup goes as it went', () => {
+  it('an objective of nothing but opening brackets takes no time, and is read as a criterion is', () => {
     const usdm = example('observational.json');
     const [objective] = usdm.study.versions[0].studyDesigns[0].objectives;
     const readAs = (text) => {
@@ -1101,15 +1102,70 @@ describe('references and the work a file may ask for', () => {
       return readUsdm(usdm).design.objectives[0].text;
     };
     const started = performance.now();
-    expect(readAs('<'.repeat(200000))).toHaveLength(200000);
+    const long = readAs('<'.repeat(200000));
     expect(performance.now() - started).toBeLessThan(1000);
+    expect(long).toHaveLength(TEXT_LIMIT);
+    expect(long.endsWith('…')).toBe(true);
+    objective.text = '<'.repeat(200000);
+    expect(readUsdm(usdm).notes).toContain(
+      '1 text of the design was shortened, with an ellipsis where the text ends.'
+    );
     for (const text of ['a<b>c', 'a<<b>c>d', '<p>a</p> b <', 'x < y', 'a><b', '<>z', 'plain']) {
-      const before = text
-        .replace(/<[^>]*>/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-      expect(readAs(text), text).toBe(before);
+      expect(readAs(text), text).toBe(plainText(text).text.replace(/\s+/g, ' '));
     }
+    // What is not markup beyond doubt stays as typed, a comparison above all.
+    expect(readAs('HbA1c <7% or >10%')).toBe('HbA1c <7% or >10%');
+    expect(readAs('a <b and c> d')).toBe('a <b and c> d');
+  });
+
+  it('the two texts the older reading lost are whole', () => {
+    // It dropped whatever stood between a < and the next >.
+    const alexion = readUsdm(example('Alexion_NCT04573309_Wilsons.json'));
+    const safety = alexion.design.objectives
+      .flatMap((objective) => objective.endpoints)
+      .find((endpoint) => endpoint.id === 'Endpoint_8');
+    // Five list items, each with its mark, on one line as every text of the design is.
+    expect(safety.text).toBe(
+      [
+        '- Treatment emergent adverse events (TEAEs)/serious adverse events (SAEs)',
+        '- Clinical laboratory assessments (serum chemistry, hematology, coagulation, and urinalysis)',
+        '- Physical examinations',
+        '- Heart rate, intervals (PR, QRS, QT and QTc), and clinically significant electrocardiogram (ECG) findings as determined by triplicate 12-lead ECG',
+        '- Vital sign assessments (blood pressure and heart rate)'
+      ].join(' ')
+    );
+    const observational = readUsdm(example('observational.json'));
+    expect(observational.design.objectives[1].text).toBe(
+      'The secondary efficacy objective for this study is to evaluate the efficacy of TCZ compared with placebo in combination with SOC for the treatment of severe COVID-19 pneumonia over the age of [min_age]'
+    );
+    // A comparison in an endpoint stays as typed.
+    expect(
+      observational.design.objectives
+        .flatMap((objective) => objective.endpoints)
+        .map((one) => one.text)
+    ).toContain(
+      'Time to clinical improvement (TTCI) defined as a National Early Warning Score 2 (NEWS2) of <=2 maintained for 24 hours'
+    );
+    // Read back, they are the same.
+    expect(readProtocol(JSON.parse(JSON.stringify(alexion))).design).toEqual(alexion.design);
+  });
+
+  it('a design kept in a file keeps a < as typed', () => {
+    const kept = readProtocol({
+      ...minimal(),
+      design: {
+        objectives: [
+          {
+            text: 'Keep HbA1c <7% or >10% <b>here</b>',
+            endpoints: [{ id: 'E1', text: 'Line one\nLine two <3' }]
+          }
+        ],
+        arms: [{ name: 'A <1', about: 'x < y' }]
+      }
+    });
+    expect(kept.design.objectives[0].text).toBe('Keep HbA1c <7% or >10% <b>here</b>');
+    expect(kept.design.objectives[0].endpoints[0].text).toBe('Line one Line two <3');
+    expect(kept.design.arms[0]).toEqual({ name: 'A <1', about: 'x < y' });
   });
 });
 
@@ -1631,9 +1687,8 @@ describe('the format as it is written down', () => {
       expect('age' in readProtocol(given)).toBe(max !== 1000000);
     }
     expect(schema.description).toMatch(/Unicode code points/);
-    expect(schema.$defs[design.$ref.split('/').at(-1)].description).toMatch(
-      /between a < and the next >/
-    );
+    expect(schema.description).toMatch(/a < is kept as typed/);
+    expect(schema.$defs[design.$ref.split('/').at(-1)].description).not.toMatch(/between a </);
     expect(textOf('protocols/protocol.schema.json')).not.toMatch(/licence/i);
   });
 
