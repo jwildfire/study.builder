@@ -175,10 +175,25 @@ check(
 );
 const results = firstRows(first.table('reporting', 'Results').text, 5000);
 const metricAt = results.header.indexOf('MetricID');
+const levelAt = results.header.indexOf('GroupLevel');
+const metricsAt = (level) =>
+  [
+    ...new Set(results.rows.filter((row) => row[levelAt] === level).map((row) => row[metricAt]))
+  ].join(' ');
+const eight = [1, 2, 3, 4, 5, 6, 7, 12].map((n) => String(n).padStart(4, '0'));
 check(
-  'Results has a row for each site of each of the eight metrics',
-  new Set(results.rows.map((row) => row[metricAt])).size === 8,
-  [...new Set(results.rows.map((row) => row[metricAt]))].join(' ')
+  'Results has the eight site metrics and the risk score by site, the same eight by country, and the discontinuation limit for the study',
+  metricsAt('Site') === [...eight.map((n) => `Analysis_kri${n}`), 'Analysis_srs0001'].join(' ') &&
+    metricsAt('Country') === eight.map((n) => `Analysis_cou${n}`).join(' ') &&
+    metricsAt('Study') === 'Analysis_qtl0002' &&
+    metricsAt('Subject') === '',
+  ['Site', 'Country', 'Study', 'Subject'].map(metricsAt).join('; ')
+);
+check(
+  'a metric with no table to read is named in the notes, with the table',
+  first.notes.some((note) => /^gsm metrics not run.*qtl0001 \(no Mapped_EXCLUSION\)/.test(note)) &&
+    !first.notes.some((note) => /was not made/.test(note)),
+  first.notes.at(-1)
 );
 
 // The metadata: every key it names is a key of the data.
@@ -661,6 +676,62 @@ check(
   monitoring.table('analysis', 'kri0008').made.from.join()
 );
 
+// With eligibility, PK and deaths too, every gsm metric runs: by site, by country, by participant and for the study.
+const metricIds = every.layers[3].tables
+  .filter((table) => /^(kri|cou|pat|qtl|srs)\d+$/.test(table.id))
+  .map((table) => table.id);
+check(
+  'a study with every domain has all 34 gsm metrics, and none stopped',
+  metricIds.length === 34 && !every.notes.some((note) => /not run|was not made/.test(note)),
+  metricIds.join(' ')
+);
+const rowsNamed = (id) => {
+  const { header, rows } = firstRows(every.table('reporting', id).text, Infinity);
+  return rows.map((row) => Object.fromEntries(header.map((name, at) => [name, row[at]])));
+};
+const allResults = rowsNamed('Results');
+const allMetrics = rowsNamed('Metrics');
+check(
+  'every result’s level is its metric’s, and Metrics has a row for each',
+  allMetrics.length === 34 &&
+    allResults.every(
+      (row) =>
+        (allMetrics.find((metric) => metric.MetricID === row.MetricID) || {}).GroupLevel ===
+        row.GroupLevel
+    )
+);
+// The site risk score, worked out again from the site metrics' own rows and weights.
+const weightOf = new Map(
+  allMetrics
+    .filter((metric) => /^kri/.test(metric.ID) && metric.RiskScoreWeight)
+    .flatMap((metric) => {
+      const weights = metric.RiskScoreWeight.split(',').map(Number);
+      return metric.Flag.split(',').map((flag, at) => [
+        `${metric.MetricID}|${Number(flag)}`,
+        { weight: weights[at], max: Math.max(...weights) }
+      ]);
+    })
+);
+const weighed = allResults
+  .filter((row) => row.Flag !== '' && weightOf.has(`${row.MetricID}|${Number(row.Flag)}`))
+  .map((row) => ({ ...row, ...weightOf.get(`${row.MetricID}|${Number(row.Flag)}`) }));
+const most = [...new Map(weighed.map((row) => [row.MetricID, row.max])).values()].reduce(
+  (sum, max) => sum + max,
+  0
+);
+const riskScores = allResults.filter((row) => row.MetricID === 'Analysis_srs0001');
+check(
+  'the site risk score is the weight of a site’s flags over the most they could weigh',
+  riskScores.length > 0 &&
+    riskScores.every((score) => {
+      const weight = weighed
+        .filter((row) => row.GroupID === score.GroupID)
+        .reduce((sum, row) => sum + row.weight, 0);
+      return Math.abs(Number(score.Score) - (weight / most) * 100) < 1e-9;
+    }),
+  `${riskScores.length} sites, of ${most}`
+);
+
 // 5. R refuses what the page refuses.
 let refused = '';
 try {
@@ -927,11 +998,29 @@ const metricsChanged = rebuilt.layers
   .tables.filter((table) => /^kri/.test(table.id) && !sameText('analysis', table.id))
   .map((table) => table.id);
 check('so every site metric is as it was', metricsChanged.length === 0, metricsChanged.join(' '));
-check(
-  `the hosted preset ${hosted.id} is the study its settings build`,
-  rebuilt.manifest.key === hosted.key && kept.manifest.key === hosted.key,
-  `${rebuilt.manifest.key} built, ${hosted.key} listed`
+// A hosted study kept from before a metric was added has every table it had. What is new is tables
+// beside them, rows after theirs in Results and Bounds, and rows and columns in Metrics.
+const moved = kept.layers.flatMap((layer) =>
+  layer.tables
+    .filter((table) => {
+      const now = (rebuilt.table(layer.id, table.id) || {}).text || '';
+      if (table.table === 'Reporting_Metrics') return !now;
+      return ['Reporting_Results', 'Reporting_Bounds'].includes(table.table)
+        ? !now.startsWith(table.text)
+        : now !== table.text;
+    })
+    .map((table) => `${layer.id}/${table.id}`)
 );
+check(
+  `the hosted preset ${hosted.id} is the study its settings build, but for metrics added since`,
+  kept.manifest.key === hosted.key && moved.length === 0,
+  moved.join(' ')
+);
+if (rebuilt.manifest.key !== hosted.key) {
+  console.log(
+    `  its key is now ${rebuilt.manifest.key}: \`npm run presets\` keeps it with every metric.`
+  );
+}
 
 close();
 if (failures.length) {

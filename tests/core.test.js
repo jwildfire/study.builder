@@ -335,7 +335,8 @@ describe('the copies', () => {
       'vendor/gsm.datasim',
       'vendor/gsm.mapping-vitals',
       'vendor/gsm.kri',
-      'vendor/gsm.reporting'
+      'vendor/gsm.reporting',
+      'vendor/gsm.qtl'
     ]);
   });
 });

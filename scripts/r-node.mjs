@@ -64,7 +64,9 @@ export async function startR() {
       ...(read.args.layers.some((id) => ['adam', 'sdtm', 'adam.admiral'].includes(id))
         ? { workflows: '/study.builder/workflows' }
         : {}),
-      ...(read.args.layers.includes('analysis') ? { kri: '/study.builder/vendor/gsm.kri' } : {}),
+      ...(read.args.layers.includes('analysis')
+        ? { kri: '/study.builder/vendor/gsm.kri', qtl: '/study.builder/vendor/gsm.qtl' }
+        : {}),
       ...(read.args.layers.includes('reporting')
         ? { reporting: '/study.builder/vendor/gsm.reporting' }
         : {}),

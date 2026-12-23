@@ -21,7 +21,8 @@ export const COPIES = [
   { directory: 'vendor/gsm.datasim', skip: ['LICENSE.md'] },
   { directory: 'vendor/gsm.mapping-vitals', skip: [] },
   { directory: 'vendor/gsm.kri', skip: [] },
-  { directory: 'vendor/gsm.reporting', skip: [] }
+  { directory: 'vendor/gsm.reporting', skip: [] },
+  { directory: 'vendor/gsm.qtl', skip: [] }
 ];
 
 /** Every way a copied file differs from its record; an empty list means none does. */
@@ -70,7 +71,7 @@ export function workflowHelpers() {
 
 /** The text of src/engine/files.js. */
 export function filesModule() {
-  const [simulator, vitals, kri, reporting] = COPIES.map(({ directory, skip }) =>
+  const [simulator, vitals, kri, reporting, qtl] = COPIES.map(({ directory, skip }) =>
     record(directory)
       .files.map((entry) => entry.file)
       .filter((file) => !skip.includes(file))
@@ -91,6 +92,7 @@ export function filesModule() {
     vitals[0],
     ...kri,
     ...reporting,
+    ...qtl,
     ...workflowFiles(),
     ...workflowHelpers()
   ]) {
@@ -103,8 +105,8 @@ export function filesModule() {
     `export const SIMULATOR_FILES = ${JSON.stringify(simulator, null, 2)};\n\n` +
     '/** gsm.mapping’s vital signs mapping workflow. */\n' +
     `export const VITALS_FILE = ${JSON.stringify(vitals[0])};\n\n` +
-    '/** gsm.kri’s metric workflows and the one R file of it they need, and gsm.reporting’s workflows. */\n' +
-    `export const GSM_FILES = ${JSON.stringify([...kri, ...reporting], null, 2)};\n\n` +
+    '/** gsm.kri’s and gsm.qtl’s metric workflows and the R files of theirs they need, and gsm.reporting’s workflows. */\n' +
+    `export const GSM_FILES = ${JSON.stringify([...kri, ...reporting, ...qtl], null, 2)};\n\n` +
     '/** study.builder’s own workflows, which build the layers off raw. */\n' +
     `export const WORKFLOW_FILES = ${JSON.stringify(workflowFiles(), null, 2)};\n\n` +
     '/** The R files beside them: a function a workflow’s step calls by name, where a query cannot do the step. */\n' +

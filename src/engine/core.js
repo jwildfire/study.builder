@@ -219,7 +219,7 @@ export const LAYERS = Object.freeze([
     id: 'analysis',
     label: 'Analysis',
     about:
-      'Statistics worked out from a data layer: gsm’s site metrics from Raw.RBQM, and an adverse event summary from ADaM.',
+      'Statistics worked out from a data layer: gsm’s metrics from Raw.RBQM (by site, by country, by participant and for the study), and an adverse event summary from ADaM.',
     optional: true,
     needs: Object.freeze(['raw.rbqm', 'adam'])
   }),
@@ -227,7 +227,7 @@ export const LAYERS = Object.freeze([
     id: 'reporting',
     label: 'Reporting',
     about:
-      'Results in the shape a chart reads: gsm’s Results, Bounds, Groups and Metrics, over every site metric that ran.',
+      'Results in the shape a chart reads: gsm’s Results, Bounds, Groups and Metrics, over every metric that ran.',
     optional: true,
     needs: Object.freeze(['analysis'])
   })

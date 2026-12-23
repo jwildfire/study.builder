@@ -1,0 +1,57 @@
+{
+  "workflows": "gsm.qtl study-level limits",
+  "repository": "https://github.com/Gilead-Public/gsm.qtl",
+  "ref": "v1.4.0",
+  "commit": "10d61781495e7b15231860b2f7879c6e00b792d0",
+  "version": "1.4.0",
+  "license": "Apache License (>= 2)",
+  "tag": "v1.4.0",
+  "files": [
+    {
+      "file": "workflow/2_metrics/qtl0001.yaml",
+      "source": "inst/workflow/2_metrics/qtl0001.yaml",
+      "sha256": "e08b547c8f067f23c074db63a25b41595f60d0d413f2a3a274ee1a3bddb4d744",
+      "bytes": 2062,
+      "source_sha256": "168d95afccf105f6b11b3797a24698e5d8e917eacf896e84ea6b7f8732d60b55",
+      "source_bytes": 1755,
+      "patches": [
+        {
+          "original": "    name: gsm.qtl::Analyze_OneSideProp",
+          "replacement": "    name: Analyze_OneSideProp",
+          "reason": "gsm.qtl is not installed in browser R, so the function cannot be named by its package. r/builder.R evaluates R/Analyze_OneSideProp.R, copied from gsm.qtl’s v1.4.0 tag, which defines Analyze_OneSideProp, and the bare name resolves to it."
+        },
+        {
+          "original": "",
+          "replacement": "# NOTICE OF CHANGE … (five comment lines at the top of the file)",
+          "reason": "Apache-2.0 section 4(b): a changed file carries a notice that it was changed."
+        }
+      ]
+    },
+    {
+      "file": "workflow/2_metrics/qtl0002.yaml",
+      "source": "inst/workflow/2_metrics/qtl0002.yaml",
+      "sha256": "2cc93879bb59875006de0bf4ab3258ee3292f780e7c643fc60e3a4172debd2de",
+      "bytes": 1974,
+      "source_sha256": "e0b336c20bd979a0064f8a7f200051f9336d7c87a9f5e1086f1c44e675151da8",
+      "source_bytes": 1667,
+      "patches": [
+        {
+          "original": "    name: gsm.qtl::Analyze_OneSideProp",
+          "replacement": "    name: Analyze_OneSideProp",
+          "reason": "gsm.qtl is not installed in browser R, so the function cannot be named by its package. r/builder.R evaluates R/Analyze_OneSideProp.R, copied from gsm.qtl’s v1.4.0 tag, which defines Analyze_OneSideProp, and the bare name resolves to it."
+        },
+        {
+          "original": "",
+          "replacement": "# NOTICE OF CHANGE … (five comment lines at the top of the file)",
+          "reason": "Apache-2.0 section 4(b): a changed file carries a notice that it was changed."
+        }
+      ]
+    },
+    {
+      "file": "R/Analyze_OneSideProp.R",
+      "source": "R/Analyze_OneSideProp.R",
+      "sha256": "a6bc1219ed0447ffc88e17d43be48df18c694dcd7bb93f4f17eb2b0e60c3d30e",
+      "bytes": 3268
+    }
+  ]
+}
