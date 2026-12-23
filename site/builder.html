@@ -157,7 +157,15 @@
       // ready-made protocol to put in the form: `protocol:<id>`.
       (async () => {
         const said = document.getElementById('said');
-        const [asked, ...rest] = decodeURIComponent(window.location.hash.slice(1)).split('&');
+        // An address that is not well formed, such as one ending "#%E0",
+        // names nothing: the page opens the empty form.
+        let address = '';
+        try {
+          address = decodeURIComponent(window.location.hash.slice(1));
+        } catch {
+          address = '';
+        }
+        const [asked, ...rest] = address.split('&');
         const shelf = StudyBuilder.createShelf();
         let settings = null;
         try {

@@ -131,7 +131,7 @@ export const VIEWER_STYLES = `
 .sv .sv-rail{display:none}
 .sv>.sv-jump{display:flex;flex:1 1 100%}
 .sv .sv-main{flex-basis:100%}
-.sv .sv-views{gap:1rem}
+.sv .sv-views{gap:0 1rem;flex-wrap:wrap;overflow-x:visible}
 .sv .sv-columns{overflow-x:visible}
 .sv .sv-column.sv-column-head{display:none}
 .sv .sv-column{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .875rem;min-width:0;padding:.75rem 1rem}

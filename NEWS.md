@@ -1,3 +1,22 @@
+# study.builder v0.10.0
+
+Fixes to the phone layout and to two page faults, a picture for shared links, and a clearer failure for a page's own part of the Overview. The data, the R code and the saved studies are unchanged from v0.9.1.
+
+## What's new
+
+- **Every section tab is in sight on a phone.** At phone width the viewer's rows of tabs now wrap onto a second line, so Reporting is no longer off the edge until the row is swiped.
+- **A malformed address no longer stops a page.** An address such as one ending `#%E0` stopped the study page and the builder page loading, with no message. The study page now opens its first study, and the builder page the empty form.
+- **`overviewTop` says when it fails, and can clean up.** If the page's own part of the Overview throws, its place now says so and the error goes to the console; before, it vanished silently. It is called each time the Overview is drawn, and may return a function, which is called before the Overview is drawn again, when another view opens and when the study view is destroyed. It is an option of `mountStudy` only. Views of a page's own passed to the viewer may likewise return a function from `render`.
+- **Boxes that scroll sideways stop watching their size.** Each redraw used to start new size watchers that were never stopped. They are now stopped before a view is drawn again and when the study view is destroyed.
+- **A picture for shared links.** Every page now carries a description and link-share tags (Open Graph and a large Twitter card) that point at `share.png`, a 1200 by 630 picture of the site's name, its one-line description and the three modules' icons. `npm run share` draws it again from `scripts/share/share.html`, with a Playwright already installed.
+- **The two redirect pages have no icon.** `protocols.html` and `portfolio.html` only send a visitor on to the study list. They have no header, so they have no GitHub icon.
+- **Known small thing.** The demo video on the home page and its poster still show v0.8.1.
+
+## Tests
+
+- Nine new tests: the two pages with a malformed address, `overviewTop` drawn, stopped and failing, the size watchers stopped, and the share tags on every page with the picture's size.
+- The header test now fails for any page that has neither the GitHub icon link nor the marks of a redirect page.
+
 # study.builder v0.9.1
 
 The header's link to the repository is now a GitHub icon at the right end of the header on every page that has one. Its accessible name is "study.builder on GitHub".

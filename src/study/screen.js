@@ -16,7 +16,7 @@ import { overview } from './overview.js';
 import { pipeline } from './pipeline.js';
 import { protocolView } from './protocol.js';
 import { scheduleGrid } from './schedule.js';
-import { scrolling } from './scroll.js';
+import { scrolling, stopScrolling } from './scroll.js';
 
 /**
  * Draw the study view.
@@ -377,13 +377,27 @@ export function studyScreen(context) {
   };
   // An address kept from before the Design view became Protocol still opens.
   const openingView = viewing.view === 'design' ? 'protocol' : viewing.view;
+  // The viewer draws a view again from nothing on every press. Before it does,
+  // each view stops what it started: the size watchers of its scrolling boxes,
+  // and whatever the page's own part of the Overview gave to stop.
+  const stoppable = (list) =>
+    list.map((one) => ({
+      ...one,
+      render: (box) => {
+        const given = one.render(box);
+        return () => {
+          stopScrolling(box);
+          if (typeof given === 'function') given();
+        };
+      }
+    }));
   viewer = mountViewer(holder, {
     study: fromBuilt(shown),
     theme,
     save,
     view: openingView,
     table: viewing.table,
-    views: [
+    views: stoppable([
       {
         id: 'overview',
         label: 'Overview',
@@ -464,7 +478,7 @@ export function studyScreen(context) {
             }
           ]
         : [])
-    ],
+    ]),
     sections,
     onChange: (at) => {
       where = at;

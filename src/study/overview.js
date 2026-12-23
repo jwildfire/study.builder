@@ -11,21 +11,32 @@ import { scrolling } from './scroll.js';
  * @param {Object} study The study, or one of its snapshots, to count.
  * @param {Element} box Where to draw.
  * @param {Object} [whole] The study the snapshot is of, for how it grew.
- * @param {{next?: Array<{view: string, title: string, line: string}>, show?: (view: string) => void, open?: (table: string) => void, top?: (box: Element, study: Object) => void}} [go] Where the reader can go from here: `next`, a card for each place, which `show` opens; `open`, which shows a table, for the layers' names; and `top`, the page's own part drawn above the counts.
- * @returns {void}
+ * @param {{next?: Array<{view: string, title: string, line: string}>, show?: (view: string) => void, open?: (table: string) => void, top?: (box: Element, study: Object) => (void|Function)}} [go] Where the reader can go from here: `next`, a card for each place, which `show` opens; `open`, which shows a table, for the layers' names; and `top`, the page's own part drawn above the counts.
+ * @returns {?Function} What `top` returned to stop its part, when it returned a function.
  */
 export function overview({ el, button }, study, box, whole = study, go = {}) {
   const { next = [], show = null, open = null, top = null } = go;
   const about = overviewOf(study);
-  // The page's own part, when it gave one: drawn first, and a failure in it
-  // leaves the rest of the overview standing.
+  // The page's own part, when it gave one: drawn first. A failure in it says
+  // so in its place, and leaves the rest of the overview standing.
+  let stop = null;
   if (typeof top === 'function') {
     const slot = el('div', 'sb-host-top');
     box.append(slot);
     try {
-      top(slot, study);
-    } catch {
-      slot.remove();
+      const given = top(slot, study);
+      if (typeof given === 'function') stop = given;
+    } catch (error) {
+      slot.replaceChildren(
+        el(
+          'p',
+          'sb-note',
+          `The page’s own part of the Overview did not draw.${error && error.message ? ` ${error.message}` : ''}`
+        )
+      );
+      slot.dataset.failed = 'true';
+      const log = box.ownerDocument.defaultView?.console;
+      if (log) log.error('study.builder: overviewTop failed.', error);
     }
   }
   const tiles = el('ul', 'sb-tiles');
@@ -139,4 +150,5 @@ export function overview({ el, button }, study, box, whole = study, go = {}) {
   for (const line of [...CAVEATS, ...study.notes]) lines.append(el('li', null, line));
   notes.append(lines);
   box.append(lower, notes);
+  return stop;
 }

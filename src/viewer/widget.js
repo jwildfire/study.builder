@@ -67,7 +67,7 @@ const count = (number, noun) =>
  * @param {(name: string, text: string, type: string) => void} [options.save] Saves a file; with none there is no download.
  * @param {(table: Object, column: Object) => void} [options.onColumn] Called when the reader presses a column's `todo` button, for a page that maps columns.
  * @param {(table: Object, role: Object, value: string) => void} [options.onRole] Called when the reader sets one of a table's `roles`, for a page that maps columns: the role, and the column or value chosen (empty for none).
- * @param {Array<{id: string, label: string, render: (container: Element) => void}>} [options.views] Views of the page's own, shown before the three: a study overview, say.
+ * @param {Array<{id: string, label: string, render: (container: Element) => (void|Function)}>} [options.views] Views of the page's own, shown before the three: a study overview, say. The viewer draws itself again from nothing on every press, so `render` runs each time its view is drawn; when it returns a function, that is called before the view is drawn again and when the viewer is destroyed.
  * @param {Array<{id: string, label: string, about?: string, views: string[]}>} [options.sections] Views put under headings: a row of sections, and under it the open section's views. A view no section names is a section of its own. With none, every view is one tab in one row. A section's `about` is one short line saying what it holds, shown under the tabs while it is open (`p.sv-about`).
  * @param {{label: string, open: (id: string) => void}} [options.participantAction] A button on a participant's page, for a page that has more to show of one.
  * @param {(state: Object) => void} [options.onChange] Told the view, the table and the participant when any changes.
@@ -160,6 +160,7 @@ export function mountViewer(
   let people = null; // the study's participants, found when first asked for
   let person = null;
   let destroyed = false;
+  let stopOwn = null; // what the last view of the page's own gave to stop it
 
   const table = () => study.tables.find((one) => one.id === tableId) || study.tables[0] || null;
   const filtersOf = (one) => filters.get(one.id) || [];
@@ -938,8 +939,21 @@ export function mountViewer(
     else if (inner.bottom > outer.bottom) box.scrollTop += inner.bottom - outer.bottom + 8;
   }
 
+  /** Let the last view of the page's own stop what it started. */
+  function stopLast() {
+    const stop = stopOwn;
+    stopOwn = null;
+    if (typeof stop !== 'function') return;
+    try {
+      stop();
+    } catch {
+      // A view that cannot stop cleanly is still drawn over.
+    }
+  }
+
   function draw() {
     if (destroyed) return;
+    stopLast();
     const active = doc.activeElement;
     const focused = active && root.contains(active) ? keyOf(active) : null;
     const was = {};
@@ -971,7 +985,7 @@ export function mountViewer(
       body.dataset.own = own.id;
       main.append(body);
       try {
-        own.render(body);
+        stopOwn = own.render(body);
       } catch (error) {
         body.append(el('p', 'sv-empty', `This view did not draw. ${error && error.message}`));
       }
@@ -1073,6 +1087,7 @@ export function mountViewer(
     destroy() {
       destroyed = true;
       stopTheme();
+      stopLast();
       root.textContent = '';
     }
   };

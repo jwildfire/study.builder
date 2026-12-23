@@ -17,6 +17,7 @@ import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } f
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { copyProblems, filesModule } from './files.mjs';
+import { withShareTags } from './share.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, '_site');
@@ -92,14 +93,15 @@ for (const name of readdirSync(path.join(root, 'presets'))) {
 }
 // The studies feed: one list of all of them, and its format.
 cpSync(path.join(root, 'studies'), path.join(out, 'studies'), { recursive: true });
-// The site: a home page and a page for each part, each with the version said.
+// The site: a home page and a page for each part, each with the version said
+// and the tags a shared link to it reads.
 for (const name of readdirSync(path.join(root, 'site'))) {
   if (name.endsWith('.html')) {
     const page = readFileSync(path.join(root, 'site', name), 'utf8').replaceAll(
       '{{version}}',
       version
     );
-    writeFileSync(path.join(out, name), page);
+    writeFileSync(path.join(out, name), withShareTags(name, page));
   } else cpSync(path.join(root, 'site', name), path.join(out, name), { recursive: true });
 }
 // GitHub Pages would otherwise run the folder through Jekyll.

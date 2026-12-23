@@ -9,10 +9,16 @@ import { fileURLToPath } from 'node:url';
 const site = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'site');
 const REPO = 'https://github.com/jwildfire/study.builder';
 
-const pages = readdirSync(site)
+const all = readdirSync(site)
   .filter((name) => name.endsWith('.html'))
-  .map((name) => ({ name, html: readFileSync(path.join(site, name), 'utf8') }))
-  .filter(({ html }) => html.includes('site-head'));
+  .map((name) => ({ name, html: readFileSync(path.join(site, name), 'utf8') }));
+
+// A redirect stub has no header: it sends the visitor on, by a meta refresh
+// or by a script that replaces the location.
+const isRedirect = (html) =>
+  /<meta[^>]+http-equiv=["']?refresh/i.test(html) || /location\.(replace|assign|href)\b/.test(html);
+
+const pages = all.filter(({ html }) => html.includes('site-head'));
 
 describe('the site header', () => {
   it('is on the six pages that have one', () => {
@@ -24,6 +30,22 @@ describe('the site header', () => {
       'studies.html',
       'study.html'
     ]);
+  });
+
+  it('has no page that lacks both the icon link and a redirect', () => {
+    const bad = all
+      .filter(({ html }) => !html.includes('site-head') && !isRedirect(html))
+      .map(({ name }) => name);
+    expect(bad).toEqual([]);
+  });
+
+  it('knows the two redirect pages by their content', () => {
+    expect(
+      all
+        .filter(({ html }) => !html.includes('site-head') && isRedirect(html))
+        .map(({ name }) => name)
+        .sort()
+    ).toEqual(['portfolio.html', 'protocols.html']);
   });
 
   for (const { name, html } of pages) {
