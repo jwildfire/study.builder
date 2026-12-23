@@ -116,7 +116,7 @@
     },
     "age": {
       "type": "object",
-      "description": "The planned age of the participants. One end may be left out or null. The lowest may not be above the highest, which this schema cannot check and a reader refuses. USDM: population.plannedAge, or the lowest and the highest of the cohorts’. ICH M11: 1.1.2.",
+      "description": "The planned age of the participants. Each end is a number from 0 to less than 1,000,000, in any unit; an end that is not is passed over. One end may be left out or null. The lowest may not be above the highest, which this schema cannot check and a reader refuses. USDM: population.plannedAge, or the lowest and the highest of the cohorts’. ICH M11: 1.1.2.",
       "properties": {
         "min": {
           "type": [
@@ -124,6 +124,7 @@
             "null"
           ],
           "minimum": 0,
+          "exclusiveMaximum": 1000000,
           "description": "The lowest age."
         },
         "max": {
@@ -132,6 +133,7 @@
             "null"
           ],
           "minimum": 0,
+          "exclusiveMaximum": 1000000,
           "description": "The highest age."
         },
         "unit": {
@@ -187,7 +189,7 @@
     },
     "eligibility": {
       "type": "object",
-      "description": "Who may take part, as text, in the file’s order. Shown, not simulated. A list’s items are lines that start with a dash, a table’s row is a line with a bar before every cell but the first, a power is raised (10⁹) or follows a ^, and a reference that could not be resolved is a name in square brackets. USDM: eligibilityCriteria. ICH M11: 5.2 and 5.3.",
+      "description": "Who may take part, as text, in the file’s order. Shown, not simulated. A list’s items are lines that start with a dash, a table’s row is a line with a bar before every cell but the first, a power is raised (10⁹) or follows a ^, an image is its words or [image], and a reference that could not be resolved is a name in square brackets. USDM: eligibilityCriteria. ICH M11: 5.2 and 5.3.",
       "properties": {
         "inclusion": {
           "type": "array",

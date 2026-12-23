@@ -484,6 +484,19 @@ export function readProtocol(given) {
   }
   const design = designOf(given.design);
   const notes = list(given.notes).map(text).filter(Boolean);
+  // A planned number below 0 is none. It is left out here, with a note, for a
+  // protocol of any origin.
+  const planned = (number, what, none) => {
+    if (!(number < 0)) return number;
+    notes.push(
+      `The planned number of participants${what} is below 0 in the file and was left out.`
+    );
+    return none;
+  };
+  const participants = planned(whole(given.participants), '', 0);
+  if (design) {
+    design.population.completes = planned(design.population.completes, ' to complete', null);
+  }
   // Facts a protocol may lack, and one made before they were read does.
   const facts = {
     acronym: kept(given.acronym, 'The protocol’s acronym'),
@@ -503,7 +516,7 @@ export function readProtocol(given) {
     phase: text(given.phase),
     indication: text(given.indication),
     ...said(treats),
-    participants: whole(given.participants),
+    participants,
     ...said({ age: ageOf(given.age) }),
     arms: list(given.arms).map(armOf).filter(Boolean),
     epochs: list(given.epochs).map(text).filter(Boolean),
@@ -626,7 +639,7 @@ function wordsOf(value, texts) {
   }
   const say = (said) => {
     const short = cut(oneLine(said.slice(0, SOURCE_LIMIT)), REFERRED_LIMIT);
-    return short ? { text: short, unresolved: [], cut: false } : null;
+    return short ? { text: short, unresolved: [], cut: false, out: {} } : null;
   };
   if (typeof value === 'number') return Number.isFinite(value) ? say(String(value)) : null;
   if (!isRecord(value)) return null;
@@ -635,6 +648,22 @@ function wordsOf(value, texts) {
   const quantity = quantityOf(value);
   if (quantity) return say(`${quantity.value} ${unitSaid(quantity.unit, quantity.value)}`);
   return say(decode(value) || decode(value.standardCode));
+}
+
+/** What stands in no text as words, by what `plainText` calls it: a sentence for what was left out and one for the images. */
+function outSaid(out) {
+  const { img = 0, struck = 0, comment = 0, ...hidden } = out;
+  const left = [
+    struck ? counted(struck, 'struck-out part') : '',
+    comment ? counted(comment, 'comment') : '',
+    ...Object.entries(hidden).map(([name, count]) => counted(count, `${name} element`))
+  ].filter(Boolean);
+  return [
+    left.length ? `Left out of the titles and the eligibility criteria: ${left.join(', ')}.` : '',
+    img
+      ? `The titles and the eligibility criteria hold ${counted(img, 'image')}; ${img === 1 ? 'it stands' : 'each stands'} as the words the file gives for it, or as [image].`
+      : ''
+  ].filter(Boolean);
 }
 
 /** What `make` gives for a key, made once. */
@@ -677,7 +706,7 @@ function inOrder(criteria) {
 
 /**
  * A USDM file's eligibility criteria, as plain text.
- * @returns {{eligibility: Object, notes: string[]}} The criteria, and a sentence for what could not be read of them.
+ * @returns {{eligibility: Object, notes: string[], out: Object<string, number>}} The criteria, a sentence for what could not be read of them, and how many parts are not in them as words.
  */
 function criteriaOf(version, design, byId, texts) {
   const items = new Map(records(version.eligibilityCriterionItems).map((item) => [item.id, item]));
@@ -718,6 +747,7 @@ function criteriaOf(version, design, byId, texts) {
   };
   const readOnce = new Map();
   const eligibility = { inclusion: [], exclusion: [] };
+  const out = {};
   // How many of each kind were looked at: one that comes to nothing is work too.
   const looked = { inclusion: 0, exclusion: 0 };
   const unresolved = new Set();
@@ -750,6 +780,7 @@ function criteriaOf(version, design, byId, texts) {
       unread += 1;
       continue;
     }
+    for (const [what, count] of Object.entries(read.out)) out[what] = (out[what] || 0) + count;
     if (!read.text) {
       empty += 1;
       continue;
@@ -775,10 +806,10 @@ function criteriaOf(version, design, byId, texts) {
   if (lost.length) notes.push(`Eligibility criteria left out: ${lost.join(', ')}.`);
   if (shortened) {
     notes.push(
-      `${counted(shortened, 'eligibility criterion was', 'eligibility criteria were')} shortened, with an ellipsis where the text ends: a criterion is cut at ${TEXT_LIMIT.toLocaleString('en-US')} characters, a text it refers to at ${REFERRED_LIMIT.toLocaleString('en-US')}, and either at a comment, title, style or script that never ends.`
+      `${counted(shortened, 'eligibility criterion was', 'eligibility criteria were')} shortened, with an ellipsis where the text ends: a criterion is cut at ${TEXT_LIMIT.toLocaleString('en-US')} characters, a text it refers to at ${REFERRED_LIMIT.toLocaleString('en-US')}, and either at a comment, or a part that is left out, that never ends.`
     );
   }
-  return { eligibility, notes };
+  return { eligibility, notes, out };
 }
 
 /** The planned age: the population's, or the lowest and the highest of its cohorts', with a note that says so. */
@@ -1157,13 +1188,7 @@ export function readUsdm(given) {
     const top = isRecord(given.maxValue) ? given.maxValue.value : given.maxValue;
     return top === undefined ? null : top;
   };
-  const plannedOf = (given, said) => {
-    const planned = numberOf(given);
-    if (!(Number(planned) < 0)) return planned;
-    left.push(`The planned number of participants${said} is below 0 in the file and was left out.`);
-    return undefined;
-  };
-  const planned = plannedOf(population.plannedEnrollmentNumber, '');
+  const planned = numberOf(population.plannedEnrollmentNumber);
   const phase = isRecord(design.studyPhase) ? design.studyPhase.standardCode : null;
   // The design: what each arm gets in each epoch, the objectives with their
   // endpoints, the estimands and the population, as the file says them.
@@ -1218,7 +1243,7 @@ export function readUsdm(given) {
     })),
     population: {
       about: text(population.description),
-      completes: plannedOf(population.plannedCompletionNumber, ' to complete'),
+      completes: numberOf(population.plannedCompletionNumber),
       sex: list(population.plannedSex).map(decode).filter(Boolean).join(', '),
       analysis: [...analysisSets.values()]
     }
@@ -1231,11 +1256,15 @@ export function readUsdm(given) {
   const titles = records(version.titles)
     .map((title) => ({ type: title.type, read: texts.read(title.text) }))
     .filter(({ read }) => read && read.text)
-    .map(({ type, read }) => ({ type, text: oneLine(read.text), cut: read.cut }));
+    .map(({ type, read }) => ({ type, text: oneLine(read.text), cut: read.cut, out: read.out }));
   const titled = (kind) => (titles.find((title) => isOf(title.type, TITLES[kind])) || {}).text;
   const { product, notes: ofProduct } = productOf(version, design);
   const { age, notes: ofAge } = plannedAge(population);
-  const { eligibility, notes: ofCriteria } = criteriaOf(version, design, byId, texts);
+  const { eligibility, notes: ofCriteria, out } = criteriaOf(version, design, byId, texts);
+  for (const title of titles) {
+    for (const [what, count] of Object.entries(title.out)) out[what] = (out[what] || 0) + count;
+  }
+  ofCriteria.push(...outSaid(out));
   if (titles.some((title) => title.cut)) {
     left.push('A title in the file is too long, or has markup that never ends, and was shortened.');
   }

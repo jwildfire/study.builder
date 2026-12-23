@@ -44,7 +44,9 @@ const CHECKS = {
     Array.isArray(value) && value.length > rule ? `has more than ${rule} items` : '',
   minimum: (rule, value) => (typeof value === 'number' && value < rule ? `is below ${rule}` : ''),
   exclusiveMinimum: (rule, value) =>
-    typeof value === 'number' && value <= rule ? `is not above ${rule}` : ''
+    typeof value === 'number' && value <= rule ? `is not above ${rule}` : '',
+  exclusiveMaximum: (rule, value) =>
+    typeof value === 'number' && value >= rule ? `is not below ${rule}` : ''
 };
 /** What each keyword may be given, for the ones a slip in would quietly check nothing. */
 const GIVEN = {
@@ -52,10 +54,15 @@ const GIVEN = {
   enum: Array.isArray,
   required: (rule) => Array.isArray(rule) && rule.every(TYPES.string),
   ...Object.fromEntries(
-    ['minLength', 'maxLength', 'minItems', 'maxItems', 'minimum', 'exclusiveMinimum'].map((key) => [
-      key,
-      TYPES.number
-    ])
+    [
+      'minLength',
+      'maxLength',
+      'minItems',
+      'maxItems',
+      'minimum',
+      'exclusiveMinimum',
+      'exclusiveMaximum'
+    ].map((key) => [key, TYPES.number])
   )
 };
 /** Keywords that hold schemas of their own: each, the schemas in what it is given. */

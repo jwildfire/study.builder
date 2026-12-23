@@ -385,11 +385,11 @@ describe('text with markup and references', () => {
       ['one\ntwo', 'one\ntwo'],
       ['<p>one\n   two</p><p>three</p>', 'one two\nthree'],
       ['<table><tr><td>a</td><td></td><td>b</td></tr></table>', 'a | | b'],
-      ['a<!-- unseen -->b', 'ab'],
+      ['a<!-- unseen -->b', 'a b'],
       ['<script>alert(1)</script>safe', 'safe'],
-      ['<img src=x onerror=alert(1)>safe', 'safe'],
+      ['<img src=x onerror=alert(1)>safe', '[image] safe'],
       ['<unknown>stays</unknown>', '<unknown>stays</unknown>'],
-      ['a\u202eb\u0000c\ud800d', 'abcd'],
+      ['a\u202eb\u0000c\ud800d', 'ab c\ufffdd'],
       [42, ''],
       [null, '']
     ]) {
@@ -415,7 +415,26 @@ describe('text with markup and references', () => {
       ['10<sup>0.5</sup>', '10^0.5'],
       ['10<sup>9 cells</sup>/L', '10^(9 cells)/L'],
       ['2<sup>x</sup>', '2^x'],
-      ['2<sup>n<sup>2</sup></sup>', '2ⁿ²'],
+      ['2<sup>n<sup>2</sup></sup>', '2^(n²)'],
+      ['e<sup>−x<sup>2</sup></sup>', 'e^(−x²)'],
+      ['x<sup>2<sup>3</sup></sup>', 'x^(2³)'],
+      ['x<sup>a<sub>1</sub></sup>', 'x^(a₁)'],
+      // Clear of what comes next, whether it is typed, raised or marked up.
+      ['10<sup>3.5</sup>2', '10^(3.5)2'],
+      ['10<sup>3.5</sup><b>2</b>', '10^(3.5)2'],
+      ['x<sup>a</sup>.5', 'x^(a).5'],
+      ['x<sup>a</sup>y', 'x^(a)y'],
+      ['x<sup>a</sup> y', 'x^a y'],
+      ['x<sup>a</sup><sub>1</sub>', 'x^(a)₁'],
+      ['10<sup>2</sup>³', '10^(2)³'],
+      // One power in two pieces is one.
+      ['10<sup>−</sup><sup>3</sup>', '10⁻³'],
+      ['x<sup>a</sup><sup>b</sup>', 'x^ab'],
+      // A line's break inside is a space.
+      ['10<sup>9\n8</sup>/L', '10^(9 8)/L'],
+      ['10<sup>9<br>8</sup>/L', '10^(9 8)/L'],
+      ['<p>10<sup><p>9</p><p>8</p></sup>/L</p>', '10^(9 8) /L'],
+      ['10<sup>3.5</sup>-2', '10^(3.5)-2'],
       ['Hemoglobin A<sup>1C</sup>', 'Hemoglobin A^1C'],
       ['10<sup>9 </sup>per liter', '10⁹ per liter'],
       ['10<sup>9', '10⁹'],
@@ -426,7 +445,13 @@ describe('text with markup and references', () => {
       // Lowered: the same danger after a digit.
       ['CO<sub>2</sub>, log<sub>10</sub>2', 'CO₂, log₁₀2'],
       ['5<sub>1</sub>', '5₁'],
-      ['AUC<sub>0-24h</sub>', 'AUC_(0-24h)'],
+      ['5<sub>1c</sub>', '5_1c'],
+      ['5<sub>1c</sub>7', '5_(1c)7'],
+      ['x<sub>1.5a5</sub>2', 'x_(1.5a5)2'],
+      // After a letter it is part of a name.
+      ['HbA<sub>1c</sub> ≥7', 'HbA1c ≥7'],
+      ['AUC<sub>0-24h</sub>', 'AUC0-24h'],
+      ['T<sub>1/2</sub>.', 'T1/2.'],
       ['C<sub>max</sub>', 'Cmax']
     ]) {
       expect(said(given), given).toBe(expected);
@@ -458,16 +483,244 @@ describe('text with markup and references', () => {
   });
 
   it('a text whose end is lost to a comment or an element that never ends says so', () => {
-    for (const opened of ['<!-- ', '<title>', '<style>', '<script>']) {
+    for (const opened of ['<!-- ', '<title>', '<style>', '<script>', '<del>', '<svg>']) {
       const read = plainText(`<p>Kept.</p>${opened}lost`);
-      expect(read, opened).toEqual({ text: 'Kept.…', unresolved: [], cut: true });
+      expect(read, opened).toMatchObject({ text: 'Kept.…', cut: true });
       // With nothing after it, nothing is lost.
       expect(plainText(`<p>Kept.</p>${opened} `), opened).toMatchObject({
         text: 'Kept.',
         cut: false
       });
     }
-    expect(plainText('a<!-- b -->c<title>d</title>e')).toMatchObject({ text: 'ace', cut: false });
+    expect(plainText('a<!-- b -->c<title>d</title>e')).toEqual({
+      text: 'a c e',
+      unresolved: [],
+      cut: false,
+      out: { comment: 1, title: 1 }
+    });
+  });
+
+  it('what is left out leaves a space and is counted, and an image is its words or says it is one', () => {
+    for (const [given, text, out] of [
+      ['age 18<del>65</del>75', 'age 18 75', { struck: 1 }],
+      ['<s>a <s>b</s> c</s>d<strike>e</strike>', 'd', { struck: 2 }],
+      ['<p>a</p><del><p>b</p><p>c</p></del><p>d</p>', 'a\nd', { struck: 1 }],
+      ['5<del></del>6', '5 6', {}],
+      ['18<svg><text>&lt; 5</text></svg>65', '18 65', { svg: 1 }],
+      ['18<object data="x">or 5</object>65', '18 65', { object: 1 }],
+      ['18<svg/>65', '18 65', {}],
+      ['a <img src="x" alt="≥"> 5', 'a ≥ 5', { img: 1 }],
+      ['1<img alt=5>2<img src="x" alt=""/>3', '1 5 2 [image] 3', { img: 2 }],
+      ['<q>as told</q>', '"as told"', {}]
+    ]) {
+      expect(plainText(given), given).toMatchObject({ text, cut: false });
+      expect(plainText(given).out, given).toEqual(out);
+    }
+  });
+
+  it('a control character is the sign it was in Windows-1252, a line’s end or a space', () => {
+    for (const [given, expected] of [
+      ['18&#150;65 years', '18–65 years'],
+      ['18&#x96;65 years', '18–65 years'],
+      ['&#150;5', '–5'],
+      ['&#147;a&#148;&#133;', '“a”…'],
+      ['&#129;5&#30;6', '5-6'],
+      ['1&#0;2&#7;3&#127;4', '1 2 3 4'],
+      ['5&#1114112;6&#55296;7', '5\ufffd6\ufffd7'],
+      ['18\u009665 years', '18–65 years'],
+      ['18\u001e65 years', '18-65 years'],
+      ['18\u000b65\u000c70\u008575', '18\n65\n70\n75'],
+      ['18\u000765\u001f70\u007f75', '18 65 70 75'],
+      ['18\u00ad65, hypo\u00adgly\u00adcemia', '18-65, hypoglycemia'],
+      ['18\ufffe65', '18\ufffd65']
+    ]) {
+      expect(said(given), given).toBe(expected);
+      // A saved protocol, or one by hand, holds no references: the raw ones alone.
+      if (given.includes('&')) continue;
+      const by = { ...full(), product: given, eligibility: { inclusion: [given] } };
+      const read = readProtocol(by);
+      expect(read.eligibility.inclusion, given).toEqual([expected]);
+      expect(read.product, given).toBe(expected.replaceAll('\n', ' '));
+      expect(readProtocol(again(read))).toEqual(read);
+    }
+    expect(said('<p>18\u000b65</p>')).toBe('18 65');
+  });
+
+  it('takes for markup only what is markup beyond doubt', () => {
+    for (const typed of [
+      'E/A <E:A 0.8 and > 2',
+      'E/A <E:A> 2',
+      'BSA <body surface 10% and > 5',
+      'a <b = 5 and c> d',
+      'a <b x=5> c',
+      'p <i.v. 5 mg> q',
+      'a <s and b> c',
+      '5 </b 6> 7',
+      '<foo:bar>5</foo:bar>',
+      '<m:t x="1">5</m:t>'
+    ]) {
+      expect(plainText(typed), typed).toMatchObject({ text: typed, out: {} });
+    }
+    for (const [given, expected] of [
+      ['<xhtml:p class="a">one</xhtml:p><xhtml:p>two</xhtml:p>', 'one\ntwo'],
+      ['<p class=MsoNormal>10<html:sup>9</html:sup><o:p></o:p></p>', '10⁹'],
+      ['<td nowrap width=5 v:x="1" data-a=2>a</td>', 'a'],
+      ['<html:del>5</html:del>6', '6']
+    ]) {
+      expect(said(given), given).toBe(expected);
+    }
+  });
+
+  // What no example can hold in full: whatever is left out, or is not
+  // understood, never joins what stood on its two sides, and leaves a trace.
+  describe('for texts made at random', () => {
+    /** The same numbers every run: a small generator with a seed. */
+    const random = (seed) => {
+      let state = seed;
+      return (below) => {
+        state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+        return Math.floor((state / 2 ** 32) * below);
+      };
+    };
+    const SIGNS = ['', '', '-', '+', '<', '>', '≤', '≥', '±', '&lt;', '&gt;', '&#150;', '&minus;'];
+    const seen = (typed) =>
+      typed
+        .replace('&lt;', '<')
+        .replace('&gt;', '>')
+        .replace('&#150;', '–')
+        .replace('&minus;', '−');
+    /** What may stand between two numbers: as typed, whether `out` counts it, and what of it must show. */
+    const BETWEEN = [
+      ...[
+        0, 1, 7, 8, 0xb, 0xc, 0xe, 0x1b, 0x1e, 0x1f, 0x7f, 0x80, 0x81, 0x85, 0x8d, 0x96, 0x9f, 0xad
+      ]
+        .map((code) => [String.fromCharCode(code), `&#${code};`, `&#x${code.toString(16)};`])
+        .flat()
+        .map((typed) => [typed]),
+      ...['\ud800', '\udc00', '\ufffe', '&#55296;', '&#9999999;', '&thinsp;', '&nosuch;'].map(
+        (typed) => [typed]
+      ),
+      ...['<foo>', '</foo>', '<foo a="7">', '<E:A>', '<x:y 7>', '<b 7>', '<p and 7>'].map(
+        (typed) => [typed, 0, typed]
+      ),
+      ['<!-- 7 -->', 1],
+      ['<!---->', 0],
+      ...'script style template title head svg iframe object del s strike'
+        .split(' ')
+        .flatMap((name) => [
+          [`<${name}>7</${name}>`, 1],
+          [`<${name} class="a"> &lt; 7 </${name}>`, 1],
+          [`<x:${name}>7</x:${name}>`, 1],
+          [`<${name}></${name}>`, 0]
+        ]),
+      ['<del>7<del>7</del>7</del>', 1],
+      ['<img src="x">', 1, '[image]'],
+      ['<img alt="7"/>', 1, '7'],
+      ...[
+        ['7', '⁷', '₇'],
+        ['-7', '⁻⁷', '₋₇'],
+        ['7.5', '7.5', '7.5'],
+        ['7c', '7c', '7c'],
+        ['7<br>7', '7 7', '7 7'],
+        ['7\n7', '7 7', '7 7'],
+        ['<p>7</p>', '⁷', '₇'],
+        ['7 ', '⁷', '₇'],
+        ['7<sup>7</sup>', '7⁷', '7⁷'],
+        ['c<sub>7</sub>', 'c₇', 'c₇'],
+        ['<!--7-->7', '⁷', '₇', 1],
+        ['<img>', '[image]', '[image]', 1]
+      ].flatMap(([inside, raised, lowered, count = 0]) => [
+        [`<sup>${inside}</sup>`, count, raised],
+        [`<sub>${inside}</sub>`, count, lowered]
+      ])
+    ];
+    const INSIDE = [
+      (text) => text,
+      (text) => `<p>${text}</p>`,
+      (text) => `<ul><li>${text}</li></ul>`,
+      (text) => `<table><tr><td>${text}</td><td>x</td></tr></table>`,
+      (text) => `<div><b>${text}</b></div>`,
+      (text) => `<sup>x ${text}</sup>`
+    ];
+    /** Where a number stands whole from a place on: no digit or point runs into it. */
+    const place = (text, number, from) => {
+      for (let at = text.indexOf(number, from); at >= 0; at = text.indexOf(number, at + 1)) {
+        const after = text.slice(at + number.length);
+        if (!/[\d.]$/.test(text.slice(0, at)) && !/^\.?\d/.test(after)) return at;
+      }
+      return -1;
+    };
+
+    it('no two numbers join, no sign is lost, and what is left out is counted', () => {
+      const pick = random(20261223);
+      const any = (from) => from[pick(from.length)];
+      for (let round = 0; round < 20000; round += 1) {
+        const number = () =>
+          `${any(SIGNS)}${100 + pick(800)}${pick(3) ? '' : `.${1 + pick(9)}`}`.replaceAll('7', '6');
+        const numbers = [number()];
+        const between = [];
+        let text = numbers[0];
+        for (let more = 1 + pick(4); more; more -= 1) {
+          between.push(any(BETWEEN));
+          numbers.push(number());
+          text += between.at(-1)[0] + numbers.at(-1);
+        }
+        const given = any(INSIDE)(text);
+        const read = plainText(given);
+        const why = `${JSON.stringify(given)} gives ${JSON.stringify(read.text)}`;
+        let at = 0;
+        numbers.forEach((one, index) => {
+          const found = place(read.text, seen(one), at);
+          if (found < 0) throw new Error(`${seen(one)} is not whole: ${why}`);
+          const shows = index && between[index - 1][2];
+          if (shows && !read.text.slice(at, found).includes(shows))
+            throw new Error(`${shows} is gone: ${why}`);
+          at = found + seen(one).length;
+        });
+        const counted = Object.values(read.out).reduce((sum, one) => sum + one, 0);
+        const expected = between.reduce((sum, [, count = 0]) => sum + count, 0);
+        if (counted !== expected) throw new Error(`${counted} counted, not ${expected}: ${why}`);
+        if (read.cut || tidy(read.text) !== read.text) throw new Error(why);
+      }
+    });
+
+    it('a comparison typed with an element’s name stays whole', () => {
+      const pick = random(7);
+      const any = (from) => from[pick(from.length)];
+      const names = 'a b i s p q u body title head table th del object E:A i:e o:p usd label'.split(
+        ' '
+      );
+      const words = [
+        '5',
+        '0.8',
+        '10%',
+        'and',
+        'or',
+        'surface',
+        '= 5',
+        'x=5',
+        '-3',
+        'mg/dL',
+        'open'
+      ];
+      for (let round = 0; round < 5000; round += 1) {
+        const inside = Array.from({ length: 1 + pick(4) }, () => any(words)).join(' ');
+        const typed = `BSA <${any(names)} ${inside} and > ${pick(100)} kg`;
+        expect(plainText(typed)).toEqual({ text: typed, unresolved: [], cut: false, out: {} });
+      }
+    });
+
+    it('a saved text keeps its numbers apart too', () => {
+      const pick = random(3);
+      for (let round = 0; round < 3000; round += 1) {
+        const code = pick(0xa0);
+        const typed = `18${String.fromCharCode(code)}65`;
+        if (code >= 0x30 && code <= 0x39) continue;
+        const [read] = readProtocol({ ...minimal(), eligibility: { inclusion: [typed] } })
+          .eligibility.inclusion;
+        expect(read, `${code}`).toMatch(/^18[^\d]65$/);
+      }
+    });
   });
 
   it('knows Latin-1’s named letters and signs', () => {
@@ -482,7 +735,10 @@ describe('text with markup and references', () => {
       box.innerHTML = `&${name};`;
       expect(said(`a&${name};b`), name).toBe(`a${box.textContent}b`);
     }
-    expect(said('hypo&shy;glycemia')).toBe('hypoglycemia');
+    expect(said('hypo&shy;glycemia, 18&shy;65')).toBe('hypoglycemia, 18-65');
+    expect(
+      said('&minus;5, 1&thinsp;000, 1&frasl;2, &Omega;, 5&percnt;, &leq;3, &apos;, &Dagger;')
+    ).toBe("−5, 1 000, 1⁄2, Ω, 5%, ≤3, ', ‡");
     expect(said('&nosuch; &toString; &constructor;')).toBe('&nosuch; &toString; &constructor;');
   });
 
@@ -567,7 +823,7 @@ describe('text with markup and references', () => {
 });
 
 const SHORTENED =
-  '1 eligibility criterion was shortened, with an ellipsis where the text ends: a criterion is cut at 10,000 characters, a text it refers to at 1,000, and either at a comment, title, style or script that never ends.';
+  '1 eligibility criterion was shortened, with an ellipsis where the text ends: a criterion is cut at 10,000 characters, a text it refers to at 1,000, and either at a comment, or a part that is left out, that never ends.';
 
 describe('criteria that are damaged, linked or too many', () => {
   const INCLUSION = { code: 'C25532' };
@@ -673,6 +929,28 @@ describe('references and the work a file may ask for', () => {
     ]);
     expect(protocol.notes).toContain(
       '3 references in the eligibility criteria could not be resolved; their names stand in square brackets in the text (min_age, text).'
+    );
+  });
+
+  it('a referred text with paragraphs stays on its row’s line in a table', () => {
+    const { protocol } = reading(
+      [`<table><tr><td>a</td><td>${ref('N')}</td><td>c</td></tr></table>`],
+      [{ id: 'N', text: '<p>one</p><p>two</p>' }]
+    );
+    expect(protocol.eligibility.inclusion).toEqual(['a | one two | c']);
+  });
+
+  it('what was left out of the texts, those referred to and the titles is said', () => {
+    const { protocol } = reading(
+      [`<del>5</del>6 ${ref('N')}`, '<!-- a --><img alt="b">', '<del>all of it</del>'],
+      [{ id: 'N', text: '<s>7</s>8<svg><text>9</text></svg><img>' }]
+    );
+    expect(protocol.eligibility.inclusion).toEqual(['6 8 [image]', 'b']);
+    expect(protocol.notes).toContain(
+      'Left out of the titles and the eligibility criteria: 3 struck-out parts, 1 comment, 1 svg element.'
+    );
+    expect(protocol.notes).toContain(
+      'The titles and the eligibility criteria hold 2 images; each stands as the words the file gives for it, or as [image].'
     );
   });
 
@@ -923,6 +1201,23 @@ describe('a hostile or damaged file', () => {
         arms: [null, 7, {}, 'A']
       })
     ).toEqual({ ...readProtocol(minimal()), arms: ['A'] });
+  });
+});
+
+describe('a protocol file with a planned number below 0', () => {
+  it('has it left out with a note, as a USDM file has, and says so once', () => {
+    const read = readProtocol({
+      ...full(),
+      participants: -5,
+      design: { ...full().design, population: { ...full().design.population, completes: -1 } }
+    });
+    expect([read.participants, read.design.population.completes]).toEqual([0, null]);
+    expect(read.notes.filter((note) => note.includes('below 0'))).toEqual([
+      'The planned number of participants is below 0 in the file and was left out.',
+      'The planned number of participants to complete is below 0 in the file and was left out.'
+    ]);
+    expect(schemaProblems(json('protocols/protocol.schema.json'), read)).toEqual([]);
+    expect(readProtocol(again(read)).notes).toEqual(read.notes);
   });
 });
 
@@ -1229,6 +1524,12 @@ describe('the format as it is written down', () => {
   it('says of an age, a length and the design’s texts what it cannot check', () => {
     const { age, design } = schema.properties;
     expect(age.description).toMatch(/lowest may not be above the highest/);
+    expect(age.description).toMatch(/less than 1,000,000/);
+    for (const max of [999999, 1000000]) {
+      const given = { ...minimal(), age: { max, unit: 'Day' } };
+      expect(problems(given)).toHaveLength(max === 1000000 ? 1 : 0);
+      expect('age' in readProtocol(given)).toBe(max !== 1000000);
+    }
     expect(schema.description).toMatch(/Unicode code points/);
     expect(schema.$defs[design.$ref.split('/').at(-1)].description).toMatch(
       /between a < and the next >/
