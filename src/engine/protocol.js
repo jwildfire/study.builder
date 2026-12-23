@@ -21,10 +21,29 @@
 //
 // The format is written down in protocols/protocol.schema.json.
 
-import { TEXT_LIMIT, attributesOf, cut, oneLine, plainText, tidy } from './plain.js';
+import {
+  SOURCE_LIMIT,
+  TEXT_LIMIT,
+  attributesOf,
+  cut,
+  isLonger,
+  oneLine,
+  plainText,
+  tidy
+} from './plain.js';
 
 /** The most eligibility criteria of one kind a protocol keeps. */
 export const CRITERIA_LIMIT = 1000;
+
+/**
+ * The most text read for markup in one file, in characters. CDISC's longest
+ * example has 33 thousand in its criteria. A file may point at one long text
+ * from many places, so its own size is no bound on the work.
+ */
+export const READ_LIMIT = 10000000;
+
+/** The most characters of a text that a reference within another text brings. */
+const REFERRED_LIMIT = 1000;
 
 /** The protocol document's format, by name and version. */
 export const PROTOCOL_FORMAT = 'study.builder/protocol/1';
@@ -96,11 +115,20 @@ export function daysOf(value) {
   return Math.round(Number(years) * 365 + Number(months) * 30 + Number(weeks) * 7 + Number(days));
 }
 
-const words = (value) =>
-  text(value)
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+/** A text with what stands between a `<` and the next `>` left out; in one pass, whatever it holds. */
+function untagged(said) {
+  let out = '';
+  let at = 0;
+  for (;;) {
+    const open = said.indexOf('<', at);
+    const close = open < 0 ? -1 : said.indexOf('>', open);
+    if (close < 0) return out + said.slice(at);
+    out += `${said.slice(at, open)} `;
+    at = close + 1;
+  }
+}
+
+const words = (value) => untagged(text(value)).replace(/\s+/g, ' ').trim();
 
 /**
  * A protocol's design, read and written back whole: what the protocol says of
@@ -298,7 +326,7 @@ export function efficacyOf(protocol) {
 /** A text of the format's later fields: tidied, and refused when it is too long to keep. */
 function kept(value, what, tidied = oneLine) {
   const said = tidied(value);
-  if (said.length > TEXT_LIMIT) {
+  if (isLonger(said, TEXT_LIMIT)) {
     throw new ProtocolError(
       `${what} is longer than ${TEXT_LIMIT.toLocaleString('en-US')} characters.`
     );
@@ -334,6 +362,14 @@ export function armsSaid(arms) {
   );
   return `${said.join(', ')}${weighted ? '. Weights are kept, not simulated: a build makes arms of about equal size' : ''}`;
 }
+
+/** Where a protocol was read from, as it says: texts, and whether it was edited. Anything else in it is dropped. */
+const sourceOf = (given) =>
+  Object.fromEntries(
+    Object.entries(given).filter(([key, value]) =>
+      key === 'edited' ? typeof value === 'boolean' : typeof value === 'string'
+    )
+  );
 
 /** The eligibility criteria a protocol keeps, or null when it has none. */
 function eligibilityOf(given) {
@@ -463,7 +499,7 @@ export function readProtocol(given) {
     name: text(given.name) || 'Protocol',
     title: text(given.title),
     ...said(facts),
-    source: isRecord(given.source) ? { ...given.source } : { kind: 'edited' },
+    source: isRecord(given.source) ? sourceOf(given.source) : { kind: 'edited' },
     phase: text(given.phase),
     indication: text(given.indication),
     ...said(treats),
@@ -536,6 +572,8 @@ const isOf = (given, { code, words: said }) =>
   isRecord(given) && (given.code === code || said.test(decode(given)));
 
 const EXPERIMENTAL = Object.freeze({ code: 'C41161', words: /^experimental intervention$/i });
+const INTERVENTIONAL = Object.freeze({ code: 'C98388', words: /^interventional/i });
+const SPONSOR = Object.freeze({ code: 'C70793', words: /^(clinical study )?sponsor$/i });
 const INVESTIGATIONAL = Object.freeze({ code: 'C99909x1', words: /^IMP$/ });
 const INCLUSION = Object.freeze({ code: 'C25532', words: /^inclusion/i });
 const EXCLUSION = Object.freeze({ code: 'C25370', words: /^exclusion/i });
@@ -560,16 +598,49 @@ function rangeOf(given) {
   return right && !(age.min !== null && age.max !== null && age.min > age.max) ? age : null;
 }
 
-/** What an element of the file comes to as words, for a text that refers to it; null when it has none. */
-function wordsOf(value) {
-  if (typeof value === 'number') return Number.isFinite(value) ? String(value) : null;
-  if (typeof value === 'string') return cut(plainText(value).text, 1000) || null;
+/**
+ * The one reader of a file's texts, which keeps count of how much it has read:
+ * past `READ_LIMIT` it reads no more of that file, and `over` says so.
+ */
+function readerOf() {
+  const texts = {
+    left: READ_LIMIT,
+    over: false,
+    /** As `plainText`; null once the file's texts have come to more than are read. */
+    read(given, refer, options) {
+      if (typeof given !== 'string') return plainText('');
+      // Something for a text however short, so that their number is bounded too.
+      texts.left -= Math.min(given.length, SOURCE_LIMIT) + 100;
+      texts.over ||= texts.left < 0;
+      return texts.over ? null : plainText(given, refer, options);
+    }
+  };
+  return texts;
+}
+
+/** What an element of the file comes to, for a text that refers to it, in the form `plainText` returns; null when it has no words. */
+function wordsOf(value, texts) {
+  if (typeof value === 'string') {
+    const read = texts.read(value, undefined, { limit: REFERRED_LIMIT });
+    return read && read.text ? read : null;
+  }
+  const say = (said) => {
+    const short = cut(oneLine(said.slice(0, SOURCE_LIMIT)), REFERRED_LIMIT);
+    return short ? { text: short, unresolved: [], cut: false } : null;
+  };
+  if (typeof value === 'number') return Number.isFinite(value) ? say(String(value)) : null;
   if (!isRecord(value)) return null;
   const range = value.minValue || value.maxValue ? rangeOf(value) : null;
-  if (range) return ageSaid(range);
+  if (range) return say(ageSaid(range));
   const quantity = quantityOf(value);
-  if (quantity) return `${quantity.value} ${unitSaid(quantity.unit, quantity.value)}`.trim();
-  return decode(value) || decode(value.standardCode) || null;
+  if (quantity) return say(`${quantity.value} ${unitSaid(quantity.unit, quantity.value)}`);
+  return say(decode(value) || decode(value.standardCode));
+}
+
+/** What `make` gives for a key, made once. */
+function once(made, key, make) {
+  if (!made.has(key)) made.set(key, make());
+  return made.get(key);
 }
 
 /**
@@ -608,82 +679,103 @@ function inOrder(criteria) {
  * A USDM file's eligibility criteria, as plain text.
  * @returns {{eligibility: Object, notes: string[]}} The criteria, and a sentence for what could not be read of them.
  */
-function criteriaOf(version, design, byId) {
+function criteriaOf(version, design, byId, texts) {
   const items = new Map(records(version.eligibilityCriterionItems).map((item) => [item.id, item]));
   const dictionaries = new Map(records(version.dictionaries).map((one) => [one.id, one]));
-  // What each reference comes to, worked out once: a file may repeat one at will.
-  const known = new Map();
+  // What each reference and each text comes to, worked out once: a file may
+  // repeat one at will.
+  const pointedTo = new Map();
   const pointed = (attributes) => {
-    const element = byId.get(attributes.get('id'));
+    const id = attributes.get('id');
     const attribute = attributes.get('attribute');
-    return element && Object.prototype.hasOwnProperty.call(element, attribute)
-      ? wordsOf(element[attribute])
-      : null;
+    const element = byId.get(id);
+    if (!element || !Object.prototype.hasOwnProperty.call(element, attribute)) return null;
+    const ofElement = once(pointedTo, id, () => new Map());
+    return once(ofElement, attribute, () => wordsOf(element[attribute], texts));
+  };
+  const tagsOf = new Map();
+  const meant = new Map();
+  const tagged = (dictionary, name) => {
+    const tags = once(tagsOf, dictionary, () => {
+      const first = new Map();
+      for (const { tag, reference } of records(dictionary.parameterMaps)) {
+        if (!first.has(tag)) first.set(tag, text(reference));
+      }
+      return first;
+    });
+    const reference = tags.get(name);
+    if (!reference) return null;
+    return once(meant, reference, () =>
+      reference.includes('<usdm:ref')
+        ? pointed(attributesOf(reference.slice(0, 1000)))
+        : wordsOf(reference, texts)
+    );
   };
   const referIn = (dictionary) => (element, attributes) => {
     if (element === 'usdm:ref') return pointed(attributes);
     if (element !== 'usdm:tag' || !dictionary) return null;
-    const key = JSON.stringify([dictionary.id, attributes.get('name')]);
-    if (!known.has(key)) {
-      const map = records(dictionary.parameterMaps).find(
-        (one) => one.tag === attributes.get('name')
-      );
-      const reference = text(map && map.reference);
-      known.set(
-        key,
-        reference.includes('<usdm:ref')
-          ? pointed(attributesOf(reference.slice(0, 1000)))
-          : wordsOf(reference)
-      );
-    }
-    return known.get(key);
+    return tagged(dictionary, attributes.get('name'));
   };
+  const readOnce = new Map();
   const eligibility = { inclusion: [], exclusion: [] };
-  const unresolved = [];
+  // How many of each kind were looked at: one that comes to nothing is work too.
+  const looked = { inclusion: 0, exclusion: 0 };
+  const unresolved = new Set();
+  let references = 0;
+  let unread = 0;
   let empty = 0;
   let neither = 0;
   let shortened = 0;
   let many = 0;
   for (const criterion of inOrder(records(design.eligibilityCriteria))) {
-    const into = isOf(criterion.category, INCLUSION)
-      ? eligibility.inclusion
+    const kind = isOf(criterion.category, INCLUSION)
+      ? 'inclusion'
       : isOf(criterion.category, EXCLUSION)
-        ? eligibility.exclusion
+        ? 'exclusion'
         : null;
-    const item = items.get(criterion.criterionItemId) || {};
-    if (!into) {
+    if (!kind) {
       neither += 1;
       continue;
     }
-    if (into.length >= CRITERIA_LIMIT) {
+    looked[kind] += 1;
+    if (looked[kind] > CRITERIA_LIMIT) {
       many += 1;
       continue;
     }
-    const read = plainText(item.text, referIn(dictionaries.get(item.dictionaryId)));
+    const item = items.get(criterion.criterionItemId);
+    const read = once(readOnce, item, () =>
+      texts.read(item && item.text, referIn(dictionaries.get(item && item.dictionaryId)))
+    );
+    if (!read) {
+      unread += 1;
+      continue;
+    }
     if (!read.text) {
       empty += 1;
       continue;
     }
-    into.push(read.text);
-    for (const name of read.unresolved) unresolved.push(name);
+    eligibility[kind].push(read.text);
+    references += read.unresolved.length;
+    for (const name of read.unresolved) unresolved.add(name);
     if (read.cut) shortened += 1;
   }
   const notes = [];
-  if (unresolved.length) {
-    const one = unresolved.length === 1;
+  if (references) {
+    const its = references === 1 ? 'its name stands' : 'their names stand';
     notes.push(
-      `${counted(unresolved.length, 'reference')} in the eligibility criteria could not be resolved: ${one ? 'it points' : 'they point'} to nothing the file gives, and ${one ? 'its name stands' : 'their names stand'} in square brackets in the text (${named([...new Set(unresolved)], 6)}).`
+      `${counted(references, 'reference')} in the eligibility criteria could not be resolved; ${its} in square brackets in the text (${named([...unresolved], 6)}).`
     );
   }
   const lost = [
     empty ? `${empty} with no text` : '',
     neither ? `${neither} marked neither inclusion nor exclusion` : '',
-    many ? `${many} past the first ${CRITERIA_LIMIT.toLocaleString('en-US')}` : ''
+    many ? `${many} past the first ${CRITERIA_LIMIT.toLocaleString('en-US')}` : '',
+    unread ? `${unread} not reached` : ''
   ].filter(Boolean);
   if (lost.length) notes.push(`Eligibility criteria left out: ${lost.join(', ')}.`);
   if (shortened) {
     notes.push(
-      `${counted(shortened, 'eligibility criterion', 'eligibility criteria')} ${shortened === 1 ? 'was' : 'were'} cut to ${TEXT_LIMIT.toLocaleString('en-US')} characters.`
+      `${counted(shortened, 'eligibility criterion was', 'eligibility criteria were')} shortened, with an ellipsis where the text ends: a criterion is cut at ${TEXT_LIMIT.toLocaleString('en-US')} characters, a text it refers to at ${REFERRED_LIMIT.toLocaleString('en-US')}, and either at a comment, title, style or script that never ends.`
     );
   }
   return { eligibility, notes };
@@ -749,6 +841,26 @@ function productOf(version, design) {
   };
 }
 
+/** The organizations of a file in words: the sponsor by name, and how many others. */
+function organizationsSaid(version) {
+  const all = records(version.organizations);
+  // The sponsor is the one in that role. A file that gives no roles has a
+  // sponsor among those of that type, the sites too, and it is the one the
+  // study has a number of.
+  const inRole = records(version.roles)
+    .filter((role) => isOf(role.code, SPONSOR))
+    .flatMap((role) => list(role.organizationIds));
+  const numbered = records(version.studyIdentifiers).map((one) => one.scopeId);
+  const sponsor =
+    all.find((one) => inRole.includes(one.id)) ||
+    all.find((one) => isOf(one.type, SPONSOR) && numbered.includes(one.id));
+  const others = all.length - (sponsor ? 1 : 0);
+  return [
+    sponsor ? `the sponsor (${named([called(sponsor)])})` : '',
+    others ? counted(others, `${sponsor ? 'other ' : ''}organization`) : ''
+  ];
+}
+
 /** How a note begins that lists what was not read, as against one that says how something was. */
 const NOT_READ = 'Not read, of ';
 
@@ -780,6 +892,8 @@ function notRead(version, design, extensions) {
   const areas = others(records(design.therapeuticAreas), decode);
   const characteristics = records(design.characteristics);
   const cohorts = records(population.cohorts);
+  const type = decode(design.studyType);
+  const healthy = [population, ...cohorts].map((one) => one.includesHealthySubjects);
   const rules = [...records(design.elements), ...records(design.encounters)].flatMap((one) =>
     [one.transitionStartRule, one.transitionEndRule].filter(isRecord)
   );
@@ -797,15 +911,15 @@ function notRead(version, design, extensions) {
     [
       'the design',
       [
+        type && !isOf(design.studyType, INTERVENTIONAL) ? `the study type (${named([type])})` : '',
         some(indications, 'more indication', 'more indications', indications.map(called)),
         some(areas, 'more therapeutic area', 'more therapeutic areas', areas.map(decode)),
         some(cohorts, 'cohort', 'cohorts', cohorts.map(called)),
         some(characteristics, 'characteristic', 'characteristics', characteristics.map(decode)),
-        some(
-          rules,
-          'rule for starting or ending an element or a visit',
-          'rules for starting or ending an element or a visit'
-        )
+        some(rules, 'start or end rule', 'start and end rules'),
+        healthy.some((one) => typeof one === 'boolean')
+          ? `whether healthy volunteers take part (${healthy.includes(true) ? 'yes' : 'no'})`
+          : ''
       ]
     ],
     [
@@ -823,24 +937,19 @@ function notRead(version, design, extensions) {
         some(procedures, 'procedure', 'procedures'),
         some(records(version.conditions), 'condition', 'conditions'),
         some(samples, 'kind of sample kept', 'kinds of sample kept'),
-        settings.length
-          ? `where and how people are seen at ${counted(settings.length, 'visit')}`
-          : ''
+        settings.length ? `where and how ${counted(settings.length, 'visit')} take place` : ''
       ]
     ],
     [
       'the trial and its document',
       [
-        some(
-          sites,
-          'site',
-          'sites',
-          sites.map((site) => decode(site.country))
-        ),
+        ...organizationsSaid(version),
+        some(sites, 'site', 'sites'),
         some(records(version.amendments), 'amendment', 'amendments'),
         some(records(version.dateValues), 'date', 'dates'),
-        some(records(version.studyIdentifiers), 'study identifier', 'study identifiers'),
-        some(records(version.narrativeContentItems), 'section of text', 'sections of text'),
+        some(records(version.studyIdentifiers), 'identifier', 'identifiers'),
+        some(records(version.abbreviations), 'abbreviation', 'abbreviations'),
+        some(records(version.narrativeContentItems), 'text section', 'text sections'),
         extensions
           ? counted(extensions, 'extension of the sponsor’s own', 'extensions of the sponsor’s own')
           : ''
@@ -1048,7 +1157,13 @@ export function readUsdm(given) {
     const top = isRecord(given.maxValue) ? given.maxValue.value : given.maxValue;
     return top === undefined ? null : top;
   };
-  const planned = numberOf(population.plannedEnrollmentNumber);
+  const plannedOf = (given, said) => {
+    const planned = numberOf(given);
+    if (!(Number(planned) < 0)) return planned;
+    left.push(`The planned number of participants${said} is below 0 in the file and was left out.`);
+    return undefined;
+  };
+  const planned = plannedOf(population.plannedEnrollmentNumber, '');
   const phase = isRecord(design.studyPhase) ? design.studyPhase.standardCode : null;
   // The design: what each arm gets in each epoch, the objectives with their
   // endpoints, the estimands and the population, as the file says them.
@@ -1060,7 +1175,6 @@ export function readUsdm(given) {
   const analysisSets = new Map(
     records(design.analysisPopulations).map((one) => [one.id, text(one.text) || called(one)])
   );
-  const count = numberOf;
   const described = {
     model: decode(design.model),
     blinding: decode(isRecord(design.blindingSchema) ? design.blindingSchema.standardCode : null),
@@ -1104,7 +1218,7 @@ export function readUsdm(given) {
     })),
     population: {
       about: text(population.description),
-      completes: count(population.plannedCompletionNumber),
+      completes: plannedOf(population.plannedCompletionNumber, ' to complete'),
       sex: list(population.plannedSex).map(decode).filter(Boolean).join(', '),
       analysis: [...analysisSets.values()]
     }
@@ -1113,16 +1227,23 @@ export function readUsdm(given) {
   const { byId, extensions } = elementsOf(study);
   // A title is known by its kind and not by its place. Where none is marked
   // official or public, the first is taken, whatever it is.
+  const texts = readerOf();
   const titles = records(version.titles)
-    .map((title) => ({
-      type: title.type,
-      text: cut(oneLine(plainText(title.text).text), TEXT_LIMIT)
-    }))
-    .filter((title) => title.text);
+    .map((title) => ({ type: title.type, read: texts.read(title.text) }))
+    .filter(({ read }) => read && read.text)
+    .map(({ type, read }) => ({ type, text: oneLine(read.text), cut: read.cut }));
   const titled = (kind) => (titles.find((title) => isOf(title.type, TITLES[kind])) || {}).text;
   const { product, notes: ofProduct } = productOf(version, design);
   const { age, notes: ofAge } = plannedAge(population);
-  const { eligibility, notes: ofCriteria } = criteriaOf(version, design, byId);
+  const { eligibility, notes: ofCriteria } = criteriaOf(version, design, byId, texts);
+  if (titles.some((title) => title.cut)) {
+    left.push('A title in the file is too long, or has markup that never ends, and was shortened.');
+  }
+  if (texts.over) {
+    ofCriteria.push(
+      `The titles, the eligibility criteria and what they refer to come to more than the ${READ_LIMIT.toLocaleString('en-US')} characters that are read of a file, markup included; the rest was left out.`
+    );
+  }
   left.push(...ofProduct, ...ofAge, ...ofCriteria, ...notRead(version, design, extensions));
   const short = (value) => cut(oneLine(value), TEXT_LIMIT);
   return readProtocol({

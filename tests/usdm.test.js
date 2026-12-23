@@ -7,6 +7,7 @@ import { gunzipSync } from 'node:zlib';
 import {
   ProtocolError,
   READY_PROTOCOLS,
+  READ_LIMIT,
   ageSaid,
   armNames,
   armsSaid,
@@ -16,7 +17,7 @@ import {
   readProtocol,
   readUsdm
 } from '../src/engine/protocol.js';
-import { TEXT_LIMIT, plainText, tidy } from '../src/engine/plain.js';
+import { TEXT_LIMIT, cut, isLonger, plainText, tidy } from '../src/engine/plain.js';
 import {
   LIMITS,
   readAssumptions,
@@ -46,7 +47,6 @@ const again = (value) => JSON.parse(JSON.stringify(value));
 
 const LONG_TITLE =
   "Safety and Efficacy of the Xanomeline Transdermal Therapeutic System (TTS) in Patients with Mild to Moderate Alzheimer's Disease";
-const GB = 'United Kingdom of Great Britain and Northern Ireland';
 
 /** Each example: its facts, how many criteria of each kind, a few of them by place, and what the new notes say. */
 const EXAMPLES = {
@@ -71,10 +71,10 @@ const EXAMPLES = {
       5: 'A history within the last 5 years of the following:\n- Schizophrenia\n- Bipolar Disease\n- Ethanol or psychoactive drug abuse or dependence.'
     },
     notes: [
-      "Not read, of the design: 1 more therapeutic area (Alzheimer's disease); 2 characteristics (EXTENSION, ADAPTIVE); 15 rules for starting or ending an element or a visit.",
+      "Not read, of the design: 1 more therapeutic area (Alzheimer's disease); 2 characteristics (EXTENSION, ADAPTIVE); 15 start and end rules; whether healthy volunteers take part (no).",
       'Not read, of the treatment: the dose, route and timing of 1 intervention (Xinomiline).',
-      'Not read, of the schedule: 3 procedures; 2 conditions; where and how people are seen at 12 visits.',
-      `Not read, of the trial and its document: 1 site (${GB}); 1 amendment; 1 date; 2 study identifiers; 85 sections of text.`
+      'Not read, of the schedule: 3 procedures; 2 conditions; where and how 12 visits take place.',
+      'Not read, of the trial and its document: the sponsor (Eli Lilly); 2 other organizations; 1 site; 1 amendment; 1 date; 2 identifiers; 85 text sections.'
     ]
   },
   'devices.json': {
@@ -96,10 +96,10 @@ const EXAMPLES = {
       0: 'Persons who have previously completed or withdrawn from this study or any other study investigating xanomeline TTS or the oral formulation of xanomeline.'
     },
     notes: [
-      "Not read, of the design: 1 more indication (Indication 2); 1 more therapeutic area (Alzheimer's disease); 2 cohorts (POP2, POP3); 15 rules for starting or ending an element or a visit.",
+      "Not read, of the design: 1 more indication (Indication 2); 1 more therapeutic area (Alzheimer's disease); 2 cohorts (POP2, POP3); 15 start and end rules; whether healthy volunteers take part (no).",
       'Not read, of the treatment: the dose, route and timing of 2 interventions (Int Label 1, Int Label 2); 2 devices (New infusion pump, Injection).',
-      'Not read, of the schedule: 3 procedures; where and how people are seen at 12 visits.',
-      `Not read, of the trial and its document: 3 sites (${GB}, France); 1 amendment; 1 date; 2 study identifiers; 133 sections of text.`
+      'Not read, of the schedule: 3 procedures; where and how 12 visits take place.',
+      'Not read, of the trial and its document: the sponsor (Eli Lilly); 3 other organizations; 3 sites; 1 amendment; 1 date; 2 identifiers; 133 text sections.'
     ]
   },
   'Alexion_NCT04573309_Wilsons.json': {
@@ -145,10 +145,10 @@ const EXAMPLES = {
     notes: [
       'The file marks 2 interventions as experimental (LY900018, GlucaGen); the first was read as the product.',
       'The planned age is given by cohort (Type-1 Diabetes Mellitus Cohort 18 to 64 years, Type-2 Diabetes Mellitus Cohort 20 to 70 years); the lowest and the highest of them were read.',
-      'Not read, of the design: 1 more indication (T2DM); 2 cohorts (Type-1 Diabetes Mellitus Cohort, Type-2 Diabetes Mellitus Cohort); 10 rules for starting or ending an element or a visit.',
+      'Not read, of the design: 1 more indication (T2DM); 2 cohorts (Type-1 Diabetes Mellitus Cohort, Type-2 Diabetes Mellitus Cohort); 10 start and end rules; whether healthy volunteers take part (no).',
       'Not read, of the treatment: the dose, route and timing of 2 interventions (LY900018, GlucaGen).',
-      'Not read, of the schedule: 8 procedures; 25 conditions; where and how people are seen at 7 visits.',
-      'Not read, of the trial and its document: 1 amendment; 1 date; 2 study identifiers; 112 sections of text.'
+      'Not read, of the schedule: 8 procedures; 25 conditions; where and how 7 visits take place.',
+      'Not read, of the trial and its document: the sponsor (Eli Lilly Japan K.K); 1 other organization; 1 amendment; 1 date; 2 identifiers; 112 text sections.'
     ]
   },
   'observational.json': {
@@ -172,11 +172,11 @@ const EXAMPLES = {
     },
     notes: [
       'The planned age is given by cohort (COHORT1 18 to 30 years, COHORT2 31 to 70 years); the lowest and the highest of them were read.',
-      '4 references in the eligibility criteria could not be resolved: they point to nothing the file gives, and their names stand in square brackets in the text (min_age, max_age, max_agexxx).',
-      'Not read, of the design: 1 more indication (Indication 2); 1 more therapeutic area (Diabetes mellitus (disorder)); 2 cohorts (COHORT1, COHORT2); 2 characteristics (EXTENSION, ADAPTIVE); 13 rules for starting or ending an element or a visit.',
+      '4 references in the eligibility criteria could not be resolved; their names stand in square brackets in the text (min_age, max_age, max_agexxx).',
+      'Not read, of the design: the study type (Observational Study); 1 more indication (Indication 2); 1 more therapeutic area (Diabetes mellitus (disorder)); 2 cohorts (COHORT1, COHORT2); 2 characteristics (EXTENSION, ADAPTIVE); 13 start and end rules; whether healthy volunteers take part (yes).',
       'Not read, of the treatment: the dose, route and timing of 2 interventions (Int Label 1, Int Label 2).',
-      'Not read, of the schedule: 2 procedures; 3 conditions; where and how people are seen at 6 visits.',
-      'Not read, of the trial and its document: 3 sites (Denmark); 4 amendments; 1 date; 5 study identifiers; 6 sections of text.'
+      'Not read, of the schedule: 2 procedures; 3 conditions; where and how 6 visits take place.',
+      'Not read, of the trial and its document: the sponsor (ACME Pharma); 6 other organizations; 3 sites; 4 amendments; 1 date; 5 identifiers; 6 text sections.'
     ]
   }
 };
@@ -381,10 +381,10 @@ describe('text with markup and references', () => {
       ['a <b and c> d', 'a <b and c> d'],
       ['rate &lt;50 or &gt;100', 'rate <50 or >100'],
       ['&amp;lt;b&amp;gt;', '&lt;b&gt;'],
-      ['30 kg/m<sup>2</sup>&nbsp;or&#160;more', '30 kg/m2 or more'],
+      ['30 kg/m<sup>2</sup>&nbsp;or&#160;more', '30 kg/m² or more'],
       ['one\ntwo', 'one\ntwo'],
       ['<p>one\n   two</p><p>three</p>', 'one two\nthree'],
-      ['<table><tr><td>a</td><td></td><td>b</td></tr></table>', 'a | b'],
+      ['<table><tr><td>a</td><td></td><td>b</td></tr></table>', 'a | | b'],
       ['a<!-- unseen -->b', 'ab'],
       ['<script>alert(1)</script>safe', 'safe'],
       ['<img src=x onerror=alert(1)>safe', 'safe'],
@@ -405,6 +405,102 @@ describe('text with markup and references', () => {
     ]);
   });
 
+  const said = (given) => plainText(given).text;
+
+  it('a power never runs into its number', () => {
+    for (const [given, expected] of [
+      ['platelets <100 × 10<sup>9</sup>/L', 'platelets <100 × 10⁹/L'],
+      ['10<SUP class="x"><b>12</b></SUP> cells', '10¹² cells'],
+      ['10<sup>-3</sup> and 10<sup>−3</sup>', '10⁻³ and 10⁻³'],
+      ['10<sup>0.5</sup>', '10^0.5'],
+      ['10<sup>9 cells</sup>/L', '10^(9 cells)/L'],
+      ['2<sup>x</sup>', '2^x'],
+      ['2<sup>n<sup>2</sup></sup>', '2ⁿ²'],
+      ['Hemoglobin A<sup>1C</sup>', 'Hemoglobin A^1C'],
+      ['10<sup>9 </sup>per liter', '10⁹ per liter'],
+      ['10<sup>9', '10⁹'],
+      ['<p>10<sup>9</p><p>next</p>', '10⁹\nnext'],
+      ['a<sup></sup>b', 'ab'],
+      // Raised for its looks only, and read the same on the line.
+      ['the 5<sup>th</sup> dose of Depakote<sup>®</sup>', 'the 5th dose of Depakote®'],
+      // Lowered: the same danger after a digit.
+      ['CO<sub>2</sub>, log<sub>10</sub>2', 'CO₂, log₁₀2'],
+      ['5<sub>1</sub>', '5₁'],
+      ['AUC<sub>0-24h</sub>', 'AUC_(0-24h)'],
+      ['C<sub>max</sub>', 'Cmax']
+    ]) {
+      expect(said(given), given).toBe(expected);
+    }
+  });
+
+  it('a table’s row has a bar before every cell but the first, and stays on one line', () => {
+    const rows = (inside) => said(`<table>${inside}</table>`);
+    for (const [given, expected] of [
+      ['<tr><td>a</td><td></td><td>c</td></tr>', 'a | | c'],
+      ['<tr><td></td><td>b</td></tr>', '| b'],
+      ['<tr><td>a</td><td> </td></tr>', 'a |'],
+      ['<tr><th>ALT</th><td><p>2 ×</p><p>ULN</p></td><td>x<br>y</td></tr>', 'ALT | 2 × ULN | x y'],
+      [
+        '<tr><td><ul><li>a</li><li>b</li></ul></td><td>c</td></tr><tr><td>d</td></tr>',
+        'a b | c\nd'
+      ],
+      // Cells and rows that nothing closes, which HTML allows.
+      ['<tr><td>a<td>b<tr><td>c<td>d', 'a | b\nc | d'],
+      ['<tr><td></td><td></td></tr><tr><td>a</td></tr>', 'a'],
+      ['<tr><td>a<table><tr><td>b</td><td>c</td></tr></table></td><td>d</td></tr>', 'a b c | d'],
+      ['<tr><td>10<sup>9</td><td>5</td></tr>', '10⁹ | 5']
+    ]) {
+      expect(rows(given), given).toBe(expected);
+    }
+    // After a table, and with a cell in none, text is as anywhere.
+    expect(said('<table><tr><td>a</td></tr></table><p>b</p><p>c</p>')).toBe('a\nb\nc');
+    expect(said('<td>a</td><p>b</p><p>c</p>')).toBe('a\nb\nc');
+  });
+
+  it('a text whose end is lost to a comment or an element that never ends says so', () => {
+    for (const opened of ['<!-- ', '<title>', '<style>', '<script>']) {
+      const read = plainText(`<p>Kept.</p>${opened}lost`);
+      expect(read, opened).toEqual({ text: 'Kept.…', unresolved: [], cut: true });
+      // With nothing after it, nothing is lost.
+      expect(plainText(`<p>Kept.</p>${opened} `), opened).toMatchObject({
+        text: 'Kept.',
+        cut: false
+      });
+    }
+    expect(plainText('a<!-- b -->c<title>d</title>e')).toMatchObject({ text: 'ace', cut: false });
+  });
+
+  it('knows Latin-1’s named letters and signs', () => {
+    expect(
+      said('Sj&ouml;gren, M&eacute;ni&egrave;re, Beh&ccedil;et, &Aring; 5&nbsp;&micro;g')
+    ).toBe('Sjögren, Ménière, Behçet, Å 5 µg');
+    // The browser's own list, but for the no-break space and the soft hyphen.
+    const box = document.createElement('div');
+    const names =
+      'cent pound yen sect uml copy ordf laquo not reg macr deg plusmn acute para middot cedil sup1 raquo frac14 frac34 iquest Agrave AElig ETH Ntilde times Oslash THORN szlig agrave aelig eth ntilde divide oslash thorn yuml';
+    for (const name of names.split(' ')) {
+      box.innerHTML = `&${name};`;
+      expect(said(`a&${name};b`), name).toBe(`a${box.textContent}b`);
+    }
+    expect(said('hypo&shy;glycemia')).toBe('hypoglycemia');
+    expect(said('&nosuch; &toString; &constructor;')).toBe('&nosuch; &toString; &constructor;');
+  });
+
+  it('a length is counted in characters, as the schema counts it', () => {
+    const wide = '😀'.repeat(TEXT_LIMIT);
+    expect([isLonger(wide, TEXT_LIMIT), isLonger(`${wide}x`, TEXT_LIMIT)]).toEqual([false, true]);
+    expect(plainText(wide)).toMatchObject({ text: wide, cut: false });
+    expect([...plainText(`${wide}x`).text]).toHaveLength(TEXT_LIMIT);
+    expect(cut('a😀b', 2)).toBe('a…');
+    const schema = json('protocols/protocol.schema.json');
+    const fits = { ...minimal(), product: wide };
+    expect(schemaProblems(schema, fits)).toEqual([]);
+    expect(readProtocol(fits).product).toBe(wide);
+    const over = { ...minimal(), product: `${wide}x` };
+    expect(schemaProblems(schema, over)).toHaveLength(1);
+    expect(() => readProtocol(over)).toThrow(/longer than 10,000 characters/);
+  });
+
   it('a hostile text takes little time and keeps to the limit', () => {
     const started = Date.now();
     for (const piece of [
@@ -416,6 +512,10 @@ describe('text with markup and references', () => {
       '&amp;',
       '<ul><li>a',
       '<td>a</td>',
+      '<table><tr><td>',
+      '<table><tr><td>a',
+      '<sup>1',
+      '<sup>1</sup>',
       '<usdm:tag name="x"/>',
       '<usdm:tag name="',
       '\n',
@@ -465,6 +565,9 @@ describe('text with markup and references', () => {
     expect(readAs(ref('Loop', 'text'))).toBe('[xxxx]');
   });
 });
+
+const SHORTENED =
+  '1 eligibility criterion was shortened, with an ellipsis where the text ends: a criterion is cut at 10,000 characters, a text it refers to at 1,000, and either at a comment, title, style or script that never ends.';
 
 describe('criteria that are damaged, linked or too many', () => {
   const INCLUSION = { code: 'C25532' };
@@ -522,8 +625,14 @@ describe('criteria that are damaged, linked or too many', () => {
     expect(read.notes).toContain(
       'Eligibility criteria left out: 1 with no text, 1 marked neither inclusion nor exclusion.'
     );
-    expect(read.notes).toContain('1 eligibility criterion was cut to 10,000 characters.');
+    expect(read.notes).toContain(SHORTENED);
     const many = Array.from({ length: 1003 }, (_, at) => criterion(at));
+    // One that comes to nothing is looked at too, and counts.
+    const hollow = withCriteria(many, []);
+    expect(hollow).not.toHaveProperty('eligibility');
+    expect(hollow.notes).toContain(
+      'Eligibility criteria left out: 1000 with no text, 3 past the first 1,000.'
+    );
     const crowd = withCriteria(
       many,
       many.map((one) => item(one.criterionItemId, 'x'))
@@ -531,6 +640,197 @@ describe('criteria that are damaged, linked or too many', () => {
     expect(crowd.eligibility.inclusion).toHaveLength(1000);
     expect(crowd.notes).toContain('Eligibility criteria left out: 3 past the first 1,000.');
     expect(withCriteria('none', {})).not.toHaveProperty('eligibility');
+  });
+});
+
+describe('references and the work a file may ask for', () => {
+  const INCLUSION = { code: 'C25532' };
+  /** The observational example with criteria of its own, and elements they may refer to. */
+  const reading = (texts, elements = [], criteria = texts.map((_, at) => at)) => {
+    const usdm = example('observational.json');
+    const version = usdm.study.versions[0];
+    version.notes = elements;
+    version.eligibilityCriterionItems = texts.map((text, at) => ({ id: `i${at}`, text }));
+    version.studyDesigns[0].eligibilityCriteria = criteria.map((of, at) => ({
+      id: `c${at}`,
+      category: INCLUSION,
+      criterionItemId: `i${of}`
+    }));
+    const started = performance.now();
+    const protocol = readUsdm(usdm);
+    return { protocol, took: performance.now() - started };
+  };
+  const ref = (id) => `<usdm:ref klass="Note" id="${id}" attribute="text"></usdm:ref>`;
+
+  it('a reference left open within a text that is referred to is counted and named', () => {
+    const { protocol } = reading(
+      [`Age ${ref('N')}`, `Again ${ref('N')} and ${ref('nowhere')}`],
+      [{ id: 'N', text: 'from <usdm:tag name="min_age"/> on' }]
+    );
+    expect(protocol.eligibility.inclusion).toEqual([
+      'Age from [min_age] on',
+      'Again from [min_age] on and [text]'
+    ]);
+    expect(protocol.notes).toContain(
+      '3 references in the eligibility criteria could not be resolved; their names stand in square brackets in the text (min_age, text).'
+    );
+  });
+
+  it('a referred text that is cut makes the criterion one that was shortened', () => {
+    const { protocol } = reading([ref('N')], [{ id: 'N', text: 'x'.repeat(5000) }]);
+    expect(protocol.eligibility.inclusion[0]).toBe(`${'x'.repeat(999)}…`);
+    expect(protocol.notes).toContain(SHORTENED);
+  });
+
+  it('a small file that points at one long text many times is read at once', () => {
+    const long = '<p>'.repeat(66000);
+    const elements = [{ id: 'N', text: `${long}z` }];
+    const pointed = reading([ref('N').repeat(3000)], elements);
+    expect(pointed.protocol.eligibility.inclusion[0]).toBe('z'.repeat(3000));
+    expect(pointed.took).toBeLessThan(2000);
+    // The same from many criteria, and one long text that comes to nothing.
+    const shared = reading([ref('N'), long], elements, Array(5000).fill(0));
+    expect(shared.protocol.eligibility.inclusion).toHaveLength(1000);
+    expect(shared.took).toBeLessThan(2000);
+    const empty = reading([long], [], Array(5000).fill(0));
+    expect(empty.protocol).not.toHaveProperty('eligibility');
+    expect(empty.protocol.notes).toContain(
+      'Eligibility criteria left out: 1000 with no text, 4000 past the first 1,000.'
+    );
+    expect(empty.took).toBeLessThan(2000);
+  });
+
+  it('all the texts of a file together are read up to one limit, and a note says when it is met', () => {
+    const long = `${'<b></b>'.repeat(28000)}z`;
+    const { protocol, took } = reading(Array(1000).fill(long));
+    const read = Math.floor(READ_LIMIT / (long.length + 100));
+    expect(protocol.eligibility.inclusion.length).toBeGreaterThan(read - 3);
+    expect(protocol.eligibility.inclusion.length).toBeLessThanOrEqual(read);
+    expect(protocol.notes).toContain(
+      `Eligibility criteria left out: ${1000 - protocol.eligibility.inclusion.length} not reached.`
+    );
+    expect(protocol.notes).toContain(
+      'The titles, the eligibility criteria and what they refer to come to more than the 10,000,000 characters that are read of a file, markup included; the rest was left out.'
+    );
+    expect(took).toBeLessThan(5000);
+    // CDISC's own files are far from it.
+    for (const file of Object.keys(EXAMPLES)) {
+      expect(readUsdm(example(file)).notes.join(' '), file).not.toContain('characters');
+    }
+  });
+
+  it('an objective of nothing but opening brackets takes no time, and markup goes as it went', () => {
+    const usdm = example('observational.json');
+    const [objective] = usdm.study.versions[0].studyDesigns[0].objectives;
+    const readAs = (text) => {
+      objective.text = text;
+      return readUsdm(usdm).design.objectives[0].text;
+    };
+    const started = performance.now();
+    expect(readAs('<'.repeat(200000))).toHaveLength(200000);
+    expect(performance.now() - started).toBeLessThan(1000);
+    for (const text of ['a<b>c', 'a<<b>c>d', '<p>a</p> b <', 'x < y', 'a><b', '<>z', 'plain']) {
+      const before = text
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      expect(readAs(text), text).toBe(before);
+    }
+  });
+});
+
+describe('what else a note says of a file', () => {
+  const notesOf = (change, file = 'devices.json') => {
+    const usdm = example(file);
+    const version = usdm.study.versions[0];
+    change(version, version.studyDesigns[0]);
+    return readUsdm(usdm);
+  };
+  const about = (protocol, of) =>
+    protocol.notes.find((note) => note.startsWith(`Not read, of ${of}`)) || '';
+
+  it('the study type only when it is not interventional, and whether healthy volunteers take part', () => {
+    const typed = (studyType) =>
+      about(
+        notesOf((version, design) => (design.studyType = studyType)),
+        'the design'
+      );
+    expect(typed({ code: 'C16084', decode: 'Observational Study' })).toContain(
+      'design: the study type (Observational Study); '
+    );
+    expect(typed({ code: 'X', decode: 'Interventional Study' })).not.toContain('study type');
+    expect(typed(null)).not.toContain('study type');
+    const healthy = (population, cohort) =>
+      about(
+        notesOf((version, design) => {
+          design.population.includesHealthySubjects = population;
+          for (const one of design.population.cohorts) one.includesHealthySubjects = cohort;
+        }),
+        'the design'
+      );
+    expect(healthy(false, false)).toContain('whether healthy volunteers take part (no)');
+    expect(healthy(false, true)).toContain('whether healthy volunteers take part (yes)');
+    expect(healthy(undefined, undefined)).not.toContain('healthy');
+  });
+
+  it('the sponsor by its role, or by the study’s number where the file has no roles', () => {
+    const trial = (change) => about(notesOf(change), 'the trial');
+    expect(trial(() => {})).toContain('the sponsor (Eli Lilly); 3 other organizations; ');
+    // Every site of the file is typed a sponsor too, and stands before it here.
+    expect(
+      trial((version) => {
+        version.roles = [];
+        version.organizations.reverse();
+      })
+    ).toContain('the sponsor (Eli Lilly); 3 other organizations; ');
+    expect(
+      trial((version) => {
+        version.roles = [];
+        version.studyIdentifiers = [];
+      })
+    ).toContain('document: 4 organizations; ');
+    expect(trial((version) => (version.organizations = []))).not.toContain('sponsor');
+    expect(trial((version) => (version.abbreviations = [{ abbreviatedText: 'AE' }]))).toContain(
+      '1 abbreviation; '
+    );
+  });
+
+  it('is about as short as it was', () => {
+    for (const file of Object.keys(EXAMPLES)) {
+      const said = readUsdm(example(file)).notes.filter((note) => note.startsWith('Not read'));
+      expect(said, file).toHaveLength(4);
+      expect(said.join(' ').length, file).toBeLessThan(650);
+    }
+  });
+
+  it('a planned number below 0 is left out and named', () => {
+    const protocol = notesOf((version, design) => {
+      design.population.plannedEnrollmentNumber = { value: -5 };
+      design.population.plannedCompletionNumber = { maxValue: { value: -1 } };
+    });
+    // As for a file that gives neither.
+    const none = notesOf((version, design) => {
+      delete design.population.plannedEnrollmentNumber;
+      delete design.population.plannedCompletionNumber;
+    });
+    expect(protocol.participants).toBe(none.participants);
+    expect(protocol.participants).toBe(0);
+    expect(protocol.design.population.completes).toBeNull();
+    expect(protocol.notes).toContain(
+      'The planned number of participants is below 0 in the file and was left out.'
+    );
+    expect(protocol.notes).toContain(
+      'The planned number of participants to complete is below 0 in the file and was left out.'
+    );
+    expect(schemaProblems(json('protocols/protocol.schema.json'), protocol)).toEqual([]);
+  });
+
+  it('a title that was shortened', () => {
+    const protocol = notesOf((version) => (version.titles = [{ text: 'A trial<!-- of' }]));
+    expect(protocol.title).toBe('A trial…');
+    expect(protocol.notes).toContain(
+      'A title in the file is too long, or has markup that never ends, and was shortened.'
+    );
   });
 });
 
@@ -623,6 +923,19 @@ describe('a hostile or damaged file', () => {
         arms: [null, 7, {}, 'A']
       })
     ).toEqual({ ...readProtocol(minimal()), arms: ['A'] });
+  });
+});
+
+describe('where a protocol was read from', () => {
+  it('keeps texts and whether it was edited, and drops anything else', () => {
+    const given = {
+      ...minimal(),
+      source: { kind: 'usdm', file: 7, license: { a: 1 }, commit: null, edited: true, mine: 'x' }
+    };
+    const { source } = readProtocol(given);
+    expect(source).toEqual({ kind: 'usdm', edited: true, mine: 'x' });
+    expect(readProtocol({ ...given, source: { edited: 'yes' } }).source).toEqual({});
+    expect(schemaProblems(json('protocols/protocol.schema.json'), readProtocol(given))).toEqual([]);
   });
 });
 
@@ -794,6 +1107,9 @@ describe('what is on screen of them', () => {
     });
     expect(facts.Arms).toMatch(/^Placebo, Samplumab \(weight 2\)/);
     expect(box.querySelector('b')).toBeNull();
+    expect([...box.querySelectorAll('h4')].at(-1).textContent).toBe(
+      'Notes on reading the protocol file'
+    );
     expect(box.querySelectorAll('[data-criteria="inclusion"] li')).toHaveLength(2);
     expect(box.querySelector('[data-criteria="exclusion"] li').textContent).toBe(
       'Resting heart rate <50 or >100 beats per minute.'
@@ -908,6 +1224,43 @@ describe('the format as it is written down', () => {
       'protocol.surprise is not a property the schema names'
     ]);
     expect(schemaProblems(schema, { ...minimal(), surprise: 1 })).toEqual([]);
-    expect(() => schemaProblems({ pattern: 'x' }, 'x')).toThrow(/does not know/);
+  });
+
+  it('says of an age, a length and the design’s texts what it cannot check', () => {
+    const { age, design } = schema.properties;
+    expect(age.description).toMatch(/lowest may not be above the highest/);
+    expect(schema.description).toMatch(/Unicode code points/);
+    expect(schema.$defs[design.$ref.split('/').at(-1)].description).toMatch(
+      /between a < and the next >/
+    );
+    expect(textOf('protocols/protocol.schema.json')).not.toMatch(/licence/i);
+  });
+
+  it('a schema that holds what the check does not know is refused, wherever that stands', () => {
+    const refused = (given, said) =>
+      // The document never comes near the rule.
+      expect(() => schemaProblems(given, 'x'), JSON.stringify(given)).toThrow(said);
+    refused({ pattern: 'x' }, /uses pattern, which .* does not know, at #\/pattern/);
+    refused({ properties: { a: { items: { pattern: 'x' } } } }, /#\/properties\/items\/pattern/);
+    refused({ $defs: { unused: { format: 'date' } } }, /does not know/);
+    refused({ anyOf: [{ type: 'string' }, { oneOf: [] }] }, /does not know/);
+    for (const rule of [
+      { items: false },
+      { not: false },
+      { properties: { a: false } },
+      { properties: { a: true } },
+      { properties: false },
+      { $defs: { a: false } },
+      { anyOf: [false] },
+      { anyOf: [] },
+      { additionalProperties: null }
+    ]) {
+      refused(rule, /for a schema/);
+    }
+    refused({ type: 'text' }, /"text" for type/);
+    refused({ required: 'name' }, /for required/);
+    refused({ maxLength: '9' }, /for maxLength/);
+    refused({ $ref: '#/$defs/none' }, /No #\/\$defs\/none/);
+    expect(schemaProblems({ additionalProperties: false }, { a: 1 })).toHaveLength(1);
   });
 });

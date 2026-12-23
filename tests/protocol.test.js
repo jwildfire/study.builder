@@ -225,10 +225,10 @@ describe('every example protocol CDISC publishes', () => {
       'The schedule has 1 decision point; every visit is read as if each participant has it, whichever way a decision goes.',
       '1 study day has more than one visit; they are kept apart by name, and simulated on the same day.',
       '1 activity has a timeline of its own within a visit (sampling at set hours, say); it is simulated once a visit.',
-      'Not read, of the design: 2 cohorts (Cohort 1 (treatment experienced), Cohort 2 (treatment naïve)); 1 characteristic (ADAPTIVE); 4 rules for starting or ending an element or a visit.',
+      'Not read, of the design: 2 cohorts (Cohort 1 (treatment experienced), Cohort 2 (treatment naïve)); 1 characteristic (ADAPTIVE); 4 start and end rules; whether healthy volunteers take part (no).',
       'Not read, of the treatment: the dose, route and timing of 1 intervention (ALXN1840).',
-      'Not read, of the schedule: 1 procedure; 26 conditions; where and how people are seen at 50 visits.',
-      'Not read, of the trial and its document: 1 site (United Kingdom of Great Britain and Northern Ireland); 4 amendments; 4 study identifiers; 105 sections of text.'
+      'Not read, of the schedule: 1 procedure; 26 conditions; where and how 50 visits take place.',
+      'Not read, of the trial and its document: the sponsor (Alexion); 4 other organizations; 1 site; 4 amendments; 4 identifiers; 17 abbreviations; 105 text sections.'
     ]);
     // The notes are kept when the protocol is read back, and go to R with it.
     expect(readProtocol(JSON.parse(JSON.stringify(alexion))).notes).toEqual(alexion.notes);

@@ -110,10 +110,10 @@ export function protocolView({ el }, protocol, box) {
     box.append(list);
   }
 
-  // What the reader left out of the protocol file, as it says it.
+  // What the reader left out of the protocol file or had to choose, as it says it.
   const left = protocol.notes || [];
   if (left.length) {
-    box.append(el('h4', 'sb-design-head', 'What was left out of the protocol file'));
+    box.append(el('h4', 'sb-design-head', 'Notes on reading the protocol file'));
     const notes = el('ul', 'sb-protocol-notes');
     notes.dataset.notes = 'protocol';
     for (const line of left) notes.append(el('li', null, line));
