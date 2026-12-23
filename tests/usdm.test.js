@@ -429,7 +429,21 @@ describe('text with markup and references', () => {
       ['10<sup>2</sup>³', '10^(2)³'],
       // One power in two pieces is one.
       ['10<sup>−</sup><sup>3</sup>', '10⁻³'],
-      ['x<sup>a</sup><sup>b</sup>', 'x^ab'],
+      ['10<sup>9</sup><sup>a</sup>', '10⁹^a'],
+      ['x<sup>a</sup><sup>b</sup>', 'x^(a)^b'],
+      ['x<sup>a</sup><sup>2</sup>', 'x^(a)²'],
+      // One that nothing closes ends with its line.
+      ['<ul><li>10<sup>9<li>next</ul>', '- 10⁹\n- next'],
+      ['<p>10<sup>9<p>next 5<sup>2</sup></p>', '10⁹\nnext 5²'],
+      ['10<sub>x\nnext', '10_x\nnext'],
+      ['<table><tr><td>10<sup>9<p>a</p></td><td>b</td></tr></table>', '10⁹ a | b'],
+      // A degree, and what only looks like one.
+      ['37<sup>o</sup>C', '37°C'],
+      ['≥98.6 <sup>0</sup><b>F</b>', '≥98.6 °F'],
+      ['37<sup>°</sup>C', '37°C'],
+      ['10<sup>0</sup>Cells', '10⁰Cells'],
+      ['x<sup>o</sup>C', 'x^(o)C'],
+      ['10<sup>0</sup> C', '10⁰ C'],
       // A line's break inside is a space.
       ['10<sup>9\n8</sup>/L', '10^(9 8)/L'],
       ['10<sup>9<br>8</sup>/L', '10^(9 8)/L'],
@@ -448,6 +462,10 @@ describe('text with markup and references', () => {
       ['5<sub>1c</sub>', '5_1c'],
       ['5<sub>1c</sub>7', '5_(1c)7'],
       ['x<sub>1.5a5</sub>2', 'x_(1.5a5)2'],
+      // With a sign or a comparison it is a number of its own.
+      ['n<sub>≥65</sub> = 5', 'n_(≥65) = 5'],
+      ['T<sub>-1.5</sub>', 'T_(-1.5)'],
+      ['T<sub>-1</sub>', 'T₋₁'],
       // After a letter it is part of a name.
       ['HbA<sub>1c</sub> ≥7', 'HbA1c ≥7'],
       ['AUC<sub>0-24h</sub>', 'AUC0-24h'],
@@ -515,6 +533,49 @@ describe('text with markup and references', () => {
     ]) {
       expect(plainText(given), given).toMatchObject({ text, cut: false });
       expect(plainText(given).out, given).toEqual(out);
+    }
+  });
+
+  it('styling strikes out, raises and lowers as the elements do', () => {
+    for (const [given, text, struck = 0] of [
+      ['≥ <span style="text-decoration:line-through">18</span>20', '≥ 20', 1],
+      [
+        '5<b style="color:red; TEXT-DECORATION: underline line-through !important">1</b>6',
+        '5 6',
+        1
+      ],
+      ["5<font style='text-decoration-line:line-through'>1<font>2</font>3</font>6", '5 6', 1],
+      ['<p>a</p><p style="text-decoration:line-through">5</p><p>b</p>', 'a\nb', 1],
+      [
+        '<table><tr><td>a</td><td style="text-decoration:line-through">5</td><td>c</td></tr></table>',
+        'a | | c',
+        1
+      ],
+      ['<span style="text-decoration:underline">5</span>6', '56'],
+      ['<span style="text-decoration:line-through;text-decoration:none">5</span>', '5'],
+      ['10<span style="vertical-align:super">9</span>/L', '10⁹/L'],
+      ['10<span style=vertical-align:super>9</span>/L', '10⁹/L'],
+      ['10<span style="vertical-align: super"><span>3</span>.5</span>2', '10^(3.5)2'],
+      ['CO<span style="font-size:8pt; vertical-align:sub">2</span>', 'CO₂'],
+      ['10<sup style="vertical-align:super">9</sup>', '10⁹'],
+      ['1<span style="vertical-align:top">0</span><b style="vertical-align:middle">5</b>', '105'],
+      ['<table><tr><td style="vertical-align:super">a</td></tr></table>', 'a']
+    ]) {
+      expect(plainText(given), given).toMatchObject({ text, cut: false });
+      expect(plainText(given).out, given).toEqual(struck ? { struck } : {});
+    }
+  });
+
+  it('a gap stays where a cell, a stray end or an emptied power was', () => {
+    for (const [given, expected] of [
+      ['<table><tr><td>5</td>6</tr></table>', '5 6'],
+      ['<table><tr>5<td>6</td></tr></table>', '5 6'],
+      ['5</sup>6</sub>7', '5 6 7'],
+      ['5<sup><s>2</s></sup>6', '5 6'],
+      ['5<sub><!-- 2 --></sub>6', '5 6'],
+      ['5<span style="vertical-align:super"><s>2</s></span>6', '5 6']
+    ]) {
+      expect(said(given), given).toBe(expected);
     }
   });
 
@@ -614,6 +675,27 @@ describe('text with markup and references', () => {
           [`<${name}></${name}>`, 0]
         ]),
       ['<del>7<del>7</del>7</del>', 1],
+      ['</sup>'],
+      ['</sub>'],
+      ['<sup><s>7</s></sup>', 1],
+      ['<sub><!--7--></sub>', 1],
+      ...['span', 'b', 'font'].flatMap((name) => [
+        [`<${name} style="text-decoration:line-through">7</${name}>`, 1],
+        [`<${name} style="vertical-align:super">7</${name}>`, 0, '⁷'],
+        [`<${name} style="vertical-align:sub">7.5</${name}>`, 0, '7.5']
+      ]),
+      ['<sup>7</sup><sup>7</sup>', 0, '⁷⁷'],
+      ['<sup>7</sup><sup>a</sup>', 0, '⁷^'],
+      ['<sup>a</sup><sup>7</sup>', 0, '⁷'],
+      ['<sup>o</sup>C ', 0, '°C'],
+      ['<sup>0</sup>F ', 0, '°F'],
+      ['n<sub>≥7</sub>', 0, 'n_(≥7)'],
+      ['T<sub>-7.5</sub>', 0, 'T_(-7.5)'],
+      ['<p>7<sup>7<p>', 0, '7'],
+      ['<table><tr>', 0],
+      ['<table><tr><td>7</td>', 0, '7'],
+      ['<table><tr>7<td>', 0, '7'],
+      ['<table><tr><td style="text-decoration:line-through">7</td>', 1],
       ['<img src="x">', 1, '[image]'],
       ['<img alt="7"/>', 1, '7'],
       ...[
@@ -771,6 +853,11 @@ describe('text with markup and references', () => {
       '<table><tr><td>',
       '<table><tr><td>a',
       '<sup>1',
+      '<sup>1<p>',
+      '<span style="vertical-align:super">1',
+      '<span style="text-decoration:line-through">1</span>',
+      '<sup>a</sup>',
+      '<sup>1</sup><p>',
       '<sup>1</sup>',
       '<usdm:tag name="x"/>',
       '<usdm:tag name="',
@@ -991,6 +1078,9 @@ describe('references and the work a file may ask for', () => {
       'The titles, the eligibility criteria and what they refer to come to more than the 10,000,000 characters that are read of a file, markup included; the rest was left out.'
     );
     expect(took).toBeLessThan(5000);
+    // Many small powers side by side are one, and cost no more for it.
+    const powers = reading(Array(50).fill('<sup>1</sup>'.repeat(16000)));
+    expect(powers.took).toBeLessThan(5000);
     // CDISC's own files are far from it.
     for (const file of Object.keys(EXAMPLES)) {
       expect(readUsdm(example(file)).notes.join(' '), file).not.toContain('characters');

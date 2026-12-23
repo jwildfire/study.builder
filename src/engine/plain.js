@@ -131,9 +131,12 @@ const paired = (from, to) => new Map([...from].map((one, index) => [one, [...to]
 const RAISED = paired('0123456789+-−–=()ni', '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁻⁼⁽⁾ⁿⁱ');
 const LOWERED = paired('0123456789+-−–=()', '₀₁₂₃₄₅₆₇₈₉₊₋₋₋₌₍₎');
 /** What is raised for its looks and is read the same on the line: `5th`, a trademark, a footnote's sign. */
-const ORNAMENT = /^(?:st|nd|rd|th|TM|SM|[®™℠©*†‡§¶]+)$/i;
+const ORNAMENT = /^(?:st|nd|rd|th|TM|SM|[®™℠©*†‡§¶°º˚]+)$/i;
 
 const SHIFTED = new Set([...RAISED.values(), ...LOWERED.values()]);
+const ownOf = (kind) => (kind === 'sup' ? RAISED : LOWERED);
+/** Whether Unicode has every character of the words raised, or lowered. */
+const hasOwn = (kind, words) => [...words.trim()].every((one) => ownOf(kind).has(one));
 
 /**
  * Raised or lowered words on a plain line, where a power would run into its
@@ -141,27 +144,30 @@ const SHIFTED = new Set([...RAISED.values(), ...LOWERED.values()]);
  * lowered characters where it has them all, and else follow a `^` or a `_`,
  * in brackets unless they are one word and stand clear of what comes next.
  * Lowered words are part of a name (`Cmax`, `HbA1c`) and only stay apart from
- * a number.
+ * a number, or where they are a number with a sign of its own. A raised o or 0
+ * between a number and C or F is a degree.
  * @param {string} kind `sup` or `sub`.
  * @param {string} words The words.
- * @param {string} last The character before them.
+ * @param {{last: string, solid: string}} ahead The character before them, and the last that was no space.
  * @param {string} next What follows them, as far as it is known.
  * @returns {string} The words for the line.
  */
-function shifted(kind, words, last, next) {
+function shifted(kind, words, { last, solid }, next) {
   const said = words.trim();
   if (!said) return words && ' ';
   const after = /\s$/.test(words) ? ' ' : '';
   const follows = after ? '' : next;
-  const own = kind === 'sup' ? RAISED : LOWERED;
-  const each = [...said];
-  if (each.every((one) => own.has(one)) && !SHIFTED.has(last) && !SHIFTED.has(follows[0])) {
-    return each.map((one) => own.get(one)).join('') + after;
+  if (kind === 'sup' && /^[o0]$/.test(said) && /\d/.test(solid)) {
+    if (/^[CF](?![\p{L}\p{N}])/u.test(follows)) return '°';
+  }
+  if (hasOwn(kind, said) && !SHIFTED.has(last) && !SHIFTED.has(follows[0])) {
+    return [...said].map((one) => ownOf(kind).get(one)).join('') + after;
   }
   const joins =
     kind === 'sup'
       ? !ORNAMENT.test(said)
       : /[\p{N}.]/u.test(last) ||
+        (/^[-+−–±<>≤≥=]/.test(said) && /\d/.test(said)) ||
         (/[\p{N}.]$/u.test(said) && /^(?:\.?\p{N}|[-+−–±<>≤≥=])/u.test(follows));
   if (!joins) return said + after;
   const plain = /^[\p{L}\p{Nd}.]+$/u.test(said) && !/^[\p{L}\p{N}.^_+−–±<>≤≥=-]/u.test(follows);
@@ -229,6 +235,29 @@ function elementOf(closing, given, rest) {
   return (closing ? !rest.trim() : isAttributes(rest)) ? name : '';
 }
 
+/** Elements that hold nothing, so no styling of theirs is about words. */
+const VOID = new Set(['br', 'hr', 'img', 'wbr', 'col']);
+const STYLE = /\sstyle\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i;
+
+/** What an element's own styling makes of its words: `struck`, `sup`, `sub`, or ''. */
+function styleOf(name, rest) {
+  const style = VOID.has(name) ? null : STYLE.exec(rest);
+  if (!style) return '';
+  const rules = new Map();
+  for (const rule of decoded(style[1] || style[2] || style[3] || '').split(';')) {
+    const at = rule.indexOf(':');
+    if (at > 0) rules.set(rule.slice(0, at).trim().toLowerCase(), rule.slice(at + 1).toLowerCase());
+  }
+  const struck = ['text-decoration', 'text-decoration-line'].some((rule) =>
+    /\bline-through\b/.test(rules.get(rule))
+  );
+  if (struck) return 'struck';
+  const align = /^\s*(super|sub)\s*(?:!|$)/.exec(rules.get('vertical-align'));
+  // On a block or a cell it says where the whole of it stands.
+  if (!align || !INLINE.has(name)) return '';
+  return align[1] === 'sub' ? 'sub' : 'sup';
+}
+
 /** How deep raised and lowered words within others are told apart. */
 const DEPTH = 6;
 
@@ -252,7 +281,8 @@ export function plainText(given, refer = () => null, { limit = TEXT_LIMIT } = {}
   const lines = [];
   let size = 0;
   let line = '';
-  let last = ' '; // the last character said
+  let last = ' '; // the last character said,
+  let solid = ''; // and the last that was no space
   let lists = 0;
   let before = ''; // what the next line starts with
   const indent = () => '  '.repeat(Math.min(6, Math.max(0, lists - 1)));
@@ -264,6 +294,8 @@ export function plainText(given, refer = () => null, { limit = TEXT_LIMIT } = {}
   // that is closed waits for what comes next: more of the same, or its end.
   const shifts = [];
   let deep = 0; // how many more are open than are told apart
+  // By name, what the styling of each element within a line that is open makes of it.
+  const styled = new Map();
 
   const put = (words) => {
     if (!words) return;
@@ -273,12 +305,21 @@ export function plainText(given, refer = () => null, { limit = TEXT_LIMIT } = {}
     else line += words;
     size += words.length;
     last = words.at(-1);
+    solid = words.slice(-100).trimEnd().at(-1) || solid;
   };
   const settle = (next = '') => {
-    const { kind, words, last: ahead } = shifts.pop();
-    last = ahead;
-    size -= words.length;
-    put(shifted(kind, words, ahead, next));
+    const { kind, words, done, ahead } = shifts.pop();
+    ({ last, solid } = ahead);
+    size -= done.length + words.length;
+    // Pieces that are one power only as far as Unicode has them raised.
+    if (done && !hasOwn(kind, words)) {
+      put(shifted(kind, done, ahead, ''));
+      put(shifted(kind, words, { last, solid }, next));
+    } else put(shifted(kind, done + words, ahead, next));
+  };
+  const settleAll = () => {
+    while (shifts.length) settle();
+    deep = 0;
   };
   /** A space, where something was left out or starts anew. */
   const gap = () => {
@@ -289,12 +330,37 @@ export function plainText(given, refer = () => null, { limit = TEXT_LIMIT } = {}
   };
   /** The part that is raised or lowered here and still open, if any. */
   const inShift = () => (shifts.at(-1)?.closed ? shifts.at(-2) : shifts.at(-1));
+  const raise = (kind, from) => {
+    const top = shifts.at(-1);
+    if (top?.closed && top.kind === kind && !/\s/.test(top.words) && hasOwn(kind, top.words)) {
+      top.closed = false; // it may be one power in two pieces
+      top.done += top.words;
+      top.words = '';
+      return;
+    }
+    if (top?.closed) settle('^');
+    if (shifts.length < DEPTH) {
+      shifts.push({ kind, words: '', done: '', ahead: { last, solid }, blocks: 0, from });
+      last = ''; // so that a gap in it is one
+    } else {
+      deep += 1;
+      put('^');
+    }
+  };
+  const lower = () => {
+    const shift = inShift();
+    if (deep) deep -= 1;
+    else if (shift) {
+      if (shift !== shifts.at(-1)) settle();
+      shift.closed = true;
+    } else gap();
+  };
   const end = () => {
-    while (shifts.length) settle();
-    deep = 0;
+    settleAll();
     const words = line.trim();
     line = '';
     last = ' ';
+    solid = '';
     const row = cells > 0;
     cells = 0;
     if (!words || (row && /^[|\s]*$/.test(words))) return;
@@ -304,16 +370,35 @@ export function plainText(given, refer = () => null, { limit = TEXT_LIMIT } = {}
     before = lists ? `${indent()}  ` : '';
   };
   const nextCell = () => {
-    while (shifts.length) settle();
+    settleAll();
     if (cells) put(' | ');
+    else gap();
     cells += 1;
     cell = true;
+  };
+  // Which elements end, by where their tags start; worked out when it is first asked.
+  let ending = null;
+  const ends = (from) => {
+    if (!ending) {
+      ending = new Set();
+      const open = new Map();
+      for (const { 1: closing, 2: name, index } of source.matchAll(
+        /<(\/?)([a-zA-Z][\w:-]*)(?![\w:-])[^<>]*>/g
+      )) {
+        const key = name.toLowerCase();
+        if (!open.has(key)) open.set(key, []);
+        if (!closing) open.get(key).push(index);
+        else if (open.get(key).length) ending.add(open.get(key).pop());
+      }
+    }
+    return ending.has(from);
   };
   // In a text with blocks, a line break is only a space, as on a page.
   const blocked = /<(?:[a-z][\w-]*:)?(?:p|div|ul|ol|li|table|tr|br|h[1-6])\b/i.test(source);
   const say = (typed) => {
     const words = legible(decoded(typed));
-    if (blocked || inShift()) {
+    const shift = inShift();
+    if (blocked || (shift && ends(shift.from))) {
       put(words.replace(/\s+/g, ' '));
       return;
     }
@@ -368,19 +453,23 @@ export function plainText(given, refer = () => null, { limit = TEXT_LIMIT } = {}
     }
     at = TAG.lastIndex;
     const shift = inShift();
-    if (HIDDEN.has(name) || STRUCK.has(name)) {
+    const style = closing ? '' : styleOf(name, tag[3]);
+    if (HIDDEN.has(name) || STRUCK.has(name) || style === 'struck') {
       if (closing || tag[3].endsWith('/')) {
         gap();
         continue;
       }
-      const past = pastEnd(tag[2], at, STRUCK.has(name));
+      // A cell that is struck out is still a cell of its row.
+      if (CELLS.has(name) && table && !nested) nextCell();
+      const past = pastEnd(tag[2], at, !HIDDEN.has(name) && name !== 'p');
       const inside = source.slice(at, past < 0 ? undefined : source.lastIndexOf('<', past - 1));
       if (inside.trim()) {
-        leave(STRUCK.has(name) ? 'struck' : name);
+        leave(HIDDEN.has(name) ? name : 'struck');
         missing ||= past < 0;
       }
       if (past < 0) break;
       gap();
+      if (CELLS.has(name) && !nested) cell = false;
       at = past;
     } else if (name.startsWith('usdm:')) {
       if (closing) continue;
@@ -409,32 +498,26 @@ export function plainText(given, refer = () => null, { limit = TEXT_LIMIT } = {}
     } else if (name === 'q') {
       put('"');
     } else if (name === 'sup' || name === 'sub') {
+      if (closing) lower();
+      else raise(style || name, open);
+    } else if (INLINE.has(name)) {
       if (closing) {
-        if (deep) deep -= 1;
-        else if (shift) {
-          if (shift !== shifts.at(-1)) settle();
-          shift.closed = true;
-        }
-      } else if (shifts.at(-1)?.closed && shifts.at(-1).kind === name) {
-        shifts.at(-1).closed = false; // one power in two pieces
-      } else {
-        if (shifts.at(-1)?.closed) settle('^');
-        if (shifts.length < DEPTH) {
-          shifts.push({ kind: name, words: '', last, blocks: 0, closed: false });
-          last = ' ';
-        } else {
-          deep += 1;
-          put('^');
-        }
+        if (styled.get(name)?.pop()) lower();
+      } else if (!VOID.has(name) && !tag[3].endsWith('/')) {
+        if (!styled.has(name)) styled.set(name, []);
+        styled.get(name).push(style);
+        if (style) raise(style, open);
       }
     } else if (cell && (nested || !TABLE.has(name) || (name === 'table' && !closing))) {
       // Whatever a cell holds stays on its row's line, a table inside it too.
       if (name === 'table') nested += closing ? -1 : 1;
-      if (BLOCKS.has(name) || (nested && CELLS.has(name))) gap();
-      else if (CELLS.has(name)) {
-        if (closing) cell = false;
-        else nextCell();
-      }
+      if (BLOCKS.has(name) || (nested && CELLS.has(name))) {
+        if (shift && !ends(shift.from)) settleAll();
+        gap();
+      } else if (closing) {
+        gap();
+        cell = false;
+      } else nextCell();
     } else if (CELLS.has(name)) {
       if (!closing && table) nextCell();
       else gap();
@@ -442,6 +525,7 @@ export function plainText(given, refer = () => null, { limit = TEXT_LIMIT } = {}
       shift &&
       BLOCKS.has(name) &&
       !TABLE.has(name) &&
+      ends(shift.from) &&
       (!closing || shift.blocks || name === 'br')
     ) {
       // A line within a raised or lowered part is not one of the text's.
