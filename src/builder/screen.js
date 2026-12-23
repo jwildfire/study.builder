@@ -26,7 +26,10 @@ import {
 import { DOWNLOADS } from '../engine/build.js';
 import { configOf } from '../engine/saved.js';
 import {
+  armNames,
+  armsSaid,
   efficacyOf,
+  notesInShort,
   planOf,
   protocolSaid,
   protocolSettings,
@@ -89,7 +92,7 @@ export function takeProtocol(app, protocol, from) {
       `The protocol ${protocol.name} is in the form, ${from}: ${protocolSaid(protocol)}.`,
       ...filled.notes,
       // What the reader left out of the file, as it says it.
-      ...(protocol.notes || []),
+      ...notesInShort(protocol),
       'Build makes a study on its schedule.'
     ].join(' ')
   );
@@ -157,7 +160,7 @@ export function builderScreen(app) {
         'sb-soft',
         [
           `${protocol.title || protocol.name}. Read from ${from}${protocol.source.edited ? ', and changed here' : ''}.`,
-          protocol.arms.length ? `Arms: ${protocol.arms.join(', ')}.` : '',
+          protocol.arms.length ? `Arms: ${armsSaid(protocol.arms)}.` : '',
           'Visits, vital signs and labs are made on this schedule.'
         ]
           .filter(Boolean)
@@ -339,7 +342,7 @@ export function builderScreen(app) {
     const thead = el('thead');
     thead.append(head);
     const body = el('tbody');
-    for (const arm of protocol.arms) {
+    for (const arm of armNames(protocol.arms)) {
       const row = el('tr');
       row.dataset.arm = arm;
       const name = el('td', null, arm);

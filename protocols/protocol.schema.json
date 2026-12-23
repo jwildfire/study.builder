@@ -1,0 +1,515 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jwildfire.github.io/study.builder/protocols/protocol.schema.json",
+  "title": "study.builder protocol",
+  "description": "The design of one trial, as far as a simulated study follows or shows it: small enough to write by hand. study.builder reads it from a CDISC USDM 4 study definition, or as it is. Only format and visits are needed. A field left out is one the protocol does not say; a reader passes over a field it does not know. Every text is plain text, never markup. Version 1.",
+  "type": "object",
+  "required": [
+    "format",
+    "visits"
+  ],
+  "properties": {
+    "format": {
+      "const": "study.builder/protocol/1"
+    },
+    "name": {
+      "type": "string",
+      "description": "What the study is called for short: its number or code name. USDM: study.name. ICH M11: title page."
+    },
+    "title": {
+      "type": "string",
+      "description": "The full title: the one marked official in the file, else the one marked public, else the first. USDM: titles. ICH M11: title page. A file made by study.builder 0.10.0 or before holds the first title, of any kind."
+    },
+    "acronym": {
+      "type": "string",
+      "maxLength": 10000,
+      "description": "The study’s acronym. USDM: the title of type Study Acronym (C94108). ICH M11: title page."
+    },
+    "short_title": {
+      "type": "string",
+      "maxLength": 10000,
+      "description": "The short title. USDM: the title of type Brief Study Title (C99905x1). ICH M11: title page."
+    },
+    "source": {
+      "type": "object",
+      "description": "Where the protocol was read from. Shown, never fetched.",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "usdm for a CDISC USDM file; edited, or a word of your own, otherwise."
+        },
+        "version": {
+          "type": "string",
+          "description": "The version of USDM the file says it is."
+        },
+        "timeline": {
+          "type": "string",
+          "description": "The name of the timeline the schedule was read from."
+        },
+        "file": {
+          "type": "string",
+          "description": "The file, in words."
+        },
+        "repository": {
+          "type": "string",
+          "description": "The address of the repository the file is from."
+        },
+        "commit": {
+          "type": "string",
+          "description": "The commit it was copied at."
+        },
+        "path": {
+          "type": "string",
+          "description": "Its path there."
+        },
+        "license": {
+          "type": "string",
+          "description": "The licence of the content."
+        },
+        "license_url": {
+          "type": "string",
+          "description": "The licence’s address."
+        },
+        "attribution": {
+          "type": "string",
+          "description": "The attribution the licence asks for. Show it with the protocol."
+        },
+        "changes": {
+          "type": "string",
+          "description": "What was changed from the file."
+        },
+        "edited": {
+          "type": "boolean",
+          "description": "Whether it was changed in study.builder’s form."
+        }
+      }
+    },
+    "phase": {
+      "type": "string",
+      "examples": [
+        "P2",
+        ""
+      ],
+      "description": "P1, P2, P3 or P4; empty when the file names no phase study.builder knows. USDM: studyPhase. ICH M11: title page."
+    },
+    "indication": {
+      "type": "string",
+      "description": "The disease or condition, the first where there are several. USDM: indications. ICH M11: 1.1.2."
+    },
+    "therapeutic_area": {
+      "type": "string",
+      "maxLength": 10000,
+      "description": "The therapeutic area, in the file’s own words, the first where there are several. It is often a disease and not an area such as Neurology; nothing maps it. USDM: the design’s therapeuticAreas, never the version’s businessTherapeuticAreas, which are the sponsor’s."
+    },
+    "product": {
+      "type": "string",
+      "maxLength": 10000,
+      "description": "The investigational product’s name. USDM: what the first experimental intervention gives, or that intervention. ICH M11: title page."
+    },
+    "participants": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "How many participants are planned. USDM: population.plannedEnrollmentNumber. ICH M11: 1.1.2."
+    },
+    "age": {
+      "type": "object",
+      "description": "The planned age of the participants. One end may be left out or null. USDM: population.plannedAge, or the lowest and the highest of the cohorts’. ICH M11: 1.1.2.",
+      "properties": {
+        "min": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "The lowest age."
+        },
+        "max": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "The highest age."
+        },
+        "unit": {
+          "type": "string",
+          "maxLength": 10000,
+          "description": "The unit of both: Year, Month."
+        }
+      }
+    },
+    "arms": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/arm"
+      },
+      "description": "The arms participants are randomized to, in order. USDM: arms. ICH M11: 1.1.2 and 6."
+    },
+    "epochs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "description": "An epoch’s name."
+      },
+      "description": "The epochs, in order. USDM: epochs. ICH M11: 1.2."
+    },
+    "visits": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/visit"
+      },
+      "description": "The planned visits. No two have the same name or id. USDM: the main timeline’s instances. ICH M11: 1.3."
+    },
+    "activities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/activity"
+      },
+      "description": "What is done at the visits. USDM: activities. ICH M11: 1.3."
+    },
+    "schedule": {
+      "type": "object",
+      "description": "Which activities are at each visit: activity ids, by visit id. Every id is one of this protocol’s.",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "description": "An activity’s id."
+        }
+      }
+    },
+    "design": {
+      "$ref": "#/$defs/design"
+    },
+    "eligibility": {
+      "type": "object",
+      "description": "Who may take part, as text, in the file’s order. Shown, not simulated. A list’s items are lines that start with a dash, a table’s cells have bars between them, and a reference that could not be resolved is a name in square brackets. USDM: eligibilityCriteria. ICH M11: 5.2 and 5.3.",
+      "properties": {
+        "inclusion": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "type": "string",
+            "maxLength": 10000,
+            "description": "One criterion."
+          }
+        },
+        "exclusion": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "type": "string",
+            "maxLength": 10000,
+            "description": "One criterion."
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "description": "A sentence."
+      },
+      "description": "What the reader left out of the file it read, or had to choose."
+    }
+  },
+  "$defs": {
+    "arm": {
+      "description": "An arm: its name, or its name with a weight. A weight is the arm’s share in the randomization ratio, which no USDM file holds and a person adds; an arm with none counts as 1. study.builder keeps weights and does not simulate them yet.",
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "weight"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "weight": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "visit": {
+      "type": "object",
+      "required": [
+        "id",
+        "day"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Names the visit in schedule."
+        },
+        "name": {
+          "type": "string",
+          "description": "What the visit is called; its id when left out."
+        },
+        "epoch": {
+          "type": "string",
+          "description": "The name of the epoch it is in."
+        },
+        "day": {
+          "type": "integer",
+          "not": {
+            "const": 0
+          },
+          "description": "The planned study day. Day 1 is the first dose and the day before it is -1: there is no day 0."
+        },
+        "before": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many days early the visit may be."
+        },
+        "after": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many days late it may be."
+        }
+      }
+    },
+    "activity": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Names the activity in schedule."
+        },
+        "name": {
+          "type": "string",
+          "description": "What the activity is called; its id when left out."
+        },
+        "domain": {
+          "enum": [
+            "VS",
+            "LB",
+            "AE",
+            null
+          ],
+          "description": "The domain it is simulated as: vital signs, labs or adverse events; null for one that is not simulated. Left out, it is worked out from the name and what is collected."
+        },
+        "collects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "A test or a measurement, by name."
+          },
+          "description": "What it collects, where the protocol lists it."
+        }
+      }
+    },
+    "named": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Its name."
+        },
+        "type": {
+          "type": "string",
+          "description": "What kind it is, in the file’s words."
+        },
+        "about": {
+          "type": "string",
+          "description": "What the file says of it."
+        }
+      }
+    },
+    "design": {
+      "type": "object",
+      "description": "What the protocol says of the trial’s design. Shown, not simulated.",
+      "properties": {
+        "model": {
+          "type": "string",
+          "description": "The intervention model: Parallel Study."
+        },
+        "blinding": {
+          "type": "string",
+          "description": "The blinding: Double Blind Study."
+        },
+        "arms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/named"
+          },
+          "description": "The arms again, with their type and description."
+        },
+        "epochs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/named"
+          },
+          "description": "The epochs again, with their type and description."
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "arm",
+              "epoch"
+            ],
+            "properties": {
+              "arm": {
+                "type": "string",
+                "description": "An arm’s name."
+              },
+              "epoch": {
+                "type": "string",
+                "description": "An epoch’s name."
+              },
+              "elements": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/named"
+                },
+                "description": "What the arm gets in the epoch."
+              }
+            }
+          }
+        },
+        "objectives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "text"
+            ],
+            "properties": {
+              "level": {
+                "type": "string",
+                "description": "Primary Objective, say."
+              },
+              "text": {
+                "type": "string",
+                "description": "The objective."
+              },
+              "endpoints": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "text"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Names the endpoint for an estimand."
+                    },
+                    "level": {
+                      "type": "string",
+                      "description": "Primary Endpoint, say."
+                    },
+                    "text": {
+                      "type": "string",
+                      "description": "The endpoint."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "description": "ICH M11: 3."
+        },
+        "estimands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Its name."
+              },
+              "summary": {
+                "type": "string",
+                "description": "The population-level summary."
+              },
+              "population": {
+                "type": "string",
+                "description": "The analysis population."
+              },
+              "endpoint": {
+                "type": "string",
+                "description": "The id of the endpoint it is of."
+              },
+              "interventions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "An intervention’s name."
+                }
+              },
+              "events": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "description": "An intercurrent event."
+                    },
+                    "strategy": {
+                      "type": "string",
+                      "description": "How it is handled."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "population": {
+          "type": "object",
+          "properties": {
+            "about": {
+              "type": "string",
+              "description": "Who the participants are."
+            },
+            "completes": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "How many are planned to complete."
+            },
+            "sex": {
+              "type": "string",
+              "description": "The planned sex, in the file’s words."
+            },
+            "analysis": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "An analysis population."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

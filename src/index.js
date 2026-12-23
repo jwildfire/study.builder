@@ -108,6 +108,8 @@ export {
   PROTOCOL_FORMAT,
   READY_PROTOCOLS,
   ProtocolError,
+  ageSaid,
+  armNames,
   daysOf,
   domainOf,
   isUsdm,

@@ -12,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PACKAGES, PUBLIC_INDEX, rOptions, studyOf } from '../src/engine/build.js';
 import { readSettings } from '../src/engine/core.js';
+import { protocolSent } from '../src/engine/protocol.js';
 import { foldersOf } from '../src/engine/r.js';
 import { manifestOf } from '../src/engine/manifest.js';
 
@@ -71,6 +72,7 @@ export async function startR() {
         ? { reporting: '/study.builder/vendor/gsm.reporting' }
         : {}),
       ...read.args,
+      ...(read.args.protocol ? { protocol: protocolSent(read.args.protocol) } : {}),
       layers: ['raw', ...read.args.layers]
     };
     const shelter = await new webR.Shelter();

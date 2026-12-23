@@ -1,6 +1,6 @@
 # study.builder, unreleased
 
-gsm's metrics by country, by participant and for the study, and the site risk score, beside the twelve site metrics. Every table a study had before is as it was; the reporting tables gain rows, and the hosted studies are not rebuilt yet.
+gsm's metrics by country, by participant and for the study, and the site risk score, beside the twelve site metrics; and more of a CDISC USDM protocol read and shown. Every table a study had before is as it was; the reporting tables gain rows, and the hosted studies are not rebuilt yet.
 
 ## What's new
 
@@ -11,10 +11,16 @@ gsm's metrics by country, by participant and for the study, and the site risk sc
 - **The RBQM view is unchanged.** It shows the same twelve site metrics, `kri0001` to `kri0012`.
 - **Country scores with few countries.** A country's score from a normal approximation can be no larger than the square root of the number of countries, so with three countries or fewer it never reaches 2: no country gets an upper flag on those metrics. The low flag at -1 on `cou0001` and `cou0002` can still be reached, and `cou0013` to `cou0015`, which flag on the value itself, are unaffected.
 - **The site risk score.** It weighs each site's flags on the site metrics that ran in that study and carry weights, as a share of the most they could weigh, and is empty when none carry weights. It has no flag of its own.
+- **More of a USDM protocol is read.** The title is the one marked official, or else public, and no longer the first in the file, which is often the acronym. New, each only where the file has it: the acronym, the short title, the therapeutic area in the file's own words, the investigational product, the planned age, and the eligibility criteria as plain text. The study's Design view shows them. None of them changes a simulated row.
+- **What was not read is said.** After the notes there were, a protocol now lists what else its file holds that a study could use: cohorts, doses, devices, procedures, sites, amendments and so on, with how many. A file of a later USDM 4 version is read with a note that names its version.
+- **An arm may carry a weight.** `{ name, weight }` beside a plain name, for the randomization ratio a person adds. It is kept in files, settings and studies, and shown; it is not simulated yet. `StudyBuilder.armNames` and `StudyBuilder.ageSaid` are new.
+- **The protocol format is written down.** `protocols/protocol.schema.json` is a JSON Schema of `study.builder/protocol/1`, with two made-up examples. Every file saved before is still one, and opens as it did. A study.builder before this one passes over the new fields, and drops an arm that carries a weight.
+- **The hosted protocols are not read again yet.** The five files keep their earlier titles until their studies are rebuilt; the README says how, in one step with the metrics.
 - **Not rebuilt yet.** The hosted ready-made studies and the protocols' studies were built before these metrics. `npm run test:r` accepts a hosted study whose tables are as they were with only these additions; that allowance goes once they are rebuilt.
 
 ## Tests
 
+- New tests of what is read of each of CDISC's five files, field by field against values read by hand; of damaged and hostile files; of arms in both forms through the form, the settings, the views and saved files; of files saved before; and of the format's schema.
 - New unit tests for the check `npm run test:r` makes of a hosted study: kept rows pass; a changed value in Metrics, a column or a table no new metric makes, a missing table and a change in an earlier snapshot each fail; and a study whose key matches passes outright.
 
 # study.builder v0.10.0

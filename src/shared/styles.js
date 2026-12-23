@@ -302,6 +302,8 @@ p.sb-problems{padding-left:.75rem}
 .sb-activity{display:flex;align-items:center;gap:.5rem;min-width:0}
 .sb-activity .sb-pill{align-self:center}
 .sb-protocol-notes{margin:0;padding-left:1.25rem;font-size:.875rem;color:var(--sb-soft)}
+.sb-criteria{padding-left:2rem;color:var(--sb-ink)}
+.sb-criteria li{margin-bottom:.25rem;white-space:pre-wrap;overflow-wrap:anywhere}
 .sb-flags td,.sb-flags th{text-align:center}
 .sb-flags td:first-child,.sb-flags th:first-child{text-align:left}
 .sb-flag{display:inline-block;min-width:3.25rem;padding:.125rem .375rem;border-radius:.375rem;font-size:.8125rem;font-variant-numeric:tabular-nums;border-left:4px solid transparent}

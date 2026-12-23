@@ -16,7 +16,15 @@
 // schedule, and its arms are the study's. Everything else a protocol says is
 // kept and shown, and simulates nothing yet: activities of no domain the
 // simulator makes, and its `design`: what each arm gets in each epoch, its
-// objectives with their endpoints, its estimands and its population.
+// objectives with their endpoints, its estimands and its population; and its
+// titles, product, therapeutic area, planned age and eligibility criteria.
+//
+// The format is written down in protocols/protocol.schema.json.
+
+import { TEXT_LIMIT, attributesOf, cut, oneLine, plainText, tidy } from './plain.js';
+
+/** The most eligibility criteria of one kind a protocol keeps. */
+export const CRITERIA_LIMIT = 1000;
 
 /** The protocol document's format, by name and version. */
 export const PROTOCOL_FORMAT = 'study.builder/protocol/1';
@@ -287,6 +295,99 @@ export function efficacyOf(protocol) {
   return null;
 }
 
+/** A text of the format's later fields: tidied, and refused when it is too long to keep. */
+function kept(value, what, tidied = oneLine) {
+  const said = tidied(value);
+  if (said.length > TEXT_LIMIT) {
+    throw new ProtocolError(
+      `${what} is longer than ${TEXT_LIMIT.toLocaleString('en-US')} characters.`
+    );
+  }
+  return said;
+}
+
+/** An arm as a protocol holds one: its name, or its name with a weight where one was given. */
+function armOf(given) {
+  if (!isRecord(given)) return text(given);
+  const name = text(given.name);
+  if (!name || given.weight === undefined || given.weight === null) return name;
+  const weight = given.weight === '' ? NaN : Number(given.weight);
+  if (!Number.isFinite(weight) || weight <= 0) {
+    throw new ProtocolError(`The arm ${name} needs a weight above 0, or none.`);
+  }
+  return { name, weight };
+}
+
+/**
+ * The names of a protocol's arms. An arm is a name, or `{ name, weight }`
+ * where a person gave the randomization ratio, which no USDM file holds.
+ * @param {Array<string|{name: string, weight: number}>} arms A protocol's `arms`.
+ * @returns {string[]} Their names, in order.
+ */
+export const armNames = (arms) => list(arms).map((arm) => (isRecord(arm) ? text(arm.name) : arm));
+
+/** A protocol's arms in a line, with the weight of each that has one. */
+export function armsSaid(arms) {
+  const weighted = list(arms).some(isRecord);
+  const said = list(arms).map((arm) =>
+    isRecord(arm) ? `${arm.name} (weight ${arm.weight})` : arm
+  );
+  return `${said.join(', ')}${weighted ? '. Weights are kept, not simulated: a build makes arms of about equal size' : ''}`;
+}
+
+/** The eligibility criteria a protocol keeps, or null when it has none. */
+function eligibilityOf(given) {
+  if (!isRecord(given)) return null;
+  const read = (kind) => {
+    const criteria = list(given[kind])
+      .map((one) => kept(one, `One of the protocol’s ${kind} criteria`, tidy))
+      .filter(Boolean);
+    if (criteria.length > CRITERIA_LIMIT) {
+      throw new ProtocolError(
+        `The protocol has ${criteria.length.toLocaleString('en-US')} ${kind} criteria; study.builder keeps up to ${CRITERIA_LIMIT.toLocaleString('en-US')}.`
+      );
+    }
+    return criteria;
+  };
+  const inclusion = read('inclusion');
+  const exclusion = read('exclusion');
+  return inclusion.length || exclusion.length ? { inclusion, exclusion } : null;
+}
+
+/** The planned age a protocol keeps, or null when it has none. */
+function ageOf(given) {
+  if (!isRecord(given)) return null;
+  const number = (value) => (typeof value === 'number' && value >= 0 && value < 1e6 ? value : null);
+  const age = {
+    min: number(given.min),
+    max: number(given.max),
+    unit: kept(given.unit, 'The unit of the planned age')
+  };
+  if (age.min === null && age.max === null) return null;
+  if (age.min !== null && age.max !== null && age.min > age.max) {
+    throw new ProtocolError(
+      `The planned age runs from ${age.min} to ${age.max}: the lowest must be no more than the highest.`
+    );
+  }
+  return age;
+}
+
+/** A quantity's unit as words after a number: `Year` is `years`, `kg/m2` is itself. */
+const unitSaid = (unit, value) => {
+  if (!/^[A-Za-z][a-z]{2,}$/.test(unit)) return unit;
+  const one = unit.toLowerCase().replace(/s$/, '');
+  return value === 1 ? one : `${one}s`;
+};
+
+/** A planned age in words: `50 to 100 years`, `18 years and over`, `up to 17 years`. */
+export function ageSaid(age) {
+  if (!age) return '';
+  const { min, max, unit } = age;
+  const said = (words, value) => `${words} ${unitSaid(unit, value)}`.trim();
+  if (min !== null && max !== null) return said(`${min} to ${max}`, max);
+  return min !== null ? `${said(String(min), min)} and over` : said(`Up to ${max}`, max);
+}
+
 /**
  * Read a protocol and write it back whole, or say what is wrong with it.
  * @param {Object} given A protocol, as `readUsdm` makes one or as a page edited it.
@@ -347,24 +448,54 @@ export function readProtocol(given) {
   }
   const design = designOf(given.design);
   const notes = list(given.notes).map(text).filter(Boolean);
+  // Facts a protocol may lack, and one made before they were read does.
+  const facts = {
+    acronym: kept(given.acronym, 'The protocol’s acronym'),
+    short_title: kept(given.short_title, 'The protocol’s short title')
+  };
+  const treats = {
+    therapeutic_area: kept(given.therapeutic_area, 'The protocol’s therapeutic area'),
+    product: kept(given.product, 'The protocol’s product')
+  };
+  const said = (fields) => Object.fromEntries(Object.entries(fields).filter(([, value]) => value));
   return {
     format: PROTOCOL_FORMAT,
     name: text(given.name) || 'Protocol',
     title: text(given.title),
+    ...said(facts),
     source: isRecord(given.source) ? { ...given.source } : { kind: 'edited' },
     phase: text(given.phase),
     indication: text(given.indication),
+    ...said(treats),
     participants: whole(given.participants),
-    arms: list(given.arms).map(text).filter(Boolean),
+    ...said({ age: ageOf(given.age) }),
+    arms: list(given.arms).map(armOf).filter(Boolean),
     epochs: list(given.epochs).map(text).filter(Boolean),
     visits,
     activities,
     schedule,
     // What else the protocol says, kept to be shown. Left out when it says none.
     ...(design ? { design } : {}),
+    ...said({ eligibility: eligibilityOf(given.eligibility) }),
     // What the reader left out of the file it read, a sentence each.
     ...(notes.length ? { notes } : {})
   };
+}
+
+/** The fields R is not sent: no build follows them, so R has what it had before they were read. */
+const NOT_SENT = ['acronym', 'short_title', 'therapeutic_area', 'product', 'age', 'eligibility'];
+
+/**
+ * What R is sent of a protocol: the protocol and its plan, less the fields no
+ * build follows, and every arm by its name alone. For a protocol without them
+ * it is the same text.
+ * @param {string} asked The protocol among the arguments `readSettings` makes.
+ * @returns {string} The text for R.
+ */
+export function protocolSent(asked) {
+  const protocol = JSON.parse(asked);
+  for (const field of NOT_SENT) delete protocol[field];
+  return JSON.stringify({ ...protocol, arms: armNames(protocol.arms) });
 }
 
 /** A phase as study.builder names one, from USDM's words for it. */
@@ -374,6 +505,356 @@ function phaseOf(decode) {
   if (!match) return '';
   return { I: 'P1', II: 'P2', III: 'P3', IV: 'P4', 1: 'P1', 2: 'P2', 3: 'P3', 4: 'P4' }[match[1]];
 }
+
+/** A list's entries that are records: a damaged file may hold anything between them. */
+const records = (value) => list(value).filter(isRecord);
+
+/** The words of a coded value, and what a USDM entry is called: its label, or its name. */
+const decode = (code) => text(isRecord(code) ? code.decode : '');
+const called = (entry) => text(entry && entry.label) || text(entry && entry.name);
+
+const counted = (count, noun, nouns = `${noun}s`) =>
+  `${count.toLocaleString('en-US')} ${count === 1 ? noun : nouns}`;
+
+/** Names in a line, for a note: the first few, each kept short, and how many more. */
+function named(names, most = 20) {
+  const said = names.map((name) => cut(oneLine(name), 80)).filter(Boolean);
+  const more = said.length - most;
+  return `${said.slice(0, most).join(', ')}${more > 0 ? ` and ${more} more` : ''}`;
+}
+
+/** The kinds of title USDM's code list has, by code and by its words. */
+const TITLES = Object.freeze({
+  acronym: Object.freeze({ code: 'C94108', words: /^study acronym$/i }),
+  brief: Object.freeze({ code: 'C99905x1', words: /^brief study title$/i }),
+  official: Object.freeze({ code: 'C99905x2', words: /^official study title$/i }),
+  public: Object.freeze({ code: 'C99905x3', words: /^public study title$/i })
+});
+
+/** A coded value of a kind: by its code, or by its words where it has another code. */
+const isOf = (given, { code, words: said }) =>
+  isRecord(given) && (given.code === code || said.test(decode(given)));
+
+const EXPERIMENTAL = Object.freeze({ code: 'C41161', words: /^experimental intervention$/i });
+const INVESTIGATIONAL = Object.freeze({ code: 'C99909x1', words: /^IMP$/ });
+const INCLUSION = Object.freeze({ code: 'C25532', words: /^inclusion/i });
+const EXCLUSION = Object.freeze({ code: 'C25370', words: /^exclusion/i });
+
+/** A USDM quantity: its value and its unit's words, or null. A range's own unit stands for both its ends. */
+function quantityOf(given, unit = '') {
+  const value = isRecord(given) ? given.value : given;
+  if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+  const own = isRecord(given) && isRecord(given.unit) ? given.unit : {};
+  return { value, unit: oneLine(decode(own.standardCode) || decode(own)) || unit };
+}
+
+/** A USDM range of ages as `{ min, max, unit }`; null when it is none, or its ends have two units. */
+function rangeOf(given) {
+  if (!isRecord(given)) return null;
+  const unit = isRecord(given.unit) ? decode(given.unit.standardCode) || decode(given.unit) : '';
+  const low = quantityOf(given.minValue, unit);
+  const high = quantityOf(given.maxValue, unit);
+  if ((!low && !high) || (low && high && low.unit !== high.unit)) return null;
+  const age = { min: low && low.value, max: high && high.value, unit: (low || high).unit };
+  const right = [age.min, age.max].every((end) => end === null || (end >= 0 && end < 1e6));
+  return right && !(age.min !== null && age.max !== null && age.min > age.max) ? age : null;
+}
+
+/** What an element of the file comes to as words, for a text that refers to it; null when it has none. */
+function wordsOf(value) {
+  if (typeof value === 'number') return Number.isFinite(value) ? String(value) : null;
+  if (typeof value === 'string') return cut(plainText(value).text, 1000) || null;
+  if (!isRecord(value)) return null;
+  const range = value.minValue || value.maxValue ? rangeOf(value) : null;
+  if (range) return ageSaid(range);
+  const quantity = quantityOf(value);
+  if (quantity) return `${quantity.value} ${unitSaid(quantity.unit, quantity.value)}`.trim();
+  return decode(value) || decode(value.standardCode) || null;
+}
+
+/**
+ * Every element of a USDM file by its id, for the references a text holds,
+ * and how many sponsor's extensions it carries. A list of what is left to look
+ * at and not recursion, so a deep file is no trouble.
+ */
+function elementsOf(study) {
+  const byId = new Map();
+  let extensions = 0;
+  const left = [study];
+  while (left.length) {
+    const one = left.pop();
+    if (isRecord(one) && typeof one.id === 'string' && !byId.has(one.id)) byId.set(one.id, one);
+    if (isRecord(one)) extensions += list(one.extensionAttributes).length;
+    for (const value of Object.values(one)) {
+      if (typeof value === 'object' && value !== null) left.push(value);
+    }
+  }
+  return { byId, extensions };
+}
+
+/** Criteria in the order the file links them in, `nextId` to `nextId`; those with no link stay where they are. */
+function inOrder(criteria) {
+  const byId = new Map(criteria.map((one) => [one.id, one]));
+  const done = new Set();
+  const follow = (one) => {
+    for (let at = one; at && !done.has(at); at = byId.get(at.nextId)) done.add(at);
+  };
+  for (const one of criteria) if (!byId.has(one.previousId)) follow(one);
+  for (const one of criteria) follow(one);
+  return [...done];
+}
+
+/**
+ * A USDM file's eligibility criteria, as plain text.
+ * @returns {{eligibility: Object, notes: string[]}} The criteria, and a sentence for what could not be read of them.
+ */
+function criteriaOf(version, design, byId) {
+  const items = new Map(records(version.eligibilityCriterionItems).map((item) => [item.id, item]));
+  const dictionaries = new Map(records(version.dictionaries).map((one) => [one.id, one]));
+  // What each reference comes to, worked out once: a file may repeat one at will.
+  const known = new Map();
+  const pointed = (attributes) => {
+    const element = byId.get(attributes.get('id'));
+    const attribute = attributes.get('attribute');
+    return element && Object.prototype.hasOwnProperty.call(element, attribute)
+      ? wordsOf(element[attribute])
+      : null;
+  };
+  const referIn = (dictionary) => (element, attributes) => {
+    if (element === 'usdm:ref') return pointed(attributes);
+    if (element !== 'usdm:tag' || !dictionary) return null;
+    const key = JSON.stringify([dictionary.id, attributes.get('name')]);
+    if (!known.has(key)) {
+      const map = records(dictionary.parameterMaps).find(
+        (one) => one.tag === attributes.get('name')
+      );
+      const reference = text(map && map.reference);
+      known.set(
+        key,
+        reference.includes('<usdm:ref')
+          ? pointed(attributesOf(reference.slice(0, 1000)))
+          : wordsOf(reference)
+      );
+    }
+    return known.get(key);
+  };
+  const eligibility = { inclusion: [], exclusion: [] };
+  const unresolved = [];
+  let empty = 0;
+  let neither = 0;
+  let shortened = 0;
+  let many = 0;
+  for (const criterion of inOrder(records(design.eligibilityCriteria))) {
+    const into = isOf(criterion.category, INCLUSION)
+      ? eligibility.inclusion
+      : isOf(criterion.category, EXCLUSION)
+        ? eligibility.exclusion
+        : null;
+    const item = items.get(criterion.criterionItemId) || {};
+    if (!into) {
+      neither += 1;
+      continue;
+    }
+    if (into.length >= CRITERIA_LIMIT) {
+      many += 1;
+      continue;
+    }
+    const read = plainText(item.text, referIn(dictionaries.get(item.dictionaryId)));
+    if (!read.text) {
+      empty += 1;
+      continue;
+    }
+    into.push(read.text);
+    for (const name of read.unresolved) unresolved.push(name);
+    if (read.cut) shortened += 1;
+  }
+  const notes = [];
+  if (unresolved.length) {
+    const one = unresolved.length === 1;
+    notes.push(
+      `${counted(unresolved.length, 'reference')} in the eligibility criteria could not be resolved: ${one ? 'it points' : 'they point'} to nothing the file gives, and ${one ? 'its name stands' : 'their names stand'} in square brackets in the text (${named([...new Set(unresolved)], 6)}).`
+    );
+  }
+  const lost = [
+    empty ? `${empty} with no text` : '',
+    neither ? `${neither} marked neither inclusion nor exclusion` : '',
+    many ? `${many} past the first ${CRITERIA_LIMIT.toLocaleString('en-US')}` : ''
+  ].filter(Boolean);
+  if (lost.length) notes.push(`Eligibility criteria left out: ${lost.join(', ')}.`);
+  if (shortened) {
+    notes.push(
+      `${counted(shortened, 'eligibility criterion', 'eligibility criteria')} ${shortened === 1 ? 'was' : 'were'} cut to ${TEXT_LIMIT.toLocaleString('en-US')} characters.`
+    );
+  }
+  return { eligibility, notes };
+}
+
+/** The planned age: the population's, or the lowest and the highest of its cohorts', with a note that says so. */
+function plannedAge(population) {
+  const cohorts = records(population.cohorts).filter((cohort) => cohort.plannedAge);
+  if (population.plannedAge) {
+    const age = rangeOf(population.plannedAge);
+    return { age, notes: age ? [] : ['The planned age in the file could not be read as a range.'] };
+  }
+  if (!cohorts.length) return { age: null, notes: [] };
+  const ages = cohorts.map((cohort) => rangeOf(cohort.plannedAge));
+  if (ages.some((age) => !age || age.unit !== ages[0].unit)) {
+    return {
+      age: null,
+      notes: ['The planned ages of the cohorts could not be read as one range.']
+    };
+  }
+  const ends = (end) => ages.map((age) => age[end]);
+  // A cohort with no lowest or no highest age leaves that end open.
+  const age = {
+    min: ends('min').includes(null) ? null : Math.min(...ends('min')),
+    max: ends('max').includes(null) ? null : Math.max(...ends('max')),
+    unit: ages[0].unit
+  };
+  const each = cohorts.map((cohort, index) => `${called(cohort)} ${ageSaid(ages[index])}`);
+  return {
+    age,
+    notes: [
+      `The planned age is given by cohort (${named(each, 6)}); the lowest and the highest of them were read.`
+    ]
+  };
+}
+
+/**
+ * The investigational product's name: the product the first experimental
+ * intervention gives, or else that intervention. A file that marks no
+ * intervention so may mark a product as investigational.
+ */
+function productOf(version, design) {
+  const chosen = new Set(list(design.studyInterventionIds));
+  const interventions = records(version.studyInterventions).filter(
+    (one) => !chosen.size || chosen.has(one.id)
+  );
+  const products = records(version.administrableProducts);
+  const tested = interventions.filter((one) => isOf(one.role, EXPERIMENTAL));
+  if (!tested.length) {
+    const marked = products.find((one) => isOf(one.productDesignation, INVESTIGATIONAL));
+    return { product: called(marked), notes: [] };
+  }
+  const given = records(tested[0].administrations).map((one) => one.administrableProductId);
+  const product = called(products.find((one) => given.includes(one.id))) || called(tested[0]);
+  return {
+    product,
+    notes:
+      tested.length > 1
+        ? [
+            `The file marks ${tested.length} interventions as experimental (${named(tested.map(called), 6)}); the first was read as the product.`
+          ]
+        : []
+  };
+}
+
+/** How a note begins that lists what was not read, as against one that says how something was. */
+const NOT_READ = 'Not read, of ';
+
+/** A protocol's notes in short, for a line of text: all but the lists of what was not read. */
+export function notesInShort(protocol) {
+  const notes = list(protocol.notes);
+  const short = notes.filter((note) => !note.startsWith(NOT_READ));
+  return short.length === notes.length
+    ? short
+    : [...short, 'What else the file holds is listed with the study, under Design.'];
+}
+
+/**
+ * What the file holds that a study could use and that was not read, in a
+ * sentence a group. What nothing here says is not listed: a reader learns of a
+ * part by its name and how many there are.
+ */
+function notRead(version, design, extensions) {
+  const population = isRecord(design.population) ? design.population : {};
+  const some = (entries, noun, nouns, names = null) => {
+    if (!entries.length) return '';
+    const said = names ? named([...new Set(names)], 4) : '';
+    return `${counted(entries.length, noun, nouns)}${said ? ` (${said})` : ''}`;
+  };
+  // One that is only the first again, in another code list, is not another.
+  const others = (entries, name) =>
+    entries.slice(1).filter((one) => name(one).toLowerCase() !== name(entries[0]).toLowerCase());
+  const indications = others(records(design.indications), called);
+  const areas = others(records(design.therapeuticAreas), decode);
+  const characteristics = records(design.characteristics);
+  const cohorts = records(population.cohorts);
+  const rules = [...records(design.elements), ...records(design.encounters)].flatMap((one) =>
+    [one.transitionStartRule, one.transitionEndRule].filter(isRecord)
+  );
+  const interventions = records(version.studyInterventions).filter(
+    (one) => records(one.administrations).length
+  );
+  const devices = records(version.medicalDevices);
+  const procedures = records(design.activities).flatMap((one) => records(one.definedProcedures));
+  const samples = records(design.biospecimenRetentions);
+  const settings = records(design.encounters).filter(
+    (one) => list(one.environmentalSettings).length || list(one.contactModes).length
+  );
+  const sites = records(version.organizations).flatMap((one) => records(one.managedSites));
+  const groups = [
+    [
+      'the design',
+      [
+        some(indications, 'more indication', 'more indications', indications.map(called)),
+        some(areas, 'more therapeutic area', 'more therapeutic areas', areas.map(decode)),
+        some(cohorts, 'cohort', 'cohorts', cohorts.map(called)),
+        some(characteristics, 'characteristic', 'characteristics', characteristics.map(decode)),
+        some(
+          rules,
+          'rule for starting or ending an element or a visit',
+          'rules for starting or ending an element or a visit'
+        )
+      ]
+    ],
+    [
+      'the treatment',
+      [
+        interventions.length
+          ? `the dose, route and timing of ${some(interventions, 'intervention', 'interventions', interventions.map(called))}`
+          : '',
+        some(devices, 'device', 'devices', devices.map(called))
+      ]
+    ],
+    [
+      'the schedule',
+      [
+        some(procedures, 'procedure', 'procedures'),
+        some(records(version.conditions), 'condition', 'conditions'),
+        some(samples, 'kind of sample kept', 'kinds of sample kept'),
+        settings.length
+          ? `where and how people are seen at ${counted(settings.length, 'visit')}`
+          : ''
+      ]
+    ],
+    [
+      'the trial and its document',
+      [
+        some(
+          sites,
+          'site',
+          'sites',
+          sites.map((site) => decode(site.country))
+        ),
+        some(records(version.amendments), 'amendment', 'amendments'),
+        some(records(version.dateValues), 'date', 'dates'),
+        some(records(version.studyIdentifiers), 'study identifier', 'study identifiers'),
+        some(records(version.narrativeContentItems), 'section of text', 'sections of text'),
+        extensions
+          ? counted(extensions, 'extension of the sponsor’s own', 'extensions of the sponsor’s own')
+          : ''
+      ]
+    ]
+  ];
+  return groups
+    .map(([of, parts]) => [of, parts.filter(Boolean)])
+    .filter(([, parts]) => parts.length)
+    .map(([of, parts]) => `${NOT_READ}${of}: ${parts.join('; ')}.`);
+}
+
+/** The longest chain of timings followed to find a visit's day. */
+const CHAIN_LIMIT = 2000;
 
 /**
  * Read a CDISC USDM study definition: its first version's first design, and
@@ -391,11 +872,12 @@ export function readUsdm(given) {
     }
   }
   const study = isRecord(document) && isRecord(document.study) ? document.study : null;
-  const version = study && list(study.versions)[0];
+  const version = study && records(study.versions)[0];
   // study.builder reads version 4 of the model. An earlier one keeps its
   // timings and its designs elsewhere, so it is refused and not half read.
   const said = text(isRecord(document) ? document.usdmVersion : '');
   const major = Number.parseInt(said, 10);
+  const minor = Number.parseInt(said.split('.')[1], 10);
   if (said && Number.isFinite(major) && major < 4) {
     throw new ProtocolError(
       `This study definition is USDM version ${said}. study.builder reads version 4: export it again as USDM 4.`
@@ -407,7 +889,12 @@ export function readUsdm(given) {
       `The file is USDM version ${said}; it was read as version 4, so anything new in it is left out.`
     );
   }
-  const designs = version ? list(version.studyDesigns) : [];
+  if (major === 4 && minor > 0) {
+    left.push(
+      `The file is USDM version ${said}; it was read as version 4.0, so anything new in it is left out.`
+    );
+  }
+  const designs = version ? records(version.studyDesigns) : [];
   if (designs.length > 1) {
     left.push(`The file holds ${designs.length} study designs; the first was read.`);
   }
@@ -417,7 +904,7 @@ export function readUsdm(given) {
       'This is not a USDM study definition study.builder can read: it has no study design.'
     );
   }
-  const timelines = list(design.scheduleTimelines);
+  const timelines = records(design.scheduleTimelines);
   // The main timeline is flagged; where none is, it is the one with the most visits.
   const main =
     timelines.find((timeline) => timeline.mainTimeline) ||
@@ -426,10 +913,10 @@ export function readUsdm(given) {
   const others = timelines.filter((timeline) => timeline !== main);
   if (others.length) {
     left.push(
-      `${others.length} other timeline${others.length === 1 ? '' : 's'} in the file ${others.length === 1 ? 'is' : 'are'} not simulated (${others.map((timeline) => text(timeline.label) || text(timeline.name)).join(', ')}): the times within a visit, and what happens off the schedule.`
+      `${others.length} other timeline${others.length === 1 ? '' : 's'} in the file ${others.length === 1 ? 'is' : 'are'} not simulated (${named(others.map(called))}): the times within a visit, and what happens off the schedule.`
     );
   }
-  const decisions = list(main.instances).filter(
+  const decisions = records(main.instances).filter(
     (instance) => instance.instanceType === 'ScheduledDecisionInstance'
   ).length;
   if (decisions) {
@@ -438,11 +925,11 @@ export function readUsdm(given) {
     );
   }
 
-  const instances = list(main.instances).filter(
+  const instances = records(main.instances).filter(
     (instance) => instance.instanceType === 'ScheduledActivityInstance'
   );
   const timingOf = new Map(
-    list(main.timings).map((timing) => [timing.relativeFromScheduledInstanceId, timing])
+    records(main.timings).map((timing) => [timing.relativeFromScheduledInstanceId, timing])
   );
   // Each visit's study day: the fixed reference is day 1, and every other is
   // so long before or after the visit its timing is counted from.
@@ -450,7 +937,7 @@ export function readUsdm(given) {
   const dayOf = (id, seen = new Set()) => {
     if (days.has(id)) return days.get(id);
     const timing = timingOf.get(id);
-    if (!timing || seen.has(id)) return null;
+    if (!timing || seen.has(id) || seen.size > CHAIN_LIMIT) return null;
     seen.add(id);
     const kind = text(timing.type && timing.type.decode).toLowerCase();
     let day = null;
@@ -469,8 +956,10 @@ export function readUsdm(given) {
     return day;
   };
 
-  const epochs = new Map(list(design.epochs).map((epoch) => [epoch.id, epoch]));
-  const encounters = new Map(list(design.encounters).map((encounter) => [encounter.id, encounter]));
+  const epochs = new Map(records(design.epochs).map((epoch) => [epoch.id, epoch]));
+  const encounters = new Map(
+    records(design.encounters).map((encounter) => [encounter.id, encounter])
+  );
   const perEncounter = new Map();
   for (const instance of instances) {
     perEncounter.set(instance.encounterId, (perEncounter.get(instance.encounterId) || 0) + 1);
@@ -510,7 +999,7 @@ export function readUsdm(given) {
   }
   if (unplaced.length) {
     left.push(
-      `${unplaced.length} visit${unplaced.length === 1 ? ' has' : 's have'} no planned time in the file and ${unplaced.length === 1 ? 'is' : 'are'} left out: ${unplaced.join(', ')}.`
+      `${unplaced.length} visit${unplaced.length === 1 ? ' has' : 's have'} no planned time in the file and ${unplaced.length === 1 ? 'is' : 'are'} left out: ${named(unplaced)}.`
     );
   }
   // Visits the file times in hours or minutes land on the same study day.
@@ -527,13 +1016,13 @@ export function readUsdm(given) {
   // file names where it has no concept for something (a lab test by its name).
   const concepts = new Map(
     [
-      ...list(version.biomedicalConcepts),
-      ...list(design.biomedicalConcepts),
-      ...list(version.bcSurrogates),
-      ...list(design.bcSurrogates)
+      ...records(version.biomedicalConcepts),
+      ...records(design.biomedicalConcepts),
+      ...records(version.bcSurrogates),
+      ...records(design.bcSurrogates)
     ].map((concept) => [concept.id, text(concept.label) || text(concept.name)])
   );
-  const activities = list(design.activities).map((activity) => ({
+  const activities = records(design.activities).map((activity) => ({
     id: activity.id,
     name: text(activity.label) || text(activity.name),
     collects: [
@@ -544,7 +1033,7 @@ export function readUsdm(given) {
       )
     ]
   }));
-  const timed = list(design.activities).filter((activity) => activity.timelineId).length;
+  const timed = records(design.activities).filter((activity) => activity.timelineId).length;
   if (timed) {
     left.push(
       `${timed} activit${timed === 1 ? 'y has' : 'ies have'} a timeline of ${timed === 1 ? 'its' : 'their'} own within a visit (sampling at set hours, say); ${timed === 1 ? 'it is' : 'they are'} simulated once a visit.`
@@ -563,31 +1052,29 @@ export function readUsdm(given) {
   const phase = isRecord(design.studyPhase) ? design.studyPhase.standardCode : null;
   // The design: what each arm gets in each epoch, the objectives with their
   // endpoints, the estimands and the population, as the file says them.
-  const decode = (code) => text(isRecord(code) ? code.decode : '');
-  const called = (entry) => text(entry && entry.label) || text(entry && entry.name);
-  const armNames = new Map(list(design.arms).map((arm) => [arm.id, called(arm)]));
-  const elements = new Map(list(design.elements).map((element) => [element.id, element]));
+  const armNames = new Map(records(design.arms).map((arm) => [arm.id, called(arm)]));
+  const elements = new Map(records(design.elements).map((element) => [element.id, element]));
   const interventions = new Map(
-    list(version.studyInterventions).map((one) => [one.id, called(one)])
+    records(version.studyInterventions).map((one) => [one.id, called(one)])
   );
   const analysisSets = new Map(
-    list(design.analysisPopulations).map((one) => [one.id, text(one.text) || called(one)])
+    records(design.analysisPopulations).map((one) => [one.id, text(one.text) || called(one)])
   );
   const count = numberOf;
   const described = {
     model: decode(design.model),
     blinding: decode(isRecord(design.blindingSchema) ? design.blindingSchema.standardCode : null),
-    arms: list(design.arms).map((arm) => ({
+    arms: records(design.arms).map((arm) => ({
       name: called(arm),
       type: decode(arm.type),
       about: text(arm.description)
     })),
-    epochs: list(design.epochs).map((epoch) => ({
+    epochs: records(design.epochs).map((epoch) => ({
       name: called(epoch),
       type: decode(epoch.type),
       about: text(epoch.description)
     })),
-    cells: list(design.studyCells).map((cell) => ({
+    cells: records(design.studyCells).map((cell) => ({
       arm: armNames.get(cell.armId),
       epoch: called(epochs.get(cell.epochId)),
       elements: list(cell.elementIds)
@@ -595,22 +1082,22 @@ export function readUsdm(given) {
         .filter(Boolean)
         .map((element) => ({ name: called(element), about: text(element.description) }))
     })),
-    objectives: list(design.objectives).map((objective) => ({
+    objectives: records(design.objectives).map((objective) => ({
       level: decode(objective.level),
       text: objective.text,
-      endpoints: list(objective.endpoints).map((endpoint) => ({
+      endpoints: records(objective.endpoints).map((endpoint) => ({
         id: endpoint.id,
         level: decode(endpoint.level),
         text: endpoint.text
       }))
     })),
-    estimands: list(design.estimands).map((estimand) => ({
+    estimands: records(design.estimands).map((estimand) => ({
       name: called(estimand),
       summary: estimand.populationSummary,
       population: analysisSets.get(estimand.analysisPopulationId),
       endpoint: estimand.variableOfInterestId,
       interventions: list(estimand.interventionIds).map((id) => interventions.get(id)),
-      events: list(estimand.intercurrentEvents).map((event) => ({
+      events: records(estimand.intercurrentEvents).map((event) => ({
         text: event.text,
         strategy: event.strategy
       }))
@@ -622,11 +1109,27 @@ export function readUsdm(given) {
       analysis: [...analysisSets.values()]
     }
   };
-  const indication = list(design.indications)[0] || {};
-  const titles = list(version.titles);
+  const indication = records(design.indications)[0] || {};
+  const { byId, extensions } = elementsOf(study);
+  // A title is known by its kind and not by its place. Where none is marked
+  // official or public, the first is taken, whatever it is.
+  const titles = records(version.titles)
+    .map((title) => ({
+      type: title.type,
+      text: cut(oneLine(plainText(title.text).text), TEXT_LIMIT)
+    }))
+    .filter((title) => title.text);
+  const titled = (kind) => (titles.find((title) => isOf(title.type, TITLES[kind])) || {}).text;
+  const { product, notes: ofProduct } = productOf(version, design);
+  const { age, notes: ofAge } = plannedAge(population);
+  const { eligibility, notes: ofCriteria } = criteriaOf(version, design, byId);
+  left.push(...ofProduct, ...ofAge, ...ofCriteria, ...notRead(version, design, extensions));
+  const short = (value) => cut(oneLine(value), TEXT_LIMIT);
   return readProtocol({
     name: text(study.name) || 'Protocol',
-    title: text((titles[0] || {}).text),
+    title: titled('official') || titled('public') || (titles[0] || {}).text,
+    acronym: titled('acronym'),
+    short_title: titled('brief'),
     source: {
       kind: 'usdm',
       version: text(document.usdmVersion),
@@ -634,13 +1137,19 @@ export function readUsdm(given) {
     },
     phase: phaseOf(phase && phase.decode),
     indication: text(indication.label) || text(indication.name),
+    // The design's own field. The version's `businessTherapeuticAreas` beside
+    // it holds the sponsor's business units, and is not the trial's area.
+    therapeutic_area: short(decode(records(design.therapeuticAreas)[0])),
+    product: short(product),
     participants: whole(planned),
-    arms: list(design.arms).map((arm) => text(arm.label) || text(arm.name)),
-    epochs: list(design.epochs).map((epoch) => text(epoch.label) || text(epoch.name)),
+    age,
+    arms: records(design.arms).map((arm) => text(arm.label) || text(arm.name)),
+    epochs: records(design.epochs).map((epoch) => text(epoch.label) || text(epoch.name)),
     visits,
     activities,
     schedule,
     design: described,
+    eligibility,
     notes: left
   });
 }

@@ -4,7 +4,7 @@
 // holds; the Schedule view beside it has the visits by activities.
 
 import { PHASES } from '../engine/core.js';
-import { protocolSaid } from '../engine/protocol.js';
+import { ageSaid, armsSaid, protocolSaid } from '../engine/protocol.js';
 import { design } from './design.js';
 import { attributionOf } from './schedule.js';
 
@@ -30,13 +30,18 @@ export function protocolView({ el }, protocol, box) {
   };
   const phase = PHASES.find((entry) => entry.id === protocol.phase);
   const source = protocol.source || {};
+  fact('Acronym', protocol.acronym);
+  fact('Short title', protocol.short_title);
   fact('Phase', phase ? phase.label : protocol.phase);
   fact('Indication', protocol.indication);
+  fact('Therapeutic area', protocol.therapeutic_area);
+  fact('Product', protocol.product);
   fact(
     'Planned participants',
     protocol.participants ? Number(protocol.participants).toLocaleString('en-US') : ''
   );
-  fact('Arms', (protocol.arms || []).join(', '));
+  fact('Planned age', ageSaid(protocol.age));
+  fact('Arms', armsSaid(protocol.arms));
   fact('Epochs', (protocol.epochs || []).join(', '));
   fact('Schedule', protocolSaid(protocol));
   fact(
@@ -67,6 +72,23 @@ export function protocolView({ el }, protocol, box) {
 
   // Arms by epochs, the population, and the objectives with their endpoints.
   if (protocol.design) design({ el }, protocol, box);
+
+  // Who may take part, as the protocol says it. No participant is made to it.
+  const { inclusion = [], exclusion = [] } = protocol.eligibility || {};
+  if (inclusion.length || exclusion.length) {
+    box.append(el('h4', 'sb-design-head', 'Eligibility criteria · shown, not simulated'));
+    for (const [label, criteria] of [
+      ['Inclusion', inclusion],
+      ['Exclusion', exclusion]
+    ]) {
+      if (!criteria.length) continue;
+      box.append(el('p', 'sb-soft sb-criteria-head', `${label} · ${criteria.length}`));
+      const list = el('ol', 'sb-protocol-notes sb-criteria');
+      list.dataset.criteria = label.toLowerCase();
+      for (const criterion of criteria) list.append(el('li', null, criterion));
+      box.append(list);
+    }
+  }
 
   // The activities the schedule names, and which the simulator makes data for.
   const activities = protocol.activities || [];
