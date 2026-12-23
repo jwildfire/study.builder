@@ -23,7 +23,7 @@ It was cut on 1 December 2026 by [workr](https://github.com/Gilead-Public/workr)
 | gsm.reporting | 1.1.7 | 4 reporting tables |
 | gsm.qtl | 1.4.0 | 2 study-level limits, 1 report module, 1 list of discontinuation reasons |
 
-67 files in all. gsm.core, gsm.mapping and gsm.reporting are at the versions built for R in the browser (`vendor/r-wasm`); gsm.kri is at the version its copied metric workflows name (`vendor/gsm.kri`). gsm.qtl is not used yet: its workflows are here so the index can say what they need.
+67 files in all. gsm.core, gsm.mapping and gsm.reporting are at the versions built for R in the browser (`vendor/r-wasm`); gsm.kri and gsm.qtl are at the versions their copied metric workflows name (`vendor/gsm.kri`, `vendor/gsm.qtl`).
 
 ## A row of the index
 
@@ -44,7 +44,7 @@ It was cut on 1 December 2026 by [workr](https://github.com/Gilead-Public/workr)
 
 `browser_r` is read from the functions a workflow names. It is not a run. `yes` means every function it names is in base R, in a package built for browser R, or in a package gsm.core brings with it. It says nothing about whether a study has the tables: `raw` is for that.
 
-As cut: 57 read `yes`; 1 reads `with a copied file` (the Results table, as study.builder already runs it); 9 read `no` (the five report modules, the two study-level limits, the site risk score, and one mapping that calls a package that is not public).
+57 read `yes`; 4 read `with a copied file` (the Results table, the site risk score and the two study-level limits, as study.builder runs them); 6 read `no` (the five report modules, and one mapping that calls a package that is not public).
 
 ## Three things to know
 
@@ -58,8 +58,8 @@ As cut: 57 read `yes`; 1 reads `with a copied file` (the Results table, as study
 
 - a file under `workflows/` has no row in the index, or a row's checksum is not the file's;
 - a gsm package built for browser R is at another commit than the manifest's;
-- a workflow file in `vendor/gsm.kri` or `vendor/gsm.reporting` is not the manifest's file of that name, apart from a change its own `SOURCE.json` records;
-- a workflow file is added to either folder with no line in its record;
+- a workflow file in `vendor/gsm.kri`, `vendor/gsm.reporting` or `vendor/gsm.qtl` is not the manifest's file of that name, apart from a change its own `SOURCE.json` records;
+- a workflow file is added to any of them with no line in its record;
 - any other folder under `vendor/` holds a gsm workflow that the index does not list under `outside`;
 - the packages built for browser R, or the copied R files, have changed since the index was written.
 
