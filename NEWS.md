@@ -1,3 +1,16 @@
+# study.builder v0.9.1
+
+The header's link to the repository is now a GitHub icon at the right end of the header on every page that has one. Its accessible name is "study.builder on GitHub".
+
+## What's new
+
+- **A GitHub icon in the header.** It replaces the text link, sits at the right end of the header on every page that has one, and takes the page's light or dark colors.
+- **Nothing else changed.** The data, the R code, the modules and the saved studies are as in v0.9.0.
+
+## Tests
+
+- A new test checks that every page with a header has exactly one link to the repository there, with an icon and an accessible name.
+
 # study.builder v0.9.0
 
 **See it move:** [the site](https://jwildfire.github.io/study.builder/), redesigned: open the new home page, then try each module on its own page.
