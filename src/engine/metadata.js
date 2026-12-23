@@ -107,7 +107,7 @@ export const RAW_LABELS = Object.freeze({
 export const RESULT_LABELS = Object.freeze({
   SubjectID: 'Participant id',
   GroupID: 'Group id: a site, for a site-level metric',
-  GroupLevel: 'What a group is: Site, Country or Study',
+  GroupLevel: 'What a group is: Site, Country, Study or Subject',
   Numerator: 'Numerator',
   Denominator: 'Denominator',
   Metric: 'The metric: numerator over denominator',
@@ -135,7 +135,7 @@ export const KEYS = Object.freeze({
 /** The key of a table, when it has one that is known. */
 function keysOf(table) {
   if (table.keys && table.keys.length) return [...table.keys];
-  if (table.layer === 'analysis' && /^kri\d+/.test(table.id)) {
+  if (table.layer === 'analysis' && /^(kri|cou|pat|qtl|srs)\d+/.test(table.id)) {
     return table.id.endsWith('_input') ? ['SubjectID'] : ['GroupID'];
   }
   return [...((KEYS[table.layer] || {})[table.id] || [])];

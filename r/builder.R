@@ -351,46 +351,89 @@ builder_pharmaverse <- list(
 # chart or a table to read. Neither belongs to one domain. Two kinds of
 # analysis are run here, to show it:
 #
-# - gsm's site metrics (gsm.kri's metric workflows, copied from its release
-#   tag), which read Raw.RBQM. Each leaves the participant-level input it
-#   counted from and the site-level summary it came to.
+# - gsm's metrics (gsm.kri's and gsm.qtl's metric workflows, copied from their
+#   release tags), which read Raw.RBQM: by site, by country, by participant and
+#   for the study. Each leaves the participant-level input it counted from and
+#   the summary it came to, a row a group. The site risk score is worked out
+#   from the site metrics, and leaves its summary alone.
 # - study.builder's own analysis workflows (workflows/analysis), which read
 #   ADaM.
 #
 # Reporting is gsm.reporting's four workflows over every metric that ran:
 # Results, Bounds, Groups and Metrics.
 
-# gsm's metric workflows on the mapped tables. A metric runs when every table
-# its spec names is there; one that stops is named and leaves no table.
-.builder_metrics <- function(layer, folder, mapped) {
-  workflows <- suppressMessages(workr::MakeWorkflowList(
-    strPath = file.path(folder, "workflow", "2_metrics"), strPackage = NULL
-  ))
+# The levels gsm's metrics group by, in the order their results are listed.
+builder_levels <- c("Site", "Country", "Subject", "Study")
+
+# gsm's metric workflows on the mapped tables, from each folder of them. A
+# metric runs when every table its spec names is there. One that lacks a table,
+# or that stops, is named with the reason and leaves no table.
+.builder_metrics <- function(layer, folders, mapped) {
+  # gsm.kri and gsm.qtl are not installed where gsm has no WebAssembly build of
+  # them: the functions of theirs that a metric or the Results workflow calls
+  # are in these files, copied from them.
+  for (file in list.files(file.path(folders, "R"), pattern = "\\.R$", full.names = TRUE)) {
+    sys.source(file, envir = globalenv())
+  }
+  workflows <- do.call(c, lapply(folders, function(folder) {
+    suppressMessages(workr::MakeWorkflowList(
+      strPath = file.path(folder, "workflow", "2_metrics"), strPackage = NULL
+    ))
+  }))
+  # By priority, as workr runs them, and then by level: the site metrics first.
+  workflows <- workflows[order(
+    vapply(workflows, function(workflow) {
+      as.numeric(if (is.null(workflow$meta$Priority)) 0 else workflow$meta$Priority)
+    }, numeric(1)),
+    match(vapply(workflows, function(workflow) workflow$meta$GroupLevel, character(1)), builder_levels)
+  )]
   tables <- list()
   notes <- character(0)
   analyzed <- list()
   ran <- list()
+  lacking <- list()
   for (id in names(workflows)) {
     workflow <- workflows[[id]]
-    if (!all(names(workflow$spec) %in% names(mapped))) next
     name <- paste0(workflow$meta$Type, "_", workflow$meta$ID)
+    if (is.null(workflow$spec)) {
+      # One that names no table (the site risk score) is worked out from the
+      # metrics of its own level that ran before it.
+      from <- names(ran)[vapply(ran, function(one) {
+        identical(one$meta$GroupLevel, workflow$meta$GroupLevel)
+      }, logical(1))]
+      if (!length(from)) {
+        lacking[["metric of its level"]] <- c(lacking[["metric of its level"]], workflow$meta$ID)
+        next
+      }
+      data <- c(analyzed[from], list(lWorkflows = ran[from]))
+    } else {
+      from <- names(workflow$spec)
+      missing <- setdiff(from, names(mapped))
+      if (length(missing)) {
+        without <- paste(missing, collapse = " or ")
+        lacking[[without]] <- c(lacking[[without]], workflow$meta$ID)
+        next
+      }
+      data <- c(mapped, list(lWorkflows = workflows[id]))
+    }
     made <- tryCatch(
-      suppressWarnings(suppressMessages(workr::RunWorkflows(
-        list(workflow), c(mapped, list(lWorkflows = workflows[id]))
-      ))),
+      suppressWarnings(suppressMessages(workr::RunWorkflows(list(workflow), data))),
       error = function(e) e
     )
-    if (inherits(made, "error") || !is.list(made[[name]])) {
+    if (inherits(made, "error")) {
+      notes <- c(notes, paste0(name, " was not made: its workflow stopped (", conditionMessage(made), ")."))
+      next
+    }
+    if (!is.list(made[[name]])) {
       notes <- c(notes, paste0(name, " was not made: its workflow stopped."))
       next
     }
     analyzed[[name]] <- made[[name]]
-    ran[[id]] <- workflow
+    ran[[name]] <- workflow
     about <- paste0(
       workflow$meta$Metric, ": ", workflow$meta$Numerator, " over ", workflow$meta$Denominator,
       ", by ", tolower(workflow$meta$GroupLevel), "; ", workflow$meta$Model, "."
     )
-    from <- as.list(names(workflow$spec))
     for (part in c("Summary", "Input")) {
       table <- made[[name]][[paste0("Analysis_", part)]]
       if (!is.data.frame(table)) next
@@ -401,20 +444,27 @@ builder_pharmaverse <- list(
         layer = layer$id,
         description = if (part == "Summary") workflow$meta$Metric else paste0(workflow$meta$Metric, ": input"),
         about = if (part == "Summary") about else paste0("One row per participant: what ", workflow$meta$Metric, " was counted from."),
-        made = list(workflow = name, from = from),
+        made = list(workflow = name, from = as.list(from)),
         definition = .builder_definition(workflow)
       ))
     }
   }
+  if (length(lacking)) {
+    notes <- c(notes, paste0(
+      "gsm metrics not run, each for want of a table: ",
+      paste0(
+        vapply(lacking, paste, character(1), collapse = ", "), " (no ", names(lacking), ")",
+        collapse = "; "
+      ), "."
+    ))
+  }
   list(tables = tables, notes = notes, analyzed = analyzed, ran = ran)
 }
 
-# gsm.reporting's workflows over the metrics that ran.
-.builder_reporting <- function(layer, folder, helpers, mapped, metrics, snapshot_date) {
+# gsm.reporting's workflows over the metrics that ran, whatever their level:
+# `GroupLevel` tells their results apart.
+.builder_reporting <- function(layer, folder, mapped, metrics, snapshot_date) {
   if (!length(metrics$ran)) return(list(tables = list(), notes = character(0)))
-  # gsm.kri is not installed where gsm has no WebAssembly build of it: the one
-  # function of it the Results workflow calls is in this file, copied from it.
-  sys.source(helpers, envir = globalenv())
   workflows <- suppressMessages(workr::MakeWorkflowList(
     strPath = file.path(folder, "workflow", "3_reporting"), strPackage = NULL
   ))
@@ -487,6 +537,8 @@ builder_pharmaverse <- list(
 #' @param kri,reporting The folders that hold the copies of gsm.kri's metric
 #'   workflows and gsm.reporting's reporting workflows. Needed for the
 #'   analysis and the reporting layer.
+#' @param qtl The folder that holds the copies of gsm.qtl's study-level limits,
+#'   which run beside gsm.kri's metrics. `NULL` for none.
 #' @param efficacy The scores the study follows, as text: a list with `scores`,
 #'   each as gsm.datasim's study results take one (`name`, `visits`,
 #'   `baseline`, `sd`, `change`, `effects` by arm, `day`, `min`, `max`). They
@@ -524,6 +576,7 @@ builder_run <- function(
   workflows = NULL,
   kri = NULL,
   reporting = NULL,
+  qtl = NULL,
   protocol = NULL,
   efficacy = NULL,
   assumptions = NULL,
@@ -693,10 +746,11 @@ builder_run <- function(
       if (!(layer$id %in% wanted_layers)) next
       if (layer$id == "raw.rbqm") {
         # gsm's own mapping workflows for the domains made, the one that lists
-        # countries from them, and the vital signs one handed in.
+        # countries from them, the one that joins who was ineligible (from IE
+        # and PD), and the vital signs one handed in.
         found <- suppressMessages(workr::MakeWorkflowList(
           strPath = "workflow/1_mappings", strPackage = "gsm.mapping",
-          strNames = c(sub("^Raw_", "", made), "COUNTRY")
+          strNames = c(sub("^Raw_", "", made), "COUNTRY", "EXCLUSION")
         ))
         if (with_vitals) {
           found <- c(found, suppressMessages(workr::MakeWorkflowList(
@@ -729,7 +783,7 @@ builder_run <- function(
         if (is.null(kri) || is.null(workflows)) {
           stop("The analysis layer needs gsm.kri's workflows (kri) and study.builder's (workflows).", call. = FALSE)
         }
-        metrics <- .builder_metrics(layer, kri, data)
+        metrics <- .builder_metrics(layer, c(kri, qtl), data)
         # A workflow step may call a function kept beside the workflows.
         for (file in list.files(file.path(workflows, "analysis"), pattern = "\\.R$", full.names = TRUE)) {
           sys.source(file, envir = globalenv())
@@ -741,12 +795,10 @@ builder_run <- function(
           tables = c(metrics$tables, own$tables), notes = c(metrics$notes, own$notes), data = own$data
         )
       } else {
-        if (is.null(reporting) || is.null(kri)) {
-          stop("The reporting layer needs gsm.reporting's workflows (reporting) and gsm.kri's (kri).", call. = FALSE)
+        if (is.null(reporting)) {
+          stop("The reporting layer needs gsm.reporting's workflows (reporting).", call. = FALSE)
         }
-        built <- .builder_reporting(
-          layer, reporting, file.path(kri, "R", "util-Report.R"), data, metrics, dates[index]
-        )
+        built <- .builder_reporting(layer, reporting, data, metrics, dates[index])
         built$data <- list()
       }
       notes <- c(notes, built$notes)

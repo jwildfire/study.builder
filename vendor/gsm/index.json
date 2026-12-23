@@ -80,8 +80,24 @@
     ],
     "copied_r": [
       {
+        "file": "vendor/gsm.kri/R/CalculateRiskScore.R",
+        "sha256": "2ce2d6de9d83196bdc2edc0d541e9fce1082323fff76d963cef9626a8082448e"
+      },
+      {
+        "file": "vendor/gsm.kri/R/MakeWeights.R",
+        "sha256": "c7b65977388b56bc0c0c78ea29d3fbcf8b3989adf40da99821122440dbafdb81"
+      },
+      {
+        "file": "vendor/gsm.kri/R/util-FilterStackAnalysis.R",
+        "sha256": "0c20ae0f50ec9b85331aab9575d70e10cad9b08840132a0c5ca7412d25d06745"
+      },
+      {
         "file": "vendor/gsm.kri/R/util-Report.R",
         "sha256": "e361f682d3738e76c0f99f140306a0390b34bcd4a22b8f44b561f1b7c7331815"
+      },
+      {
+        "file": "vendor/gsm.qtl/R/Analyze_OneSideProp.R",
+        "sha256": "a6bc1219ed0447ffc88e17d43be48df18c694dcd7bb93f4f17eb2b0e60c3d30e"
       }
     ]
   },
@@ -3704,8 +3720,8 @@
         }
       ],
       "browser_r": {
-        "runs": "no",
-        "why": "It calls gsm.qtl::Analyze_OneSideProp. gsm.qtl is not built for browser R."
+        "runs": "with a copied file",
+        "why": "It calls gsm.qtl::Analyze_OneSideProp (vendor/gsm.qtl/R/Analyze_OneSideProp.R): the package is not built for browser R, and the copied file is evaluated in its place, the function named without its package."
       },
       "sha256": "1a2f736ef8f3b5d9fef844c05accf9c16b951f174048087080a42fce8c63713e",
       "bytes": 1756,
@@ -3770,8 +3786,8 @@
         }
       ],
       "browser_r": {
-        "runs": "no",
-        "why": "It calls gsm.qtl::Analyze_OneSideProp. gsm.qtl is not built for browser R."
+        "runs": "with a copied file",
+        "why": "It calls gsm.qtl::Analyze_OneSideProp (vendor/gsm.qtl/R/Analyze_OneSideProp.R): the package is not built for browser R, and the copied file is evaluated in its place, the function named without its package."
       },
       "sha256": "19beb23085f8e0cdc24922ab1c2b0be7b2c01fb2b0594cbead880442317d954e",
       "bytes": 1668,
@@ -3819,8 +3835,8 @@
         }
       ],
       "browser_r": {
-        "runs": "no",
-        "why": "It calls gsm.kri::FilterAnalysis, gsm.kri::StackAnalysis, gsm.kri::MakeWeights, gsm.kri::CalculateRiskScore. gsm.kri is not built for browser R."
+        "runs": "with a copied file",
+        "why": "It calls gsm.kri::FilterAnalysis (vendor/gsm.kri/R/util-FilterStackAnalysis.R), gsm.kri::StackAnalysis (vendor/gsm.kri/R/util-FilterStackAnalysis.R), gsm.kri::MakeWeights (vendor/gsm.kri/R/MakeWeights.R), gsm.kri::CalculateRiskScore (vendor/gsm.kri/R/CalculateRiskScore.R): the package is not built for browser R, and the copied file is evaluated in its place, the function named without its package."
       },
       "sha256": "c02c372383c63f1c7c94a71a2c126c6e5de8a289acb1475e190bb0a16f42efbc",
       "bytes": 986,

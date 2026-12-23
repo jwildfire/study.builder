@@ -35,15 +35,15 @@ study.builder is three things a reader uses, each with its parts. A page takes a
 
 ## Layers
 
-| Layer          | Id             | What it is                                                                                                                                                       | Built by                                                                        |
-| -------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Raw            | `raw`          | One table per domain, as a study database gives them                                                                                                             | A modified copy of gsm.datasim 2.1.0                                            |
-| Raw.RBQM       | `raw.rbqm`     | The mapped tables that differ from raw; a copy of a raw table is dropped and the metrics read raw                                                                | gsm.mapping's own workflows                                                     |
-| ADaM           | `adam`         | Analysis-ready tables for charts of participants: ADSL, ADAE, ADVS                                                                                               | study.builder's workflows, in `workflows/adam/`                                 |
-| SDTM           | `sdtm`         | Tabulation tables, a light form: DM, AE and LB. Made only when asked for                                                                                         | [sdtm.oak](https://pharmaverse.github.io/sdtm.oak/), through `workflows/sdtm/`  |
-| ADaM (admiral) | `adam.admiral` | Analysis tables off that SDTM: ADSL, ADAE, ADLB and ADLBHY (Hy's Law). Made only when asked for                                                                  | [admiral](https://pharmaverse.github.io/admiral/), through `workflows/admiral/` |
-| Analysis       | `analysis`     | Statistics worked out from a data layer: gsm's site metrics from Raw.RBQM (twelve, or the eight a study's domains allow), and an adverse event summary from ADaM | gsm.kri's workflows, and `workflows/analysis/`                                  |
-| Reporting      | `reporting`    | Results in the shape a chart reads: gsm's Results, Bounds, Groups and Metrics                                                                                    | gsm.reporting's workflows                                                       |
+| Layer          | Id             | What it is                                                                                                                                                                                                                          | Built by                                                                        |
+| -------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Raw            | `raw`          | One table per domain, as a study database gives them                                                                                                                                                                                | A modified copy of gsm.datasim 2.1.0                                            |
+| Raw.RBQM       | `raw.rbqm`     | The mapped tables that differ from raw; a copy of a raw table is dropped and the metrics read raw                                                                                                                                   | gsm.mapping's own workflows                                                     |
+| ADaM           | `adam`         | Analysis-ready tables for charts of participants: ADSL, ADAE, ADVS                                                                                                                                                                  | study.builder's workflows, in `workflows/adam/`                                 |
+| SDTM           | `sdtm`         | Tabulation tables, a light form: DM, AE and LB. Made only when asked for                                                                                                                                                            | [sdtm.oak](https://pharmaverse.github.io/sdtm.oak/), through `workflows/sdtm/`  |
+| ADaM (admiral) | `adam.admiral` | Analysis tables off that SDTM: ADSL, ADAE, ADLB and ADLBHY (Hy's Law). Made only when asked for                                                                                                                                     | [admiral](https://pharmaverse.github.io/admiral/), through `workflows/admiral/` |
+| Analysis       | `analysis`     | Statistics worked out from a data layer: gsm's metrics from Raw.RBQM, by site, by country, by participant and for the study, as many as a study's domains allow (18 by default, 34 at most); and an adverse event summary from ADaM | gsm.kri's and gsm.qtl's workflows, and `workflows/analysis/`                    |
+| Reporting      | `reporting`    | Results in the shape a chart reads: gsm's Results, Bounds, Groups and Metrics, over every metric that ran; `GroupLevel` says whose result a row is                                                                                  | gsm.reporting's workflows                                                       |
 
 A layer made from another brings it: reporting brings analysis, and analysis brings Raw.RBQM and ADaM. ADaM (admiral) brings SDTM.
 
@@ -57,7 +57,18 @@ A layer made from another brings it: reporting brings analysis, and analysis bri
   - Three domains only. The simulator has no exposure, disposition or death data, so the variables admiral derives from those are not made. There is no define.xml, no transport file and no supplemental qualifier.
   - The code is checked against pharmaverse's own example data: see [the pharmaverse check](https://jwildfire.github.io/study.builder/pharmaverse.html), which lists every variable that differs and why.
   - The ready-made studies do not have these layers yet.
-- Analysis and Reporting belong to no one domain. The analysis layer already reads two data layers: gsm's site metrics read Raw.RBQM, and the adverse event summary reads ADaM.
+- Analysis and Reporting belong to no one domain. The analysis layer already reads two data layers: gsm's metrics read Raw.RBQM, and the adverse event summary reads ADaM.
+- gsm's metrics, by level. A metric runs when the tables it reads are there; one that does not run is named in the study's notes, with the table it lacks.
+  - Site: `kri0001` to `kri0015`, and the site risk score `srs0001`, worked out from the flags of the others. The score has no flag of its own.
+  - Country: `cou0001` to `cou0015`, the same fifteen metrics.
+  - Participant (gsm's `Subject`): `pat0015`, death within 90 days.
+  - Study: `qtl0001` (ineligibility) and `qtl0002` (leaving the study), gsm.qtl's two quality tolerance limits.
+  - `kri0013` needs PK, `kri0014` and `qtl0001` need eligibility and protocol deviations, `kri0015` and `pat0015` need deaths. None of those but deviations is on by default.
+  - A reader of Results or Metrics that wants sites alone filters on `GroupLevel`: `Site`. The study view's Operations section shows the first twelve site metrics.
+  - A study with eligibility and protocol deviations has the Raw.RBQM table `Mapped_EXCLUSION`, which `kri0014`, `cou0014` and `qtl0001` read.
+  - Metrics has a row for every metric that ran, and up to five columns the new metrics bring, before `MetricID`: `ScoreCol`, `WindowDays`, `Priority`, `nPropRate` and `nNumDeviations`.
+  - A country's normal-approximation score can be no larger than the square root of the number of countries. With three countries or fewer it never reaches 2, so no country gets an upper flag on those metrics.
+  - The site risk score covers the site metrics that ran in that study and carry weights. It is empty when none carry weights.
 
 ## Metadata
 
@@ -310,5 +321,5 @@ The unit tests use a stand-in for R. `npm run test:r` builds studies with real R
 
 Apache-2.0 for study.builder's own code.
 
-- **Gilead's packages.** gsm.datasim, gsm.mapping, gsm.kri, gsm.core, gsm.reporting and workr are Gilead Sciences' work under the Apache License 2.0. Each copy in `vendor/` carries a record of where it came from and, for the R source, the licence's text. The gsm.datasim copy is modified, as said at the top; its changed files carry a notice.
+- **Gilead's packages.** gsm.datasim, gsm.mapping, gsm.kri, gsm.qtl, gsm.core, gsm.reporting and workr are Gilead Sciences' work under the Apache License 2.0. Each copy in `vendor/` carries a record of where it came from and, for the R source, the licence's text. The gsm.datasim copy is modified, as said at the top; its changed files carry a notice.
 - **CDISC's example protocols.** Content based on [DDF-RA (GitHub)](https://github.com/cdisc-org/DDF-RA), used under the [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) licence. `vendor/cdisc-ddf-ra/` holds CDISC's five files unchanged, at commit `aa303cb`. The files in `protocols/` are changed from them: read by study.builder's reader and cut down to what a simulated study follows. Each carries this attribution in its `source`, and so do `protocols/index.json` and the studies feed. Two of the five name a sponsor's study (Alexion, Eli Lilly); neither CDISC nor either sponsor endorses what is made from them here. A page that copies a protocol should show the attribution with it.

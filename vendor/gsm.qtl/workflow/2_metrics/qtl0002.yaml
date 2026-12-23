@@ -1,0 +1,72 @@
+# NOTICE OF CHANGE. This file is changed from gsm.qtl v1.4.0
+# (Gilead Sciences, Apache-2.0), inst/workflow/2_metrics/qtl0002.yaml.
+# Changed for study.builder, 2026: one step names Analyze_OneSideProp without
+# `gsm.qtl::`, since gsm.qtl is not installed in browser R.
+# These five lines are the only other change.
+meta:
+  Type: Analysis
+  ID: qtl0002
+  GroupLevel: Study
+  Abbreviation: SDSC
+  Metric: Study Discontinuation Rate
+  Numerator: Subjects Discontinued - Study
+  Denominator: Enrolled Subjects
+  Model: Normal Approximation
+  Score: Adjusted Z-Score
+  AnalysisType: binary
+  nPropRate: 0.07 # insert historical data
+  nNumDeviations: 3
+  Active: true
+  GenerateRiskSignal: true
+spec:
+  Mapped_SUBJ:
+    subjid:
+      type: character
+    studyid:
+      type: character
+    invid:
+      type: character
+  Mapped_STUDCOMP:
+    studyid:
+      type: character
+    subjid:
+      type: character
+    compyn:
+      type: character
+    compreas:
+      type: character
+steps:
+# study specific, can grab the default in gsm.qtl too
+  - output: Mapped_DROPOUT
+    name: workr::RunQuery
+    params:
+      df: Mapped_STUDCOMP
+      strQuery: "SELECT * FROM df WHERE compyn = 'N'"
+  - output: Analysis_Input
+    name: gsm.core::Input_Rate
+    params:
+      dfSubjects: Mapped_SUBJ
+      dfNumerator: Mapped_DROPOUT
+      dfDenominator: Mapped_SUBJ
+      strSubjectCol: subjid
+      strGroupCol: studyid
+      strGroupLevel: GroupLevel
+      strNumeratorMethod: Count
+      strDenominatorMethod: Count
+  - output: Analysis_Transformed
+    name: gsm.core::Transform_Rate
+    params:
+      dfInput: Analysis_Input
+  - output: Analysis_Summary
+    name: Analyze_OneSideProp
+    params:
+      dfTransformed: Analysis_Transformed
+      nPropRate: nPropRate
+      nNumDeviations: nNumDeviations
+  - output: lAnalysis
+    name: list
+    params:
+      ID: ID
+      Analysis_Input: Analysis_Input
+      Analysis_Transformed: Analysis_Transformed
+      Analysis_Summary: Analysis_Summary

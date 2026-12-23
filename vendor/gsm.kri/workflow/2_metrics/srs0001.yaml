@@ -1,0 +1,49 @@
+# NOTICE OF CHANGE. This file is changed from gsm.kri v1.7.0
+# (Gilead Sciences, Apache-2.0), inst/workflow/2_metrics/srs0001.yaml.
+# Changed for study.builder, 2026: four steps name their function without
+# `gsm.kri::`, since gsm.kri is not installed in browser R.
+# These five lines are the only other change.
+meta:
+  Active: true
+  Type: Analysis
+  ID: srs0001
+  GroupLevel: Site
+  Abbreviation: SRS
+  Metric: Site Risk Score
+  Numerator: Weight
+  Denominator: Maximum Weights
+  Model: Identity
+  Score: Normalized Risk Score
+  AnalysisType: identity
+  Priority: 4
+  GenerateRiskSignal: true
+steps:
+  - output: lAnalysis_filtered
+    name: FilterAnalysis
+    params:
+      lAnalysis: lData
+      strFilterIDPattern: kri
+  - output: dfResults
+    name: StackAnalysis
+    params:
+      lAnalysis: lAnalysis_filtered
+      strName: "Analysis_Summary"
+  - output: dfMetrics
+    name: gsm.reporting::MakeMetric
+    params:
+      lWorkflows: lWorkflows
+  - output: dfWeights
+    name: MakeWeights
+    params:
+      dfMetrics: dfMetrics
+  - output: Analysis_Summary
+    name: CalculateRiskScore
+    params:
+      dfResults: dfResults
+      dfWeights: dfWeights
+  - output: lAnalysis
+    name: list
+    params:
+      ID: ID
+      Analysis_Summary: Analysis_Summary
+

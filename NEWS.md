@@ -1,3 +1,22 @@
+# study.builder, unreleased
+
+gsm's metrics by country, by participant and for the study, and the site risk score, beside the twelve site metrics. Every table a study had before is as it was; the reporting tables gain rows, and the hosted studies are not rebuilt yet.
+
+## What's new
+
+- **Every metric gsm.kri and gsm.qtl have.** By id and kind: site metrics `kri0001` to `kri0015`, with `kri0013` to `kri0015` new; the site risk score `srs0001`; country metrics `cou0001` to `cou0015`; the participant metric `pat0015`; and the study-level limits `qtl0001` and `qtl0002`. Their workflows are copied from gsm.kri 1.7.0 and gsm.qtl 1.4.0, each folder with its record of where it came from.
+- **What was there stays as it was.** Every table a study had keeps its rows and their order. Results and Bounds gain rows after the old ones. Metrics gains rows after the old ones, and up to five columns that new metrics bring: `ScoreCol`, `WindowDays`, `Priority`, `nPropRate` and `nNumDeviations`. A new column comes before the last one, `MetricID`, and one a study already has (`Priority`, most often) stays where it was.
+- **A new mapped table.** A study with eligibility (IE) and protocol deviations (PD) gains the raw.rbqm table `Mapped_EXCLUSION`, which `kri0014`, `cou0014` and `qtl0001` read.
+- **A metric that cannot run says why.** One whose tables a study lacks is named in the study's notes, with the table it lacks.
+- **The RBQM view is unchanged.** It shows the same twelve site metrics, `kri0001` to `kri0012`.
+- **Country scores with few countries.** A country's score from a normal approximation can be no larger than the square root of the number of countries, so with three countries or fewer it never reaches 2: no country gets an upper flag on those metrics. The low flag at -1 on `cou0001` and `cou0002` can still be reached, and `cou0013` to `cou0015`, which flag on the value itself, are unaffected.
+- **The site risk score.** It weighs each site's flags on the site metrics that ran in that study and carry weights, as a share of the most they could weigh, and is empty when none carry weights. It has no flag of its own.
+- **Not rebuilt yet.** The hosted ready-made studies and the protocols' studies were built before these metrics. `npm run test:r` accepts a hosted study whose tables are as they were with only these additions; that allowance goes once they are rebuilt.
+
+## Tests
+
+- New unit tests for the check `npm run test:r` makes of a hosted study: kept rows pass; a changed value in Metrics, a column or a table no new metric makes, a missing table and a change in an earlier snapshot each fail; and a study whose key matches passes outright.
+
 # study.builder v0.10.0
 
 Fixes to the phone layout and to two page faults, a picture for shared links, and a clearer failure for a page's own part of the Overview. The data, the R code and the saved studies are unchanged from v0.9.1.

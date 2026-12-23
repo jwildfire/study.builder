@@ -248,6 +248,7 @@ describe('a study with no page', () => {
           therapeutic_area: 'Oncology',
           domains: ['AE'],
           kri: '/study.builder/vendor/gsm.kri',
+          qtl: '/study.builder/vendor/gsm.qtl',
           reporting: '/study.builder/vendor/gsm.reporting',
           layers: ['raw', 'raw.rbqm', 'adam', 'analysis', 'reporting']
         }

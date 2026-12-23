@@ -40,7 +40,7 @@ const pinned = (name) => MANIFEST.find((line) => line.package === name);
 
 // The folders that hold copies of the manifest's own versions: each has a
 // record (SOURCE.json) naming the commit it was copied from.
-const COPIES = ['gsm.kri', 'gsm.reporting'];
+const COPIES = ['gsm.kri', 'gsm.reporting', 'gsm.qtl'];
 const isWorkflow = (file) => /^workflow\/.+\.ya?ml$/.test(file);
 
 describe('the gsm manifest', () => {
@@ -142,6 +142,38 @@ describe('copies of gsm workflows elsewhere under vendor/', () => {
     expect(filesUnder(at('vendor', name)).filter(isWorkflow).sort()).toEqual(
       recorded.map((entry) => entry.file).sort()
     );
+  });
+
+  it.each(COPIES)('%s: a changed workflow is its source but for the changes recorded', (name) => {
+    const R = filesUnder(at('vendor', name, 'R')).map((file) =>
+      readFileSync(at('vendor', name, 'R', file), 'utf8')
+    );
+    for (const entry of json('vendor', name, 'SOURCE.json').files.filter((one) => one.patches)) {
+      // The notice is the five lines at the top; each other change is one line.
+      const lines = readFileSync(at('vendor', name, entry.file), 'utf8').split('\n');
+      expect(lines[0], entry.file).toMatch(/^# NOTICE OF CHANGE\./);
+      let text = lines.slice(5).join('\n');
+      for (const { original, replacement } of entry.patches.filter((patch) => patch.original)) {
+        expect(text.split(`${replacement}\n`), `${entry.file}: ${replacement}`).toHaveLength(2);
+        text = text.replace(`${replacement}\n`, `${original}\n`);
+        // What it now names bare is defined in a file copied from its package.
+        const [, from, called] = original.match(/name: (gsm\.\w+)::(\w+)$/);
+        const files =
+          from === name
+            ? R
+            : filesUnder(at('vendor', from, 'R')).map((file) =>
+                readFileSync(at('vendor', from, 'R', file), 'utf8')
+              );
+        expect(
+          files.filter((file) => new RegExp(`^${called} <- function`, 'm').test(file)),
+          called
+        ).toHaveLength(1);
+      }
+      expect([entry.file, createHash('sha256').update(text).digest('hex')]).toEqual([
+        entry.file,
+        entry.source_sha256
+      ]);
+    }
   });
 
   it('any other copy of a gsm workflow is listed in the index, with its reason', () => {

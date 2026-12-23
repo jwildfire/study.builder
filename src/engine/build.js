@@ -59,6 +59,7 @@ const VITALS = `${ROOT}/${VITALS_FILE}`;
 const WORKFLOWS = `${ROOT}/workflows`;
 const KRI = `${ROOT}/vendor/gsm.kri`;
 const REPORTING = `${ROOT}/vendor/gsm.reporting`;
+const QTL = `${ROOT}/vendor/gsm.qtl`;
 
 /** An error whose message is a sentence a page can show, with every problem found. */
 export class StudyBuilderError extends Error {
@@ -154,7 +155,7 @@ export function createBuilder({
           ...(read.args.layers.some((id) => ['adam', 'sdtm', 'adam.admiral'].includes(id))
             ? { workflows: WORKFLOWS }
             : {}),
-          ...(read.args.layers.includes('analysis') ? { kri: KRI } : {}),
+          ...(read.args.layers.includes('analysis') ? { kri: KRI, qtl: QTL } : {}),
           ...(read.args.layers.includes('reporting') ? { reporting: REPORTING } : {}),
           ...read.args,
           // Raw is always named: an empty list does not cross to R.

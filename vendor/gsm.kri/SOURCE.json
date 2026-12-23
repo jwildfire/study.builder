@@ -81,10 +81,177 @@
       "bytes": 2263
     },
     {
+      "file": "workflow/2_metrics/kri0013.yaml",
+      "source": "inst/workflow/2_metrics/kri0013.yaml",
+      "sha256": "8700b830b0594dea9b3c46721f16022a9fe79d5dca884f2bf9fd740b583b81d0",
+      "bytes": 2078
+    },
+    {
+      "file": "workflow/2_metrics/kri0014.yaml",
+      "source": "inst/workflow/2_metrics/kri0014.yaml",
+      "sha256": "b62a99ab995af285fdd6e15193c17cc0da5e8cf97b9c78ade0d52c1db7fea0f7",
+      "bytes": 2752
+    },
+    {
+      "file": "workflow/2_metrics/kri0015.yaml",
+      "source": "inst/workflow/2_metrics/kri0015.yaml",
+      "sha256": "e374fe1b952338002b5fc07339edd9af140697fa87867d25046183d571a14369",
+      "bytes": 2397
+    },
+    {
+      "file": "workflow/2_metrics/cou0001.yaml",
+      "source": "inst/workflow/2_metrics/cou0001.yaml",
+      "sha256": "86b439dc7f627224ad5ef556de75eae07c286f555ba7c468c51371b4a5476ad8",
+      "bytes": 1845
+    },
+    {
+      "file": "workflow/2_metrics/cou0002.yaml",
+      "source": "inst/workflow/2_metrics/cou0002.yaml",
+      "sha256": "2b3a0c18b8c0a480cbdc3ecccd50f098d96461e422155dccf84975d61954d924",
+      "bytes": 2026
+    },
+    {
+      "file": "workflow/2_metrics/cou0003.yaml",
+      "source": "inst/workflow/2_metrics/cou0003.yaml",
+      "sha256": "915c92cdf8e8560eb497730a918e7e7de7dbc3ff7624d3cfa5ddf6b66e9e9a3e",
+      "bytes": 2086
+    },
+    {
+      "file": "workflow/2_metrics/cou0004.yaml",
+      "source": "inst/workflow/2_metrics/cou0004.yaml",
+      "sha256": "535d8f950b6de46efb2454f2104332a553dfddc736b05541f9450d85a7810c23",
+      "bytes": 2074
+    },
+    {
+      "file": "workflow/2_metrics/cou0005.yaml",
+      "source": "inst/workflow/2_metrics/cou0005.yaml",
+      "sha256": "5aea9a38b4fddb701fdcbbbd0e9d51f4b3c80a3cc17587d3d7b41de22efd641e",
+      "bytes": 2272
+    },
+    {
+      "file": "workflow/2_metrics/cou0006.yaml",
+      "source": "inst/workflow/2_metrics/cou0006.yaml",
+      "sha256": "d8e7e708bb08e34dfefd17823ae759275ed34c2439f7279df42255215f5d4591",
+      "bytes": 2108
+    },
+    {
+      "file": "workflow/2_metrics/cou0007.yaml",
+      "source": "inst/workflow/2_metrics/cou0007.yaml",
+      "sha256": "12b799c68d38486240b877c86a89199aacfcf7163141066b7c31ddc8b16dcc50",
+      "bytes": 2173
+    },
+    {
+      "file": "workflow/2_metrics/cou0008.yaml",
+      "source": "inst/workflow/2_metrics/cou0008.yaml",
+      "sha256": "e96bb301bb46208ced39feb2cbeacf61c303ad6fea4231fc628fa9e8678506a8",
+      "bytes": 2149
+    },
+    {
+      "file": "workflow/2_metrics/cou0009.yaml",
+      "source": "inst/workflow/2_metrics/cou0009.yaml",
+      "sha256": "3bd8319ed9c4bd9dc08ad354aee3eb36d5c2ee21e6f493f24f7debf38f8dda3d",
+      "bytes": 2363
+    },
+    {
+      "file": "workflow/2_metrics/cou0010.yaml",
+      "source": "inst/workflow/2_metrics/cou0010.yaml",
+      "sha256": "8ecc43e06a6cea261e1f40692c46aa17583345209a6802533e80a92a3724fde2",
+      "bytes": 2110
+    },
+    {
+      "file": "workflow/2_metrics/cou0011.yaml",
+      "source": "inst/workflow/2_metrics/cou0011.yaml",
+      "sha256": "10eb8e487b94f99ffef2133a869d8d2ab214d137696cbc81b9c4f296ac5eb378",
+      "bytes": 2100
+    },
+    {
+      "file": "workflow/2_metrics/cou0012.yaml",
+      "source": "inst/workflow/2_metrics/cou0012.yaml",
+      "sha256": "27eb86f021fdd692bbf10193280478e653de04902a2afe3d5670185245d093a7",
+      "bytes": 1929
+    },
+    {
+      "file": "workflow/2_metrics/cou0013.yaml",
+      "source": "inst/workflow/2_metrics/cou0013.yaml",
+      "sha256": "6b7aa40649adb358e64466abe251fa0176df2d54c3a997753ec03a6d03e39789",
+      "bytes": 2084
+    },
+    {
+      "file": "workflow/2_metrics/cou0014.yaml",
+      "source": "inst/workflow/2_metrics/cou0014.yaml",
+      "sha256": "6786918d6375576d7475b5bfe2c7178ea0f9e8059759f987bc255f5a668a1677",
+      "bytes": 2576
+    },
+    {
+      "file": "workflow/2_metrics/cou0015.yaml",
+      "source": "inst/workflow/2_metrics/cou0015.yaml",
+      "sha256": "3c2249f1a74b286072a42090c405253600435d5fd95a482bb0f6a75ed8b80567",
+      "bytes": 2232
+    },
+    {
+      "file": "workflow/2_metrics/pat0015.yaml",
+      "source": "inst/workflow/2_metrics/pat0015.yaml",
+      "sha256": "e250674f2bea3e316a87b73a9a68404fafb1438b8d92f22b3c46d010d9aa848b",
+      "bytes": 2353
+    },
+    {
+      "file": "workflow/2_metrics/srs0001.yaml",
+      "source": "inst/workflow/2_metrics/srs0001.yaml",
+      "sha256": "44679766be3f684a17ba3bf5747cf5bb1fa5182808b7074d5ac2c6ee60364f3a",
+      "bytes": 1261,
+      "source_sha256": "c51a9709a23197c2a2a9a32a73d3faa318e0676bcf8cfa875f57ce53a45ea44c",
+      "source_bytes": 985,
+      "patches": [
+        {
+          "original": "    name: gsm.kri::FilterAnalysis",
+          "replacement": "    name: FilterAnalysis",
+          "reason": "gsm.kri is not installed in browser R, so the function cannot be named by its package. r/builder.R evaluates R/util-FilterStackAnalysis.R, copied from gsm.kri’s v1.7.0 tag, which defines FilterAnalysis, and the bare name resolves to it."
+        },
+        {
+          "original": "    name: gsm.kri::StackAnalysis",
+          "replacement": "    name: StackAnalysis",
+          "reason": "gsm.kri is not installed in browser R, so the function cannot be named by its package. r/builder.R evaluates R/util-FilterStackAnalysis.R, copied from gsm.kri’s v1.7.0 tag, which defines StackAnalysis, and the bare name resolves to it."
+        },
+        {
+          "original": "    name: gsm.kri::MakeWeights",
+          "replacement": "    name: MakeWeights",
+          "reason": "gsm.kri is not installed in browser R, so the function cannot be named by its package. r/builder.R evaluates R/MakeWeights.R, copied from gsm.kri’s v1.7.0 tag, which defines MakeWeights, and the bare name resolves to it."
+        },
+        {
+          "original": "    name: gsm.kri::CalculateRiskScore",
+          "replacement": "    name: CalculateRiskScore",
+          "reason": "gsm.kri is not installed in browser R, so the function cannot be named by its package. r/builder.R evaluates R/CalculateRiskScore.R, copied from gsm.kri’s v1.7.0 tag, which defines CalculateRiskScore, and the bare name resolves to it."
+        },
+        {
+          "original": "",
+          "replacement": "# NOTICE OF CHANGE … (five comment lines at the top of the file)",
+          "reason": "Apache-2.0 section 4(b): a changed file carries a notice that it was changed."
+        }
+      ]
+    },
+    {
       "file": "R/util-Report.R",
       "source": "R/util-Report.R",
       "sha256": "e361f682d3738e76c0f99f140306a0390b34bcd4a22b8f44b561f1b7c7331815",
       "bytes": 4769
+    },
+    {
+      "file": "R/util-FilterStackAnalysis.R",
+      "source": "R/util-FilterStackAnalysis.R",
+      "sha256": "0c20ae0f50ec9b85331aab9575d70e10cad9b08840132a0c5ca7412d25d06745",
+      "bytes": 2326
+    },
+    {
+      "file": "R/MakeWeights.R",
+      "source": "R/MakeWeights.R",
+      "sha256": "c7b65977388b56bc0c0c78ea29d3fbcf8b3989adf40da99821122440dbafdb81",
+      "bytes": 4571
+    },
+    {
+      "file": "R/CalculateRiskScore.R",
+      "source": "R/CalculateRiskScore.R",
+      "sha256": "2ce2d6de9d83196bdc2edc0d541e9fce1082323fff76d963cef9626a8082448e",
+      "bytes": 5819
     }
   ]
 }

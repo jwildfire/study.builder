@@ -205,6 +205,35 @@ describe('the Operations and Reporting views', () => {
     expect(siteResults(studyOf({}))).toBeNull();
   });
 
+  it('draws the same with every level gsm has in Results: a country, a participant, the study, the risk score', () => {
+    // As builder.R writes them: the twelve site metrics first, then the rest.
+    const metrics = [
+      ['kri0014', 'IE', 'Ineligibility', 'A', 'B', 'Analysis_kri0014'],
+      ['cou0001', 'AE', 'Adverse Event Rate', 'A', 'B', 'Analysis_cou0001'],
+      ['pat0015', 'DTH90', 'Premature Death (Subject)', 'A', 'B', 'Analysis_pat0015'],
+      ['qtl0002', 'SDSC', 'Study Discontinuation Rate', 'A', 'B', 'Analysis_qtl0002'],
+      ['srs0001', 'SRS', 'Site Risk Score', 'A', 'B', 'Analysis_srs0001']
+    ];
+    const results = [
+      ['SITE1', 'Site', 4, 9, 0.44, 4, 2, 'Analysis_kri0014'],
+      ['US', 'Country', 78, 1662, 0.05, 2.1, 2, 'Analysis_cou0001'],
+      ['S1', 'Subject', 1, 1, 1, 1, 2, 'Analysis_pat0015'],
+      ['BUILT-001', 'Study', 9, 81, 0.11, 1.4, 1, 'Analysis_qtl0002'],
+      ['SITE1', 'Site', 32, 160, 20, 20, '', 'Analysis_srs0001']
+    ];
+    const lines = (rows) => rows.map((row) => row.map((value) => `"${value}"`).join(',') + '\n');
+    const with_all = studyOf({
+      'reporting:Metrics': [STUDY.table('reporting', 'Metrics').text, ...lines(metrics)].join(''),
+      'reporting:Results': [STUDY.table('reporting', 'Results').text, ...lines(results)].join('')
+    });
+    const drawn = [STUDY, with_all].map((study) => {
+      const box = boxed();
+      rbqm(dom(), study, box);
+      return box.innerHTML;
+    });
+    expect(drawn[1]).toBe(drawn[0]);
+  });
+
   it('draws sites by metrics, a cell a flag, and opens the Results table when asked', () => {
     const box = boxed();
     const opened = [];
