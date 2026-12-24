@@ -1,5 +1,7 @@
 # ADaM vital signs table, from the raw vital signs table and ADSL. One row per
-# participant, visit and vital sign that was taken.
+# participant, visit and vital sign that was taken. The reference ranges are
+# generic adult values at rest, written for this simulator: one range for
+# everybody, from no cited source, and not for clinical use.
 meta:
   Type: ADaM
   ID: ADVS
@@ -90,7 +92,7 @@ steps:
     name: workr::RunQuery
     params:
       df: Temp_VSDated
-      strQuery: "SELECT subjid AS USUBJID, ARM, SITEID, SEX, RACE, visit AS VISIT, VISITNUM, CASE vital WHEN 'weight' THEN 'Weight' WHEN 'height' THEN 'Height' WHEN 'bsa' THEN 'Body surface area' WHEN 'sysbp' THEN 'Systolic blood pressure' WHEN 'diabp' THEN 'Diastolic blood pressure' WHEN 'pulse' THEN 'Pulse' WHEN 'temp' THEN 'Temperature' ELSE 'Respiratory rate' END AS TEST, CASE vital WHEN 'weight' THEN 'kg' WHEN 'height' THEN 'cm' WHEN 'bsa' THEN 'm2' WHEN 'sysbp' THEN 'mmHg' WHEN 'diabp' THEN 'mmHg' WHEN 'pulse' THEN 'beats/min' WHEN 'temp' THEN 'C' ELSE 'breaths/min' END AS STRESU, STRESN, CAST(NULL AS DOUBLE) AS STNRLO, CAST(NULL AS DOUBLE) AS STNRHI, CAST(CASE WHEN vs_dt >= TRTSDT THEN date_diff('day', TRTSDT, CAST(vs_dt AS DATE)) + 1 ELSE date_diff('day', TRTSDT, CAST(vs_dt AS DATE)) END AS INTEGER) AS DY FROM (UNPIVOT (SELECT subjid, ARM, SITEID, SEX, RACE, visit, VISITNUM, COALESCE(visit_dt, CAST(vs_dt AS DATE)) AS vs_dt, TRTSDT, CAST(weight AS DOUBLE) AS weight, CAST(height AS DOUBLE) AS height, CAST(bsa AS DOUBLE) AS bsa, CAST(sysbp AS DOUBLE) AS sysbp, CAST(diabp AS DOUBLE) AS diabp, CAST(pulse AS DOUBLE) AS pulse, CAST(temp AS DOUBLE) AS temp, CAST(resp AS DOUBLE) AS resp FROM df) ON weight, height, bsa, sysbp, diabp, pulse, temp, resp INTO NAME vital VALUE STRESN) ORDER BY TEST, USUBJID, VISITNUM"
+      strQuery: "SELECT subjid AS USUBJID, ARM, SITEID, SEX, RACE, visit AS VISIT, VISITNUM, CASE vital WHEN 'weight' THEN 'Weight' WHEN 'height' THEN 'Height' WHEN 'bsa' THEN 'Body surface area' WHEN 'sysbp' THEN 'Systolic blood pressure' WHEN 'diabp' THEN 'Diastolic blood pressure' WHEN 'pulse' THEN 'Pulse' WHEN 'temp' THEN 'Temperature' ELSE 'Respiratory rate' END AS TEST, CASE vital WHEN 'weight' THEN 'kg' WHEN 'height' THEN 'cm' WHEN 'bsa' THEN 'm2' WHEN 'sysbp' THEN 'mmHg' WHEN 'diabp' THEN 'mmHg' WHEN 'pulse' THEN 'beats/min' WHEN 'temp' THEN 'C' ELSE 'breaths/min' END AS STRESU, STRESN, CAST(CASE vital WHEN 'sysbp' THEN 90 WHEN 'diabp' THEN 60 WHEN 'pulse' THEN 60 WHEN 'temp' THEN 36.1 WHEN 'resp' THEN 12 END AS DOUBLE) AS STNRLO, CAST(CASE vital WHEN 'sysbp' THEN 140 WHEN 'diabp' THEN 90 WHEN 'pulse' THEN 100 WHEN 'temp' THEN 37.2 WHEN 'resp' THEN 20 END AS DOUBLE) AS STNRHI, CAST(CASE WHEN vs_dt >= TRTSDT THEN date_diff('day', TRTSDT, CAST(vs_dt AS DATE)) + 1 ELSE date_diff('day', TRTSDT, CAST(vs_dt AS DATE)) END AS INTEGER) AS DY FROM (UNPIVOT (SELECT subjid, ARM, SITEID, SEX, RACE, visit, VISITNUM, COALESCE(visit_dt, CAST(vs_dt AS DATE)) AS vs_dt, TRTSDT, CAST(weight AS DOUBLE) AS weight, CAST(height AS DOUBLE) AS height, CAST(bsa AS DOUBLE) AS bsa, CAST(sysbp AS DOUBLE) AS sysbp, CAST(diabp AS DOUBLE) AS diabp, CAST(pulse AS DOUBLE) AS pulse, CAST(temp AS DOUBLE) AS temp, CAST(resp AS DOUBLE) AS resp FROM df) ON weight, height, bsa, sysbp, diabp, pulse, temp, resp INTO NAME vital VALUE STRESN) ORDER BY TEST, USUBJID, VISITNUM"
 columns:
   USUBJID:
     label: Unique Subject Identifier
@@ -135,11 +137,11 @@ columns:
   STNRLO:
     label: Reference Range Lower Limit
     from: ''
-    how: 'Empty: a vital sign has no normal range here. The column is kept so vital signs and labs stack'
+    how: 'Set by test: systolic blood pressure 90 mmHg, diastolic blood pressure 60 mmHg, pulse 60 beats/min, temperature 36.1 C, respiratory rate 12 breaths/min. Generic values for an adult at rest, written for this simulation: one range for everybody, not from a cited source, and not for clinical use. Empty for weight, height and body surface area, which have no range'
   STNRHI:
     label: Reference Range Upper Limit
     from: ''
-    how: 'Empty: a vital sign has no normal range here. The column is kept so vital signs and labs stack'
+    how: 'Set by test: systolic blood pressure 140 mmHg, diastolic blood pressure 90 mmHg, pulse 100 beats/min, temperature 37.2 C, respiratory rate 20 breaths/min. Generic values for an adult at rest, written for this simulation: one range for everybody, not from a cited source, and not for clinical use. Empty for weight, height and body surface area, which have no range'
   DY:
     label: Study Day
     from: Raw_VISIT.visit_dt, ADSL.TRTSDT
