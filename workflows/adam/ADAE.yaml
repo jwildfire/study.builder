@@ -1,5 +1,7 @@
 # ADaM adverse events table, from the raw adverse events table and ADSL. One
-# row per event.
+# row per event, whenever it started. The raw participants table is read for the
+# first dose alone: ADSL's TRTSDT holds the enrollment date for a participant
+# who was never dosed, so it cannot say what is treatment emergent.
 meta:
   Type: ADaM
   ID: ADAE
@@ -24,6 +26,11 @@ spec:
       type: Date
     aeen_dt:
       type: Date
+  Raw_SUBJ:
+    subjid:
+      type: character
+    firstdosedate:
+      type: Date
   ADaM_ADSL:
     USUBJID:
       type: character
@@ -37,17 +44,28 @@ steps:
     params:
       df: ADaM_ADSL
       strQuery: 'SELECT USUBJID AS subjid, ARM, TRTSDT FROM df'
-  - output: Temp_AE
+  - output: Temp_FirstDose
+    name: workr::RunQuery
+    params:
+      df: Raw_SUBJ
+      strQuery: 'SELECT subjid, CAST(firstdosedate AS DATE) AS first_dose FROM df'
+  - output: Temp_AEDayOne
     name: dplyr::inner_join
     params:
       x: Raw_AE
       'y': Temp_DayOne
       by: subjid
+  - output: Temp_AE
+    name: dplyr::left_join
+    params:
+      x: Temp_AEDayOne
+      'y': Temp_FirstDose
+      by: subjid
   - output: ADaM_ADAE
     name: workr::RunQuery
     params:
       df: Temp_AE
-      strQuery: "SELECT subjid AS USUBJID, ARM, CAST(ROW_NUMBER() OVER (PARTITION BY subjid ORDER BY aest_dt) AS INTEGER) AS AESEQ, mdrsoc_nsv AS AEBODSYS, mdrpt_nsv AS AEDECOD, mdrpt_nsv AS AETERM, CASE WHEN aetoxgr IS NULL THEN NULL WHEN aetoxgr <= 1 THEN 'MILD' WHEN aetoxgr = 2 THEN 'MODERATE' ELSE 'SEVERE' END AS AESEV, aeser AS AESER, CAST(CASE WHEN aest_dt >= TRTSDT THEN date_diff('day', TRTSDT, CAST(aest_dt AS DATE)) + 1 ELSE date_diff('day', TRTSDT, CAST(aest_dt AS DATE)) END AS INTEGER) AS ASTDY, CAST(CASE WHEN aeen_dt >= TRTSDT THEN date_diff('day', TRTSDT, CAST(aeen_dt AS DATE)) + 1 ELSE date_diff('day', TRTSDT, CAST(aeen_dt AS DATE)) END AS INTEGER) AS AENDY FROM df ORDER BY subjid, aest_dt"
+      strQuery: "SELECT subjid AS USUBJID, ARM, CAST(ROW_NUMBER() OVER (PARTITION BY subjid ORDER BY aest_dt) AS INTEGER) AS AESEQ, mdrsoc_nsv AS AEBODSYS, mdrpt_nsv AS AEDECOD, mdrpt_nsv AS AETERM, CASE WHEN aetoxgr IS NULL THEN NULL WHEN aetoxgr <= 1 THEN 'MILD' WHEN aetoxgr = 2 THEN 'MODERATE' ELSE 'SEVERE' END AS AESEV, aeser AS AESER, CAST(CASE WHEN aest_dt >= TRTSDT THEN date_diff('day', TRTSDT, CAST(aest_dt AS DATE)) + 1 ELSE date_diff('day', TRTSDT, CAST(aest_dt AS DATE)) END AS INTEGER) AS ASTDY, CAST(CASE WHEN aeen_dt >= TRTSDT THEN date_diff('day', TRTSDT, CAST(aeen_dt AS DATE)) + 1 ELSE date_diff('day', TRTSDT, CAST(aeen_dt AS DATE)) END AS INTEGER) AS AENDY, CASE WHEN CAST(aest_dt AS DATE) >= first_dose THEN 'Y' END AS TRTEMFL FROM df ORDER BY subjid, aest_dt"
 columns:
   USUBJID:
     label: Unique Subject Identifier
@@ -89,3 +107,7 @@ columns:
     label: Analysis End Relative Day
     from: Raw_AE.aeen_dt, ADSL.TRTSDT
     how: 'Derived: the date less day one, plus one; a day before day one counts back from -1'
+  TRTEMFL:
+    label: Treatment Emergent Analysis Flag
+    from: Raw_AE.aest_dt, Raw_SUBJ.firstdosedate
+    how: "Derived: Y for an event that starts on or after the first dose. Empty for one that starts before it, for one with no start date, and for a participant who was never dosed, whose study days count from enrollment and may be 1 or more. No window after the last dose is applied. The admiral layer's flag follows the same rule, but is Y for an event of a dosed participant with no start date, unless it ended before the first dose"
