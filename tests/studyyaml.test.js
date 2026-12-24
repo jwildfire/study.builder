@@ -141,15 +141,51 @@ describe('the settings, as a study.yaml', () => {
     expect(made.files[0].text).toBe(made.text);
   });
 
-  it('a share nobody typed is not written, and that is said; a typed 0 is', () => {
-    for (const assumptions of [null, {}, { dropout: '' }, { eventRatio: 2 }]) {
+  it('the share who leave early is always written, as the form shows it: 0 until it is changed', () => {
+    for (const [assumptions, share] of [
+      [null, 0],
+      [{}, 0],
+      [{ dropout: '' }, 0],
+      [{ dropout: '0' }, 0],
+      [{ eventRatio: 2 }, 0],
+      [{ dropout: '0.2', eventRatio: 2 }, 0.2],
+      [{ dropout: 0.9 }, 0.9]
+    ]) {
       const made = holds(make({ assumptions }));
-      expect(made.parts.conduct).not.toHaveProperty('dropout_rate');
-      expect(made.notes.join(' ')).toContain('sim.data uses its own');
+      expect(made.parts.conduct.dropout_rate).toBe(share);
+      expect(made.text).toContain(`\n  dropout_rate: ${share}\n`);
     }
-    const zero = make({ assumptions: { dropout: '0' } });
-    expect(zero.parts.conduct.dropout_rate).toBe(0);
-    expect(zero.notes.join(' ')).not.toContain('sim.data uses its own');
+  });
+
+  it('a study gives the same files, notes and settings left out before and after it is kept', () => {
+    const start = { ...efficacyOf(PILOT), sd: 8 };
+    const weighted = { ...PILOT, arms: PILOT.arms.map((name, at) => ({ name, weight: at + 1 })) };
+    for (const settings of [
+      {},
+      { name: ' My  Study ', seed: '007', snapshots: 'all' },
+      { assumptions: { dropout: '0' } },
+      { assumptions: { dropout: '0.25' } },
+      { assumptions: { eventRatio: '2' } },
+      { assumptions: { dropoutByArm: { Active: '', Placebo: 0 } } },
+      { assumptions: { dropoutByArm: { Active: '0.4' } } },
+      taken(PILOT),
+      taken(PILOT, { efficacy: start, area: 'Virology', phase: 'P3' }),
+      taken(weighted),
+      taken(readUsdm(json('vendor/cdisc-ddf-ra/CDISC_Pilot_Study.json')))
+    ]) {
+      const before = make(settings);
+      const after = make(
+        JSON.parse(JSON.stringify(configOf({ ...DEFAULTS, ...settings }).settings))
+      );
+      expect(after.files).toEqual(before.files);
+      expect(after.notes).toEqual(before.notes);
+      expect(after.left).toEqual(before.left);
+    }
+  });
+
+  it('says that the treatment codes are held, which nobody chose', () => {
+    expect(make().parts.build.treatment_codes).toBe('held');
+    expect(make().notes.join(' ')).toContain('Its treatment codes are held');
   });
 
   it('a form with no seed has one drawn, and that is said', () => {
@@ -278,8 +314,30 @@ describe('a study with a protocol', () => {
       expect(made.parts.study.indication).toBe(protocol.indication);
       // The form's area is not the protocol's, and the file does not say it.
       expect(made.parts.study).not.toHaveProperty('area');
-      expect(made.notes).toContain('The protocol names no therapeutic area, so none is written.');
+      expect(made.notes).toContain(
+        'The protocol names no therapeutic area, so none is written, and the form’s, Oncology, is left out.'
+      );
     }
+  });
+
+  it('the protocol’s area is written, and that the form’s is not is said unless they are the same', () => {
+    const said = 'The therapeutic area is the protocol’s, and not the form’s, Virology.';
+    const protocol = { ...PILOT, therapeutic_area: 'Neurology' };
+    const other = holds(make(taken(protocol, { area: 'Virology' })));
+    expect(other.parts.study.area).toBe('Neurology');
+    expect(other.notes).toContain(said);
+    const same = make(taken({ ...PILOT, therapeutic_area: 'Virology' }, { area: 'Virology' }));
+    expect(same.parts.study.area).toBe('Virology');
+    expect(same.notes.join(' ')).not.toContain('therapeutic area');
+    expect(make({ area: 'Virology' }).notes.join(' ')).not.toContain('therapeutic area');
+  });
+
+  it('weights of arms stay in the protocol file, and that sim.data does not read them is said', () => {
+    const arms = PILOT.arms.map((name, at) => ({ name, weight: at + 1 }));
+    const made = holds(make(taken({ ...PILOT, arms })));
+    expect(JSON.parse(made.files[1].text).arms).toEqual(arms);
+    expect(made.notes.join(' ')).toContain('sim.data does not read them yet');
+    expect(make(taken(PILOT)).notes.join(' ')).not.toContain('weights');
   });
 
   it('each of CDISC’s files read again: the facts it gives, and no others', () => {
@@ -392,7 +450,21 @@ describe('a study with a protocol', () => {
 describe('names and texts from strangers', () => {
   const NAMES = [
     ...['yes', 'No', 'ON', 'off', 'y', 'n', 'true', 'null', '~', 'NA', '.nan', '.inf', 'Inf'],
-    ...['E1', 'e12', '1e5', '0x1F', '0o17', '017', '1_000', '+1', '.5', '12:30:45', '2024-01-01'],
+    ...[
+      'E1',
+      'e12',
+      'E-7',
+      'e-12',
+      '1e5',
+      '0x1F',
+      '0o17',
+      '017',
+      '1_000',
+      '+1',
+      '.5',
+      '12:30:45',
+      '2024-01-01'
+    ],
     ...['a: b', 'a #b', '# x', '- a', '? a', '"q"', "it's", 'a\\b', '{a: 1}', '[a]', '|', '>'],
     ...['&a *a', '!!int 3', '!!js/function x', '%TAG', '@x', '`x`', '---', '...', '<<', '='],
     ...['tab\there', 'line\nbreak: yes', 'cr\rlf\r\nx', 'bell\u0007', 'nel\u0085', 'a\u2028b'],

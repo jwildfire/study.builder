@@ -17,6 +17,7 @@
 import { PHASES, readEfficacy, readSettings } from './core.js';
 import { StudyBuilderError } from './build.js';
 import { efficacyOf, readProtocol } from './protocol.js';
+import { assumptionsOfArgs } from './saved.js';
 
 /** The layout of the file, as study.portfolio names it. */
 export const STUDY_YAML_FORMAT = 'study.portfolio/study/1';
@@ -91,7 +92,7 @@ export const COUNTERPARTS = Object.freeze(
       label: 'the share who leave early',
       match: 'same',
       to: 'conduct.dropout_rate',
-      why: 'Written when it was typed. Not typed, nobody leaves early here, and sim.data uses its own share.'
+      why: 'Always written, as the form shows it. It starts at 0: nobody leaves early. With no line, sim.data would use its own share.'
     },
     {
       setting: 'efficacy',
@@ -131,9 +132,9 @@ export const COUNTERPARTS = Object.freeze(
     {
       setting: 'domains',
       label: 'raw domains',
-      match: 'none',
-      to: '',
-      why: 'sim.data makes all its raw tables.'
+      match: 'close',
+      to: 'protocol.visit_ecgs, for ECGs alone',
+      why: 'What is ticked here has no say in sim.data. It makes its raw tables itself, and ECGs only at the visits a protocol or visit_ecgs gives them; the form names no visits.'
     },
     {
       setting: 'layers',
@@ -146,7 +147,6 @@ export const COUNTERPARTS = Object.freeze(
 );
 
 const isText = (value) => typeof value === 'string' && value.trim() !== '';
-const isTyped = (value) => value !== undefined && value !== null && String(value).trim() !== '';
 
 /** The longest id made from a name: a folder and files are named by it. */
 const ID_LIMIT = 60;
@@ -333,8 +333,15 @@ export function studyPartsOf(settings, { random = Math.random } = {}) {
     product: facts.product,
     indication: facts.indication
   };
+  // The area chosen in the form gives way to the protocol's, and never unsaid.
   if (protocol && !facts.therapeutic_area) {
-    notes.push('The protocol names no therapeutic area, so none is written.');
+    notes.push(
+      `The protocol names no therapeutic area, so none is written, and the form’s, ${args.therapeutic_area}, is left out.`
+    );
+  } else if (protocol && facts.therapeutic_area !== args.therapeutic_area) {
+    notes.push(
+      `The therapeutic area is the protocol’s, and not the form’s, ${args.therapeutic_area}.`
+    );
   }
   // The protocol file says the phase, unless the form says another.
   const saysPhase = protocol && protocol.phase === args.phase;
@@ -342,16 +349,22 @@ export function studyPartsOf(settings, { random = Math.random } = {}) {
     notes.push(`The phase is the form’s, ${phase.label}, and not the protocol’s.`);
   }
 
-  notes.push(`It starts on ${FIRST_DAY}, as every study built here does.`);
-
-  const given = held.assumptions || {};
-  const leaves = isTyped(given.dropout);
-  if (!leaves) {
-    notes.push('No share who leave early was typed, so sim.data uses its own.');
+  if (protocol && protocol.arms.some((arm) => typeof arm !== 'string')) {
+    notes.push(
+      'The protocol gives its arms weights: they are kept in its file, but sim.data does not read them yet and may refuse the study.'
+    );
   }
+
+  notes.push(`It starts on ${FIRST_DAY}, as every study built here does.`);
+  notes.push(
+    'Its treatment codes are held: study.portfolio hides which arm each participant is on.'
+  );
+
+  // As a study built here has them: nothing typed is a share of 0, not no share.
+  const { dropout = 0, dropoutByArm } = assumptionsOfArgs(args) || {};
   leave('outliers');
   leave('assumptions.eventRatio');
-  if (Object.values(given.dropoutByArm || {}).some(isTyped)) leave('assumptions.dropoutByArm');
+  if (dropoutByArm) leave('assumptions.dropoutByArm');
   let score = {};
   if (args.efficacy) {
     const made = scoreParts(held.efficacy, protocol);
@@ -382,7 +395,7 @@ export function studyPartsOf(settings, { random = Math.random } = {}) {
         n_sites: args.sites,
         start_dt: FIRST_DAY,
         months: args.months,
-        ...(leaves ? { dropout_rate: Number(given.dropout) } : {}),
+        dropout_rate: dropout,
         ...score
       },
       build: {
@@ -446,7 +459,7 @@ export function studyYamlOf(settings, options) {
 /** Words, with single marks between them. */
 const BARE = /^[A-Za-z][A-Za-z0-9]*(?:[ ._/-][A-Za-z0-9]+)*$/;
 /** Words that some version of YAML, or R, reads as something other than text. */
-const TAKEN = /^(?:y|n|yes|no|on|off|true|false|null|na|nan|inf|infinity|e[0-9]+)$/i;
+const TAKEN = /^(?:y|n|yes|no|on|off|true|false|null|na|nan|inf|infinity|e-?[0-9]+)$/i;
 /** What does not show, or turns the text around it: written by its number. */
 const UNSEEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}￾￿]/u;
 const SHORT = Object.freeze({ '"': '\\"', '\\': '\\\\', '\n': '\\n', '\r': '\\r', '\t': '\\t' });
