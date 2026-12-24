@@ -43,7 +43,11 @@ export const SITE_POLICY = [
  * - script-src: webR's module and its worker's script are imported from
  *   its version's folder, WEBR_BASE_URL (src/engine/r.js, today
  *   https://webr.r-wasm.org/v0.6.0/), not the whole host, and R is
- *   WebAssembly ('wasm-unsafe-eval'; 'unsafe-eval' is not given).
+ *   WebAssembly ('wasm-unsafe-eval'). 'unsafe-eval' is there for webR 0.6.0
+ *   alone: its R.js (Emscripten) builds the JavaScript of a shared library
+ *   it loads, such as libRlapack.so, with eval(), in its worker; a worker
+ *   started from a blob: URL keeps the page's policy, so without it R stops
+ *   while loading.
  * - worker-src: webR fetches its worker's script from its own host and starts
  *   the worker from a blob: URL, since a page may not start a worker from
  *   another host (webr.mjs, `new Worker(URL.createObjectURL(new Blob(…)))`).
@@ -54,7 +58,7 @@ export const SITE_POLICY = [
  */
 export const BUILDER_POLICY = [
   "default-src 'none'",
-  `script-src 'self' 'wasm-unsafe-eval' ${WEBR_BASE_URL}`,
+  `script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval' ${WEBR_BASE_URL}`,
   'worker-src blob:',
   "style-src 'self' https://fonts.googleapis.com",
   'font-src https://fonts.gstatic.com',

@@ -83,8 +83,10 @@ describe('the content security policy of every page', () => {
 
       it('allows no inline or evaluated script, and says nothing a meta tag cannot', () => {
         const scripts = sourcesFor(directives, 'script-src');
-        for (const word of ["'unsafe-inline'", "'unsafe-eval'", "'unsafe-hashes'", '*', 'data:'])
-          expect(scripts).not.toContain(word);
+        // 'unsafe-eval' only where webR runs: see BUILDER_POLICY.
+        const banned = ["'unsafe-inline'", "'unsafe-hashes'", '*', 'data:'];
+        if (!R_PAGES.includes(name)) banned.push("'unsafe-eval'");
+        for (const word of banned) expect(scripts).not.toContain(word);
         expect(scripts).toContain("'self'");
         expect(directives.get('default-src')).toEqual(["'none'"]);
         expect(directives.get('object-src')).toEqual(["'none'"]);
@@ -190,7 +192,13 @@ describe('the content security policy of every page', () => {
     // webR's folder for its version, not the bare host.
     expect(WEBR_BASE_URL).toMatch(/^https:\/\/webr\.r-wasm\.org\/v\d+\.\d+\.\d+\/$/);
     // webR's module and worker script, and R as WebAssembly.
-    expect(builder.get('script-src')).toEqual(["'self'", "'wasm-unsafe-eval'", WEBR_BASE_URL]);
+    expect(builder.get('script-src')).toEqual([
+      "'self'",
+      "'wasm-unsafe-eval'",
+      // webR 0.6.0's R.js calls eval() in its worker when it loads a library.
+      "'unsafe-eval'",
+      WEBR_BASE_URL
+    ]);
     // webR starts its worker from a blob of the script it fetched.
     expect(builder.get('worker-src')).toEqual(['blob:']);
     // R's files and the public packages.
