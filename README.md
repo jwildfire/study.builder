@@ -171,6 +171,44 @@ const built = await StudyBuilder.buildStudy(config.settings);
 | `study.builder/study/1`   | Settings, the key, and what R returned for them                                |
 | `study.builder/presets/1` | A list of presets: each one settings, and for some the address of a study file |
 
+## study.yaml
+
+Save study.yaml, beside the ways to keep the form's settings, writes the study as one file for other packages: study.portfolio, which owns its layout (`study.portfolio/study/1`), and sim.data, a simulator of its own. sim.data reads the file from version 0.5.0, by itself: `ds_run(config = "study.yaml")` in R, `runStudy(db, engine, { config })` in the browser. It takes the id, seed, protocol, conduct and findings. **study.builder's own studies are not built from it yet**: they are gsm.datasim's, made from the settings themselves, and the two simulators give other rows for one seed.
+
+- **What is saved.** `study.yaml`; with a protocol, a zip of `study.yaml` and the protocol file it points to (`protocol.file`), for one folder named by the study's id.
+- **What is in it.** What the form holds and sim.data has a setting for that means the same, under sim.data's own names. Nothing is made up: a setting without one is left out and named on the screen, and where a line is missing sim.data uses its own value. There is no `findings` part, since the form holds nothing that means the same there, so sim.data's own findings settings hold.
+- **Three lines nobody typed.** `conduct.start_dt`, since the snapshot dates need it; a drawn `seed` when the form has none; and `build.treatment_codes: held`, with which study.portfolio hides the arms, though a study built here shows them. The screen says each once the file is saved.
+- **No package is named**: study.builder does not know which versions a study is to run on.
+- **Arms with weights.** They stay in the protocol file, where sim.data reads them.
+- **Which sim.data.** The efficacy score (`conduct.scores`, and `conduct.arm_effects` for its effect by arm) needs sim.data 0.7.0 or later; 0.5.0 refuses a file that holds either. ECGs, too, are made from 0.7.0 on. A protocol with no arms does not run: sim.data needs at least one arm. The screen says each after saving.
+- **With no page.** `studyYamlOf(settings)` gives `text`, `parts`, `files` (each a name and a text), `left` and `notes`. `yamlOf(parts)` is the writer: names, lists, text, numbers, true and false, with a text in quotes unless it is plain words, read back to the same values by YAML 1.1 and 1.2. It refuses what it cannot write so.
+
+```js
+const { files, left, notes } = StudyBuilder.studyYamlOf({ name: 'Demo 301', seed: 301 });
+```
+
+Every setting of the form beside sim.data's (`StudyBuilder.COUNTERPARTS`):
+
+| Setting here                                | In sim.data                   | Where                                                          | What to know                                                                                                                                                           |
+| ------------------------------------------- | ----------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Name                                        | The same                      | id, and study.title with no protocol                           | The id is the name in lower case, with a hyphen for anything but a letter or a digit.                                                                                  |
+| Phase                                       | The same                      | study.phase, and protocol.phase where no protocol file says it | The phase on the study record. In sim.data it is a label; here it also shapes the results a little.                                                                    |
+| Therapeutic area                            | The same                      | study.area and protocol.therapeutic_area, with no protocol     | A label in sim.data, as the phase is. With a protocol, only the area the protocol names is written: the form offers three, and one is always chosen.                   |
+| Participants                                | The same                      | conduct.n_participants                                         | Both count the participants screened; about three in four are enrolled.                                                                                                |
+| Sites                                       | The same                      | conduct.n_sites                                                |                                                                                                                                                                        |
+| Months                                      | The same                      | conduct.months, with conduct.start_dt                          | The form has no start date. Every study built here counts its months from January 2012, so that is written: the snapshot dates need it.                                |
+| Seed                                        | The same                      | seed                                                           | The file needs one, so one is drawn, and said, when the form has none. The same seed does not give the same rows in the two simulators.                                |
+| Snapshots kept                              | The same                      | build.snapshots                                                | The last day of each month, or of the last month alone.                                                                                                                |
+| Protocol                                    | The same                      | protocol.file, and the facts study holds                       | A file beside study.yaml. Its visits, arms and tests are not copied out of it.                                                                                         |
+| Share who leave early                       | The same                      | conduct.dropout_rate                                           | Always written, as the form shows it. It starts at 0: nobody leaves early. With no line, sim.data would use its own share.                                             |
+| Efficacy score                              | The same                      | conduct.scores and conduct.arm_effects                         | Written when its numbers were changed from the ones the form starts with, and sim.data would measure it at the same visits.                                            |
+| Whether a lower or a higher score is better | None: left out                |                                                                | It changes how a result is read here, and no row.                                                                                                                      |
+| Outliers                                    | Close, not the same: left out | conduct.outliers                                               | Here it is how often odd values turn up at any site. In sim.data it is how many sites are made to stand out.                                                           |
+| Drug-type adverse events                    | Close, not the same: left out | conduct.arm_effects on ae                                      | Here it changes which events an active arm has, not how many. In sim.data it changes how many.                                                                         |
+| A share who leave early for one arm         | Close, not the same: left out | conduct.arm_effects on dropout                                 | A share here; in sim.data, times the study’s own share. The form has no field for it: only a settings file can hold it.                                                |
+| Raw domains                                 | Close, not the same: left out | protocol.visit_ecgs, for ECGs alone                            | What is ticked here has no say in sim.data. It makes its raw tables itself, and ECGs only at the visits a protocol or visit_ecgs gives them; the form names no visits. |
+| Layers                                      | None: left out                |                                                                | sim.data makes raw tables alone; what is built from them is for the package that builds them.                                                                          |
+
 ## study.viewer
 
 A second, separate module in this repository: a viewer for any study's tables. It knows nothing of the builder or of R.

@@ -328,7 +328,13 @@ function armOf(given) {
   if (!isRecord(given)) return text(given);
   const name = text(given.name);
   if (!name || given.weight === undefined || given.weight === null) return name;
-  const weight = given.weight === '' ? NaN : Number(given.weight);
+  // Only a finite number, or a string of a plain decimal number: not true, [3] or 0x10.
+  const weight =
+    typeof given.weight === 'number'
+      ? given.weight
+      : typeof given.weight === 'string' && /^(\d+(\.\d+)?|\.\d+)$/.test(given.weight.trim())
+        ? Number(given.weight)
+        : NaN;
   if (!Number.isFinite(weight) || weight <= 0) {
     throw new ProtocolError(`The arm ${name} needs a weight above 0, or none.`);
   }
@@ -345,9 +351,13 @@ export const armNames = (arms) => list(arms).map((arm) => (isRecord(arm) ? text(
 
 /** A protocol's arms in a line, with the weight of each that has one. */
 export function armsSaid(arms) {
-  const weighted = list(arms).some(isRecord);
+  const weighted = list(arms).some((arm) => isRecord(arm) && arm.weight !== undefined);
   const said = list(arms).map((arm) =>
-    isRecord(arm) ? `${arm.name} (weight ${arm.weight})` : arm
+    isRecord(arm)
+      ? arm.weight === undefined
+        ? arm.name
+        : `${arm.name} (weight ${arm.weight})`
+      : arm
   );
   return `${said.join(', ')}${weighted ? '. Weights are kept, not simulated: a build makes arms of about equal size' : ''}`;
 }
@@ -666,14 +676,18 @@ function once(made, key, make) {
 /**
  * Every element of a USDM file by its id, for the references a text holds,
  * and how many sponsor's extensions it carries. A list of what is left to look
- * at and not recursion, so a deep file is no trouble.
+ * at and not recursion, so a deep file is no trouble; each object is looked at
+ * once, so one whose parts are shared, or that loops, is no trouble either.
  */
 function elementsOf(study) {
   const byId = new Map();
   let extensions = 0;
+  const seen = new Set();
   const left = [study];
   while (left.length) {
     const one = left.pop();
+    if (seen.has(one)) continue;
+    seen.add(one);
     if (isRecord(one) && typeof one.id === 'string' && !byId.has(one.id)) byId.set(one.id, one);
     if (isRecord(one)) extensions += list(one.extensionAttributes).length;
     for (const value of Object.values(one)) {

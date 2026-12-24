@@ -89,6 +89,14 @@ function readSchema(schema) {
         if (!name || !isRecord(schema.$defs) || !own(schema.$defs, name[1])) {
           throw new Error(`No ${rule} in the schema, at ${at}.`);
         }
+        // A $ref that leads, through $refs alone, back to itself would never end.
+        for (let step = name[1], seen = new Set(); ;) {
+          if (seen.has(step)) throw new Error(`The schema's ${rule} refers to itself, at ${at}.`);
+          seen.add(step);
+          const next = /^#\/\$defs\/(\w+)$/.exec(schema.$defs[step]?.$ref);
+          if (!next || !own(schema.$defs, next[1])) break;
+          step = next[1];
+        }
       } else if (own(WITHIN, key)) {
         WITHIN[key](rule).forEach((one) => read(one, at));
       } else if (!SAID.has(key) && !own(CHECKS, key)) {

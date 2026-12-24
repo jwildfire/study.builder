@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { Worker } from 'node:worker_threads';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import {
   ProtocolError,
@@ -1094,6 +1095,20 @@ describe('references and the work a file may ask for', () => {
     SLOW
   );
 
+  it(
+    'many texts past the read limit cost about what a few do',
+    () => {
+      const long = `${'<b></b>'.repeat(28000)}z`;
+      const best = (count) =>
+        Math.min(...[1, 2, 3].map(() => reading(Array(count).fill(long)).took));
+      const just = best(Math.floor(READ_LIMIT / (long.length + 100)) + 10);
+      const four = best(4 * (Math.floor(READ_LIMIT / (long.length + 100)) + 10));
+      // Four times the texts, the extra ones past the limit: not far from the same time.
+      expect(four).toBeLessThan(3 * just + 100);
+    },
+    SLOW
+  );
+
   it('an objective of nothing but opening brackets takes no time, and is read as a criterion is', () => {
     const usdm = example('observational.json');
     const [objective] = usdm.study.versions[0].studyDesigns[0].objectives;
@@ -1360,6 +1375,48 @@ describe('a hostile or damaged file', () => {
   });
 });
 
+describe('a file whose parts are shared or loop', () => {
+  it('is read in time when the same parts are reached many ways', () => {
+    const usdm = example('observational.json');
+    let level = { id: 'bottom' };
+    for (let at = 0; at < 25; at += 1) level = { a: level, b: level };
+    usdm.study.shared = level;
+    const started = performance.now();
+    const protocol = readUsdm(usdm);
+    expect(performance.now() - started).toBeLessThan(1000);
+    expect(protocol.visits.length).toBeGreaterThan(0);
+  });
+
+  it('is read or refused at once when it loops', async () => {
+    const usdm = example('observational.json');
+    const loop = { id: 'loop' };
+    loop.self = loop;
+    loop.list = [loop, { back: loop }];
+    usdm.study.loop = loop;
+    // In a thread of its own, so that a loop that never ends is stopped and not waited for.
+    const module = pathToFileURL(path.join(root, 'src/engine/protocol.js')).href;
+    const worker = new Worker(
+      `import { parentPort, workerData } from 'node:worker_threads';
+       import { readUsdm } from ${JSON.stringify(module)};
+       let said;
+       try { said = { visits: readUsdm(workerData).visits.length }; }
+       catch (error) { said = { refused: error.message }; }
+       parentPort.postMessage(said);`,
+      { eval: true, workerData: usdm }
+    );
+    const result = await Promise.race([
+      new Promise((resolve, reject) => {
+        worker.on('message', resolve);
+        worker.on('error', reject);
+      }),
+      new Promise((resolve) => setTimeout(() => resolve({ never: true }), 3000))
+    ]);
+    await worker.terminate();
+    expect(result.never).toBeUndefined();
+    expect(result.visits ?? result.refused).toBeTruthy();
+  });
+});
+
 describe('a protocol file with a planned number below 0', () => {
   it('has it left out with a note, as a USDM file has, and says so once', () => {
     const read = readProtocol({
@@ -1419,6 +1476,25 @@ describe('an arm, a name or a name with a weight', () => {
     expect(armsSaid(names)).toBe(names.join(', '));
     expect(armsSaid(weighted().arms)).toMatch(
       /^Placebo \(weight 1\), Xanomeline Low Dose \(weight 2\), Xanomeline High Dose\. Weights are kept, not simulated/
+    );
+  });
+
+  it('takes a weight only as a finite number or a plain decimal number', () => {
+    const weightOf = (weight) =>
+      readProtocol({ ...minimal(), arms: [{ name: 'A', weight }] }).arms[0];
+    expect(weightOf(2)).toEqual({ name: 'A', weight: 2 });
+    expect(weightOf(' 0.5 ')).toEqual({ name: 'A', weight: 0.5 });
+    expect(weightOf('.5')).toEqual({ name: 'A', weight: 0.5 });
+    for (const bad of [true, [3], '0x10', '1e2', '1,5', '', 'Infinity', Infinity, {}, '0b1']) {
+      expect(() => weightOf(bad), JSON.stringify(bad)).toThrow(/arm A needs a weight above 0/);
+    }
+    expect(weightOf(null)).toBe('A');
+  });
+
+  it('shows an arm object without a weight by its name alone', () => {
+    expect(armsSaid([{ name: 'A' }, 'B'])).toBe('A, B');
+    expect(armsSaid([{ name: 'A' }, { name: 'B', weight: 2 }])).toMatch(
+      /^A, B \(weight 2\)\. Weights are kept/
     );
   });
 
@@ -1690,6 +1766,22 @@ describe('the format as it is written down', () => {
     expect(schema.description).toMatch(/a < is kept as typed/);
     expect(schema.$defs[design.$ref.split('/').at(-1)].description).not.toMatch(/between a </);
     expect(textOf('protocols/protocol.schema.json')).not.toMatch(/licence/i);
+  });
+
+  it('a $ref that points at itself is refused in a sentence that names it', () => {
+    const loops = { $defs: { a: { $ref: '#/$defs/a' } }, $ref: '#/$defs/a' };
+    expect(() => schemaProblems(loops, 'x')).toThrow(/#\/\$defs\/a refers to itself/);
+    const round = {
+      $defs: { a: { $ref: '#/$defs/b' }, b: { $ref: '#/$defs/a' } },
+      $ref: '#/$defs/a'
+    };
+    expect(() => schemaProblems(round, 'x')).toThrow(/refers to itself/);
+    // A schema that refers to itself through what it holds is fine.
+    const tree = {
+      $defs: { node: { type: 'object', properties: { next: { $ref: '#/$defs/node' } } } },
+      $ref: '#/$defs/node'
+    };
+    expect(schemaProblems(tree, { next: { next: {} } })).toEqual([]);
   });
 
   it('a schema that holds what the check does not know is refused, wherever that stands', () => {
