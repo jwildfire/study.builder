@@ -1,6 +1,6 @@
 # study.builder, unreleased
 
-gsm's metrics by country, by participant and for the study, and the site risk score, beside the twelve site metrics; and more of a CDISC USDM protocol read and shown. Every table a study had before is as it was; the reporting tables gain rows. The hosted protocols and studies are rebuilt with both.
+gsm's metrics by country, by participant and for the study, and the site risk score, beside the twelve site metrics; and more of a CDISC USDM protocol read and shown; a treatment-emergent flag in ADAE and reference ranges in ADVS. Every other table a study had before is as it was; the reporting tables gain rows. The hosted protocols and studies are rebuilt with the metrics and the protocol reading, and not yet with the flag and the ranges.
 
 ## What's new
 
@@ -21,9 +21,14 @@ gsm's metrics by country, by participant and for the study, and the site risk sc
 - **The hosted protocols and studies are rebuilt.** The five protocol files hold the official title and the new fields, and their `notes` say more. The protocols' studies and the hosted ready-made studies carry every gsm metric their tables allow, and a note names the rest. The temporary allowances that let `npm run protocols:check` and `npm run test:r` pass them as they were are gone.
 - **No two studies in the list have the same name.** CDISC's pilot and its copy with devices have one title, so in `studies/index.json` each now says which file it is from: "…(CDISC PILOT - LZZT, from CDISC_Pilot_Study.json)" and "…(CDISC PILOT - LZZT, from devices.json)". `npm run studies` stops if two names are equal.
 - **Save study.yaml.** Beside the ways to keep the form's settings: the study as one file for study.portfolio, which owns its layout, and sim.data, which reads it from 0.5.0 (`ds_run(config = "study.yaml")` in R, `runStudy(db, engine, { config })` in the browser). With a protocol it is a zip of the file and the protocol it points to. It holds only what the form and sim.data both have and mean the same by; the screen names what is left out (outliers, drug-type adverse events, raw domains and layers), and the README goes through every setting. The efficacy score in the file needs sim.data 0.7.0 or later; 0.5.0 refuses it. A protocol without arms does not run, since sim.data needs at least one arm; the screen says so after saving. The studies built here are not made from the file yet, and no table changes. `StudyBuilder.studyYamlOf`, `studyPartsOf`, `yamlOf`, `COUNTERPARTS` and `STUDY_YAML_FORMAT` are new.
+- **ADAE says which events are treatment emergent.** A new last column, `TRTEMFL`, is `Y` for an event that starts on or after the first dose, and empty otherwise, also for a participant who was never dosed. Every event stays in the table, and the adverse event summaries still count them all.
+- **Vital signs have reference ranges.** ADVS fills `STNRLO` and `STNRHI` for the two blood pressures, pulse, temperature and respiratory rate, which were empty: generic values for an adult at rest, one range for everybody, from no cited source and not for clinical use. Weight, height and body surface area have none.
+- **The hosted studies do not have these two yet.** They are as they were, until they are next rebuilt.
 
 ## Tests
 
+- `scripts/real-r-adam.R`, new, runs the ADaM workflows on tables small enough to read: each kind of event start for `TRTEMFL`, and each vital sign's range. `npm run test:r` runs it, and so does `Rscript scripts/real-r-adam.R` with workr and duckdb installed, with no download.
+- Until the hosted studies are rebuilt, the last check of `npm run test:r` fails: the study a hosted preset's settings build has the flag and the ranges, and so another key.
 - New tests of `study.yaml`: with and without a protocol, for all five; against a copy of study.portfolio's schema; names and texts made to break it, and numbers and dates at their edges, read back by the rules of YAML 1.1 and 1.2.
 - New tests of what is read of each of CDISC's five files, field by field against values read by hand; of damaged and hostile files; of arms in both forms through the form, the settings, the views and saved files; of files saved before; and of the format's schema.
 - `npm run test:r` holds a hosted preset to its key again: the study its settings build in R today is the one hosted, with the same key.

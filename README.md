@@ -51,6 +51,8 @@ A layer made from another brings it: reporting brings analysis, and analysis bri
 - A workflow runs only when every table it reads is there, so a study with no adverse events has no ADAE and nothing fails.
 - Each ADaM workflow has a `columns` block that says where every column it writes came from. That is the mapping the widget shows, and where custom column transformers will be edited.
 - The ADaM tables are a light form: enough for charts, not a submission.
+- ADAE holds every event. `TRTEMFL` is `Y` for one that starts on or after the first dose. It is empty for one that starts before it, for one with no start date, and for a participant who was never dosed. Study days (`ASTDY`) count from enrollment for that participant, so use the flag, and not `ASTDY`, to pick treatment-emergent events. The adverse event summaries count every event.
+- ADVS has a reference range (`STNRLO`, `STNRHI`) for the two blood pressures, pulse, temperature and respiratory rate: generic values for an adult at rest, written for this simulation, the same for everybody. They come from no cited source and are not for clinical use. Weight, height and body surface area have none.
 - The two pharmaverse layers are left out unless a study asks for them (`layers: ['raw.rbqm', 'adam', 'adam.admiral']`, or press them in the builder). They sit beside the ADaM layer and change nothing in it: a chart that reads `adam` reads what it read before.
   - Each of their workflows has one step, which calls a function in the R file beside it (`Sdtm.R`, `Admiral.R`). The functions name every sdtm.oak and admiral call they make; `AdmiralADLBHY` is admiral's own Hy's Law template.
   - The first build with them fetches sdtm.oak and admiral, about 10 MB more. A study that does not ask for them fetches nothing more.
@@ -355,6 +357,7 @@ A connection is anything with `run(name, { args })` that resolves to `{ status: 
 npm install
 npm test          # unit tests, with a stand-in for R
 npm run test:r    # builds studies with real R (webR under Node); downloads about 55 MB
+Rscript scripts/real-r-adam.R  # the ADaM workflows on small tables, in an R that has workr, duckdb, dplyr and yaml
 npm run test:r:pharmaverse  # builds the SDTM and admiral layers with real R, and compares with pharmaverse's data
 npm run serve     # build _site/ and serve it at http://127.0.0.1:8650/
 npm run format
