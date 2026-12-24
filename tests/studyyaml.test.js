@@ -312,12 +312,17 @@ describe('a study with a protocol', () => {
       expect(JSON.parse(made.files[1].text)).toEqual(readProtocol(protocol));
       expect(made.parts.study.title).toBe(protocol.title);
       expect(made.parts.study.indication).toBe(protocol.indication);
-      // The form's area is not the protocol's, and the file does not say it.
-      expect(made.parts.study).not.toHaveProperty('area');
-      expect(made.notes).toContain(
-        'The protocol names no therapeutic area, so none is written, and the form’s, Oncology, is left out.'
-      );
+      // The area is the protocol's own, or none: never the form's.
+      expect(made.parts.study.area).toBe(protocol.therapeutic_area || undefined);
     }
+  });
+
+  it('a protocol that names no area has none written, and the form’s is said to be left out', () => {
+    const made = holds(make(taken({ ...PILOT, therapeutic_area: '' })));
+    expect(made.parts.study).not.toHaveProperty('area');
+    expect(made.notes).toContain(
+      'The protocol names no therapeutic area, so none is written, and the form’s, Oncology, is left out.'
+    );
   });
 
   it('the protocol’s area is written, and that the form’s is not is said unless they are the same', () => {
@@ -377,7 +382,9 @@ describe('a study with a protocol', () => {
     expect(make(taken({ ...PILOT, title: '', short_title: 'Short' })).parts.study.title).toBe(
       'Short'
     );
-    expect(make(taken({ ...PILOT, title: '' })).parts.study.title).toBe('CDISC-PILOT-LZZT');
+    expect(make(taken({ ...PILOT, title: '', short_title: '' })).parts.study.title).toBe(
+      'CDISC-PILOT-LZZT'
+    );
   });
 
   it('an efficacy score whose numbers somebody chose is written as sim.data takes one', () => {
