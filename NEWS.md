@@ -12,7 +12,7 @@ A treatment-emergent flag in ADAE and reference ranges in ADVS. Every other colu
 ## Tests
 
 - `scripts/real-r-adam.R`, new, runs the ADaM workflows on tables small enough to read: each kind of event start for `TRTEMFL`, and each vital sign's range. `npm run test:r` runs it, and so does `Rscript scripts/real-r-adam.R` with workr, duckdb, dplyr and yaml installed, with no download.
-- A new test holds every page of the site to its policy: the tag first in its head, no inline script, event handler or style, and no host the policy does not name.
+- A new test holds every page of the site to its policy: the tag first in its head, no inline script, event handler or style, and no host the policy does not name. Another fails if a script the site ships (`dist/*.js`, `dist/*.mjs`, `site/*.js`) holds `eval(`, `new Function(` or a `setTimeout` or `setInterval` given a string.
 
 # study.builder, unreleased
 

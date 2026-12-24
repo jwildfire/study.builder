@@ -13,10 +13,17 @@ const all = readdirSync(site)
   .filter((name) => name.endsWith('.html'))
   .map((name) => ({ name, html: readFileSync(path.join(site, name), 'utf8') }));
 
+// The site's own scripts a page loads: a page runs no inline script.
+const scriptsOf = (html) =>
+  [...html.matchAll(/<script[^>]*\ssrc="\.\/([^"]+)"/g)].map((match) =>
+    readFileSync(path.join(site, match[1]), 'utf8')
+  );
+
 // A redirect stub has no header: it sends the visitor on, by a meta refresh
-// or by a script that replaces the location.
+// or by a script of its own that replaces the location.
 const isRedirect = (html) =>
-  /<meta[^>]+http-equiv=["']?refresh/i.test(html) || /location\.(replace|assign|href)\b/.test(html);
+  /<meta[^>]+http-equiv=["']?refresh/i.test(html) ||
+  scriptsOf(html).some((script) => /location\.(replace|assign|href)\b/.test(script));
 
 const pages = all.filter(({ html }) => html.includes('site-head'));
 
