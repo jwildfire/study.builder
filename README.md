@@ -180,7 +180,7 @@ Save study.yaml, beside the ways to keep the form's settings, writes the study a
 - **Three lines nobody typed.** `conduct.start_dt`, since the snapshot dates need it; a drawn `seed` when the form has none; and `build.treatment_codes: held`, with which study.portfolio hides the arms, though a study built here shows them. The screen says each once the file is saved.
 - **No package is named**: study.builder does not know which versions a study is to run on.
 - **Arms with weights.** They stay in the protocol file, where sim.data reads them.
-- **Which sim.data.** The efficacy score (`conduct.scores`, and `conduct.arm_effects` for its effect by arm) needs sim.data 0.7.0 or later; 0.5.0 refuses a file that holds either. A protocol with no arms does not run: sim.data needs at least one arm. The screen says each after saving.
+- **Which sim.data.** The efficacy score (`conduct.scores`, and `conduct.arm_effects` for its effect by arm) needs sim.data 0.7.0 or later; 0.5.0 refuses a file that holds either. ECGs, too, are made from 0.7.0 on. A protocol with no arms does not run: sim.data needs at least one arm. The screen says each after saving.
 - **With no page.** `studyYamlOf(settings)` gives `text`, `parts`, `files` (each a name and a text), `left` and `notes`. `yamlOf(parts)` is the writer: names, lists, text, numbers, true and false, with a text in quotes unless it is plain words, read back to the same values by YAML 1.1 and 1.2. It refuses what it cannot write so.
 
 ```js
