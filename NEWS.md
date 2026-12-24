@@ -1,6 +1,6 @@
 # study.builder, upcoming (after v0.11.0)
 
-A treatment-emergent flag in ADAE and reference ranges in ADVS. Every other column, and every other table, is as it was, but for AESEQ and the row order of events that start on one day. The hosted studies do not have these two yet: they are as they were, until they are next rebuilt.
+A treatment-emergent flag in ADAE and reference ranges in ADVS. Every other column, and every other table, is as it was, but for AESEQ and the row order of events that start on one day. The hosted studies are rebuilt with both.
 
 ## What's new
 
@@ -11,7 +11,6 @@ A treatment-emergent flag in ADAE and reference ranges in ADVS. Every other colu
 ## Tests
 
 - `scripts/real-r-adam.R`, new, runs the ADaM workflows on tables small enough to read: each kind of event start for `TRTEMFL`, and each vital sign's range. `npm run test:r` runs it, and so does `Rscript scripts/real-r-adam.R` with workr, duckdb, dplyr and yaml installed, with no download.
-- Until the hosted studies are rebuilt, the last check of `npm run test:r` fails, and CI's job "Build studies with real R" with it: it holds a hosted preset to the key of the study its settings build, and that study now has the flag and the ranges.
 
 # study.builder, unreleased
 
