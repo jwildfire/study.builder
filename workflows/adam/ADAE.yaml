@@ -2,6 +2,10 @@
 # row per event, whenever it started. The raw participants table is read for the
 # first dose alone: ADSL's TRTSDT holds the enrollment date for a participant
 # who was never dosed, so it cannot say what is treatment emergent.
+# The events are numbered by start date, then by the term, end date, grade,
+# seriousness and body system: the columns this table writes, so that two events
+# of one participant that start on the same day always come out in one order, and
+# two that still tie are the same in every column.
 meta:
   Type: ADaM
   ID: ADAE
@@ -65,7 +69,7 @@ steps:
     name: workr::RunQuery
     params:
       df: Temp_AE
-      strQuery: "SELECT subjid AS USUBJID, ARM, CAST(ROW_NUMBER() OVER (PARTITION BY subjid ORDER BY aest_dt) AS INTEGER) AS AESEQ, mdrsoc_nsv AS AEBODSYS, mdrpt_nsv AS AEDECOD, mdrpt_nsv AS AETERM, CASE WHEN aetoxgr IS NULL THEN NULL WHEN aetoxgr <= 1 THEN 'MILD' WHEN aetoxgr = 2 THEN 'MODERATE' ELSE 'SEVERE' END AS AESEV, aeser AS AESER, CAST(CASE WHEN aest_dt >= TRTSDT THEN date_diff('day', TRTSDT, CAST(aest_dt AS DATE)) + 1 ELSE date_diff('day', TRTSDT, CAST(aest_dt AS DATE)) END AS INTEGER) AS ASTDY, CAST(CASE WHEN aeen_dt >= TRTSDT THEN date_diff('day', TRTSDT, CAST(aeen_dt AS DATE)) + 1 ELSE date_diff('day', TRTSDT, CAST(aeen_dt AS DATE)) END AS INTEGER) AS AENDY, CASE WHEN CAST(aest_dt AS DATE) >= first_dose THEN 'Y' END AS TRTEMFL FROM df ORDER BY subjid, aest_dt"
+      strQuery: "SELECT subjid AS USUBJID, ARM, CAST(ROW_NUMBER() OVER (PARTITION BY subjid ORDER BY aest_dt, mdrpt_nsv, aeen_dt, aetoxgr, aeser, mdrsoc_nsv) AS INTEGER) AS AESEQ, mdrsoc_nsv AS AEBODSYS, mdrpt_nsv AS AEDECOD, mdrpt_nsv AS AETERM, CASE WHEN aetoxgr IS NULL THEN NULL WHEN aetoxgr <= 1 THEN 'MILD' WHEN aetoxgr = 2 THEN 'MODERATE' ELSE 'SEVERE' END AS AESEV, aeser AS AESER, CAST(CASE WHEN aest_dt >= TRTSDT THEN date_diff('day', TRTSDT, CAST(aest_dt AS DATE)) + 1 ELSE date_diff('day', TRTSDT, CAST(aest_dt AS DATE)) END AS INTEGER) AS ASTDY, CAST(CASE WHEN aeen_dt >= TRTSDT THEN date_diff('day', TRTSDT, CAST(aeen_dt AS DATE)) + 1 ELSE date_diff('day', TRTSDT, CAST(aeen_dt AS DATE)) END AS INTEGER) AS AENDY, CASE WHEN CAST(aest_dt AS DATE) >= first_dose THEN 'Y' END AS TRTEMFL FROM df ORDER BY subjid, AESEQ"
 columns:
   USUBJID:
     label: Unique Subject Identifier
@@ -77,8 +81,8 @@ columns:
     how: Joined from the participant's row
   AESEQ:
     label: Sequence Number
-    from: Raw_AE.aest_dt
-    how: "Derived: the event's number within the participant, in order of start date"
+    from: Raw_AE.aest_dt, Raw_AE.mdrpt_nsv, Raw_AE.aeen_dt, Raw_AE.aetoxgr, Raw_AE.aeser, Raw_AE.mdrsoc_nsv
+    how: "Derived: the event's number within the participant, in order of start date, then term, end date, grade, seriousness and body system"
   AEBODSYS:
     label: Body System or Organ Class
     from: Raw_AE.mdrsoc_nsv

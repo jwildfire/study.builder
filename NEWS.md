@@ -1,10 +1,11 @@
 # study.builder, upcoming (after v0.11.0)
 
-A treatment-emergent flag in ADAE and reference ranges in ADVS. Every other column, and every other table, is as it was. The hosted studies do not have these two yet: they are as they were, until they are next rebuilt.
+A treatment-emergent flag in ADAE and reference ranges in ADVS. Every other column, and every other table, is as it was, but for AESEQ and the row order of events that start on one day. The hosted studies do not have these two yet: they are as they were, until they are next rebuilt.
 
 ## What's new
 
 - **ADAE says which events are treatment emergent.** A new last column, `TRTEMFL`, is `Y` for an event that starts on or after the first dose, and empty otherwise, also for a participant who was never dosed. Every event stays in the table, and the adverse event summaries still count them all.
+- **ADAE numbers events that start on one day the same way every time.** Two events of one participant that start on the same day had no fixed order, so `AESEQ` and the row order could differ from one run to the next. They are now ordered by term, end date, grade, seriousness and body system after the start date, so two that still tie are the same in every column. Events that start on different days keep their numbers.
 - **Vital signs have reference ranges.** ADVS fills `STNRLO` and `STNRHI` for the two blood pressures, pulse, temperature and respiratory rate, which were empty. They are generic ranges for an adult at rest, written for simulation: one range for everybody, not taken from a cited source, and not for clinical use. Weight, height and body surface area have none.
 
 ## Tests

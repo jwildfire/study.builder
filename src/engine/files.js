@@ -131,7 +131,7 @@ export const WORKFLOW_HELPERS = [
 ];
 
 /** A stamp of every file R fetches: it changes when any of them does. */
-export const FILES_STAMP = "743f5475b2db";
+export const FILES_STAMP = "86ba65e58917";
 
 /** What each copy was copied from. */
 export const COPIED_FROM = {

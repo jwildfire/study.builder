@@ -94,6 +94,40 @@ local({
     nrow(empty) == 8 && is.character(empty$TRTEMFL) && all(is.na(empty$TRTEMFL)), class(empty$TRTEMFL)
   )
 
+  # ---- Events that start on the same day ----
+  # One participant, six events on one day, given in the order written here and
+  # in the reverse order. The order is by term, then end date; the two Cough
+  # rows are the same in every column.
+  same <- raw
+  same$Raw_SUBJ <- raw$Raw_SUBJ[1, ]
+  same$Raw_SUBJ$subjid <- "TIE"
+  tied <- data.frame(
+    subjid = "TIE", mdrsoc_nsv = "Class", mdrpt_nsv = c("Rash", "Nausea", "Cough", "Rash", "Headache", "Cough"),
+    aetoxgr = 1L, aeser = "N", aest_dt = as.Date("2025-01-10"),
+    aeen_dt = as.Date(c("2025-01-15", "2025-01-12", "2025-01-11", "2025-01-13", "2025-01-11", "2025-01-11")),
+    stringsAsFactors = FALSE
+  )
+  built <- function(rows) {
+    same$Raw_AE <- rows
+    same$ADaM_ADSL <- build("ADSL", same)
+    out <- build("ADAE", same)
+    rownames(out) <- NULL
+    out
+  }
+  forward <- built(tied)
+  backward <- built(tied[nrow(tied):1, ])
+  check(
+    "events of one participant that start on one day come out in the same order, with the same AESEQ, in either input order",
+    identical(forward, backward) && identical(forward$AESEQ, 1:6),
+    paste(forward$AEDECOD, backward$AEDECOD)
+  )
+  check(
+    "events that differ only in the end date are ordered by it, and identical events are told apart by AESEQ alone",
+    identical(forward$AEDECOD, c("Cough", "Cough", "Headache", "Nausea", "Rash", "Rash")) &&
+      identical(forward$ASTDY[5:6] < 0, c(FALSE, FALSE)) && forward$AENDY[5] < forward$AENDY[6],
+    c(forward$AENDY, forward$AESEQ)
+  )
+
   # ---- The reference ranges ----
   advs <- build("ADVS", raw)
   ranges <- list(
