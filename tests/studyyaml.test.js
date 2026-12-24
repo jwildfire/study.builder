@@ -337,12 +337,11 @@ describe('a study with a protocol', () => {
     expect(make({ area: 'Virology' }).notes.join(' ')).not.toContain('therapeutic area');
   });
 
-  it('weights of arms stay in the protocol file, and that sim.data does not read them is said', () => {
+  it('weights of arms stay in the protocol file, where sim.data reads them', () => {
     const arms = PILOT.arms.map((name, at) => ({ name, weight: at + 1 }));
     const made = holds(make(taken({ ...PILOT, arms })));
     expect(JSON.parse(made.files[1].text).arms).toEqual(arms);
-    expect(made.notes.join(' ')).toContain('sim.data does not read them yet');
-    expect(make(taken(PILOT)).notes.join(' ')).not.toContain('weights');
+    expect(made.notes).toEqual(make(taken(PILOT)).notes);
   });
 
   it('each of CDISC’s files read again: the facts it gives, and no others', () => {

@@ -112,7 +112,7 @@ export const COUNTERPARTS = Object.freeze(
       setting: 'outliers',
       label: 'outliers',
       match: 'close',
-      to: 'findings.outliers',
+      to: 'conduct.outliers',
       why: 'Here it is how often odd values turn up at any site. In sim.data it is how many sites are made to stand out.'
     },
     {
@@ -347,12 +347,6 @@ export function studyPartsOf(settings, { random = Math.random } = {}) {
   const saysPhase = protocol && protocol.phase === args.phase;
   if (protocol && protocol.phase && !saysPhase) {
     notes.push(`The phase is the form’s, ${phase.label}, and not the protocol’s.`);
-  }
-
-  if (protocol && protocol.arms.some((arm) => typeof arm !== 'string')) {
-    notes.push(
-      'The protocol gives its arms weights: they are kept in its file, but sim.data does not read them yet and may refuse the study.'
-    );
   }
 
   notes.push(`It starts on ${FIRST_DAY}, as every study built here does.`);
