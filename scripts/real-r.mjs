@@ -131,8 +131,20 @@ check(
 check(
   'ADaM is ADSL, ADAE, ADEG, ADLB and ADVS, each built by its workflow from raw and ADSL',
   first.layers[2].tables.map((table) => table.id).join() === 'ADSL,ADAE,ADEG,ADLB,ADVS' &&
-    first.table('adam', 'ADAE').made.from.join() === 'Raw_AE,ADaM_ADSL'
+    first.table('adam', 'ADAE').made.from.join() === 'Raw_AE,Raw_SUBJ,ADaM_ADSL'
 );
+// The flag and the ranges on tables small enough to read: scripts/real-r-adam.R.
+const adamLines = (
+  await webR.evalRString(readFileSync(path.join(root, 'scripts/real-r-adam.R'), 'utf8'))
+)
+  .split('\n')
+  .map((line) => line.split('\t'));
+check(
+  'the ADaM workflows ran on the small tables',
+  adamLines.length > 10,
+  String(adamLines.length)
+);
+for (const [ok, what, seen] of adamLines) check(what, ok === 'ok', seen);
 const startDays = firstRows(first.table('adam', 'ADAE').text, 500).rows.map((row) => row[8]);
 check(
   'a study day counts from day one and is never 0',
