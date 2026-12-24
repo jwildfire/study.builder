@@ -173,13 +173,14 @@ const built = await StudyBuilder.buildStudy(config.settings);
 
 ## study.yaml
 
-Save study.yaml, beside the ways to keep the form's settings, writes the study as one file for other packages: study.portfolio, which owns its layout (`study.portfolio/study/1`), and sim.data, a simulator of its own, which is to read its id, seed, protocol, conduct and findings. **study.builder's own studies are not built from it yet**: they are gsm.datasim's, made from the settings themselves, and the two simulators give other rows for one seed.
+Save study.yaml, beside the ways to keep the form's settings, writes the study as one file for other packages: study.portfolio, which owns its layout (`study.portfolio/study/1`), and sim.data, a simulator of its own. sim.data reads the file from version 0.5.0, by itself: `ds_run(config = "study.yaml")` in R, `runStudy(db, engine, { config })` in the browser. It takes the id, seed, protocol, conduct and findings. **study.builder's own studies are not built from it yet**: they are gsm.datasim's, made from the settings themselves, and the two simulators give other rows for one seed.
 
 - **What is saved.** `study.yaml`; with a protocol, a zip of `study.yaml` and the protocol file it points to (`protocol.file`), for one folder named by the study's id.
 - **What is in it.** What the form holds and sim.data has a setting for that means the same, under sim.data's own names. Nothing is made up: a setting without one is left out and named on the screen, and where a line is missing sim.data uses its own value. There is no `findings` part, since the form holds nothing that means the same there, so sim.data's own findings settings hold.
 - **Three lines nobody typed.** `conduct.start_dt`, since the snapshot dates need it; a drawn `seed` when the form has none; and `build.treatment_codes: held`, with which study.portfolio hides the arms, though a study built here shows them. The screen says each once the file is saved.
 - **No package is named**: study.builder does not know which versions a study is to run on.
 - **Arms with weights.** They stay in the protocol file, where sim.data reads them.
+- **Which sim.data.** The efficacy score (`conduct.scores`, and `conduct.arm_effects` for its effect by arm) needs sim.data 0.7.0 or later; 0.5.0 refuses a file that holds either. A protocol with no arms does not run: sim.data needs at least one arm. The screen says each after saving.
 - **With no page.** `studyYamlOf(settings)` gives `text`, `parts`, `files` (each a name and a text), `left` and `notes`. `yamlOf(parts)` is the writer: names, lists, text, numbers, true and false, with a text in quotes unless it is plain words, read back to the same values by YAML 1.1 and 1.2. It refuses what it cannot write so.
 
 ```js

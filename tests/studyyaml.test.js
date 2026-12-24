@@ -19,6 +19,8 @@ import { StudyBuilderError } from '../src/engine/build.js';
 import { configOf } from '../src/engine/saved.js';
 import {
   COUNTERPARTS,
+  NEEDS_SCORES_NOTE,
+  NO_ARMS_NOTE,
   STUDY_YAML_FORMAT,
   idOf,
   snapshotDates,
@@ -433,6 +435,24 @@ describe('a study with a protocol', () => {
     expect(make(taken(PILOT, { efficacy: null })).parts.conduct).not.toHaveProperty('scores');
   });
 
+  it('says which sim.data a score needs, and that a protocol with no arms does not run, and neither in the ordinary case', () => {
+    expect(NEEDS_SCORES_NOTE).toContain('sim.data 0.7.0 or later');
+    expect(NO_ARMS_NOTE).toContain('at least one arm');
+    const start = efficacyOf(PILOT);
+    const scored = make(taken(PILOT, { efficacy: { ...start, sd: 8 } }));
+    expect(scored.parts.conduct).toHaveProperty('scores');
+    expect(scored.notes).toContain(NEEDS_SCORES_NOTE);
+    expect(scored.notes).not.toContain(NO_ARMS_NOTE);
+    const armless = make(taken({ ...PILOT, arms: [] }, { efficacy: null }));
+    expect(armless.parts.protocol).toHaveProperty('file');
+    expect(armless.notes).toContain(NO_ARMS_NOTE);
+    expect(armless.notes).not.toContain(NEEDS_SCORES_NOTE);
+    for (const plain of [make(), make(taken(PILOT)), make(taken(PILOT, { efficacy: null }))]) {
+      expect(plain.notes).not.toContain(NEEDS_SCORES_NOTE);
+      expect(plain.notes).not.toContain(NO_ARMS_NOTE);
+    }
+  });
+
   it('a score sim.data would refuse, or measure elsewhere, is left out with the reason', () => {
     const start = { ...efficacyOf(PILOT), sd: 8 };
     const why = (change, protocol = PILOT) => {
@@ -484,6 +504,21 @@ describe('names and texts from strangers', () => {
       expect(made.parts.study.title, name).toBe(name.trim());
       expect(made.parts.id).toMatch(/^[a-z0-9][a-z0-9-]{0,59}$/);
       expect(made.parts.id.endsWith('-')).toBe(false);
+    }
+  });
+
+  it('writes plain YAML only: no anchor, alias, tag, merge key, directive, second document or byte order mark', () => {
+    for (const name of NAMES.filter((one) => one.length < 100)) {
+      const { text } = make({ name, seed: 7 });
+      expect(text.charCodeAt(0)).not.toBe(0xfeff);
+      for (const line of text.split('\n')) {
+        if (!line || line.startsWith('#')) continue;
+        expect(line).not.toMatch(/^(%|---|\.\.\.)/);
+        const key = /^(\s*(?:- )*)([A-Za-z][A-Za-z0-9_.]*):(?: (.*))?$/.exec(line);
+        const value = key ? (key[3] ?? '') : line.replace(/^\s*- /, '');
+        // A value is a quoted text, a bare word or number, or an empty list or map.
+        expect(value).toMatch(/^("(?:[^"\\]|\\.)*"|[A-Za-z0-9][^&*!#%@`|>{}[\]?<:,]*|\[\]|\{\}|)$/);
+      }
     }
   });
 
@@ -676,6 +711,23 @@ describe('on the builder’s screen', () => {
     }
     expect(text).toContain('  file: cdisc-pilot-lzzt.protocol.json\n');
     expect(text).toContain('"format": "study.builder/protocol/1"');
+  });
+
+  it('shows the sim.data notes as plain text, and only when they apply', () => {
+    const noted = () => q('[data-saved="study-yaml"]').textContent;
+    mounted({ name: 'Plain' });
+    press();
+    expect(noted()).not.toContain(NEEDS_SCORES_NOTE);
+    expect(noted()).not.toContain(NO_ARMS_NOTE);
+    mounted(taken(PILOT, { efficacy: { ...efficacyOf(PILOT), sd: 8 } }));
+    press();
+    expect(noted()).toContain(NEEDS_SCORES_NOTE);
+    expect(noted()).not.toContain(NO_ARMS_NOTE);
+    mounted(taken({ ...PILOT, arms: [] }, { efficacy: null }));
+    press();
+    expect(noted()).toContain(NO_ARMS_NOTE);
+    expect(noted()).not.toContain(NEEDS_SCORES_NOTE);
+    expect(q('.sb-keep [data-saved] *')).toBeNull();
   });
 
   it('a form that would not build saves nothing, and says why by the Build button', () => {

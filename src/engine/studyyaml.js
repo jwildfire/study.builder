@@ -287,6 +287,13 @@ function scoreParts(given, protocol) {
 }
 const beyond = (number) => Math.abs(number) > SCORE_LIMIT;
 
+/** Said after saving a file that holds conduct.scores or conduct.arm_effects. */
+export const NEEDS_SCORES_NOTE =
+  'This file holds an efficacy score, so it needs sim.data 0.7.0 or later to run; an earlier sim.data refuses it.';
+/** Said after saving a protocol that has no arms. */
+export const NO_ARMS_NOTE =
+  'This protocol has no arms, and sim.data needs at least one arm to run it.';
+
 /** A whole number to seed a study with, for a form that has none. */
 const drawnSeed = (random) => 1 + Math.floor(random() * 999999);
 
@@ -367,6 +374,8 @@ export function studyPartsOf(settings, { random = Math.random } = {}) {
   }
   leave('domains');
   leave('layers');
+  if (score.scores || score.arm_effects) notes.push(NEEDS_SCORES_NOTE);
+  if (protocol && !protocol.arms.length) notes.push(NO_ARMS_NOTE);
 
   return {
     id,
