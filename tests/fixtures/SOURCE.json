@@ -1,0 +1,15 @@
+{
+  "what": "The schema of study.yaml, which study.portfolio owns. The tests hold what study.builder writes to it.",
+  "repository": "study.portfolio",
+  "commit": "75ee9a8d5f6a3664cc1dca2dfa59162170553f0c",
+  "license": "Apache-2.0",
+  "changes": "None: the file is as it is at that commit.",
+  "files": [
+    {
+      "file": "study.schema.json",
+      "source": "schema/study.schema.json",
+      "sha256": "f550a60ab7e8d7bd4c3931d3699e20feb2461f7ac41c529f4d11baecc6de3183",
+      "bytes": 6684
+    }
+  ]
+}

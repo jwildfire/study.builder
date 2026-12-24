@@ -91,6 +91,13 @@ export {
   settingsOfArgs
 } from './engine/saved.js';
 export {
+  COUNTERPARTS,
+  STUDY_YAML_FORMAT,
+  studyPartsOf,
+  studyYamlOf,
+  yamlOf
+} from './engine/studyyaml.js';
+export {
   KIND_MARKS,
   STUDIES_FORMAT,
   STUDY_KINDS,

@@ -120,6 +120,7 @@ export function mount(
     stage: '',
     problems: [],
     failure: '',
+    yaml: null, // what the last study.yaml saved has in it, and the form it was made from
     said: '', // what the last open or save did, in a sentence
     saidKind: 'note',
     study: openingStudy || null,
@@ -403,8 +404,10 @@ export function mount(
     if ((action === 'more' || action === 'details') && key !== null) {
       return `[data-action=${quoted(action)}][data-more=${quoted(key)}]`;
     }
-    // The study's Save or download panel, and saving from it, which draws again.
-    if (action === 'files' || action === 'save-study') return `[data-action=${quoted(action)}]`;
+    // The study's Save or download panel, and saving from it or a study.yaml, which draws again.
+    if (['files', 'save-study', 'save-study-yaml'].includes(action)) {
+      return `[data-action=${quoted(action)}]`;
+    }
     for (const choice of CHOICES) {
       const picks = active.localName === 'button' ? active.getAttribute(`data-${choice}`) : null;
       if (picks !== null) return `button[data-${choice}=${quoted(picks)}]`;

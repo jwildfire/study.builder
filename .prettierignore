@@ -7,3 +7,4 @@ dist
 protocols
 .claude
 studies/index.json
+tests/fixtures/study.schema.json
