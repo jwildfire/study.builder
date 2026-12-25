@@ -1,0 +1,405 @@
+{
+  "what": "The sha256 of each raw table of simdata-study.yaml as CSV, on both of its days: made in R by sim.data, and written by study.portfolio’s table_csv(); and, in `held`, those that differ once study.portfolio’s blind_tables() has written Blinded for every arm.",
+  "simData": {
+    "version": "0.8.0",
+    "commit": "a22cc80a9d78f744878b8efaa5241999a0aad4d8"
+  },
+  "duckdb": "v2.0.1",
+  "r": "4.6.2",
+  "tables": [
+    {
+      "table": "Raw_AE",
+      "day": "2024-09-30",
+      "rows": 67,
+      "columns": 18,
+      "sha256": "07551b8dc5551b0a94008acd239aa954f6fad42c5daeaed869032c7cd79c53b4"
+    },
+    {
+      "table": "Raw_AntiCancer",
+      "day": "2024-09-30",
+      "rows": 8,
+      "columns": 6,
+      "sha256": "b8265ca9b97efc006220df35c2bb2fa863bcdba3a8e1c04ea49fbe1bb78f0ad5"
+    },
+    {
+      "table": "Raw_Baseline",
+      "day": "2024-09-30",
+      "rows": 60,
+      "columns": 5,
+      "sha256": "b9d7c9d43a308f204570feb2aa3b832e25b90bb2ad99bf9176e9e65c380c9078"
+    },
+    {
+      "table": "Raw_BURDEN",
+      "day": "2024-09-30",
+      "rows": 5,
+      "columns": 4,
+      "sha256": "0c1a10f954dc0f9aa7eddd0c91b798dd98039591cbcbbc83229f6e3117e316cf"
+    },
+    {
+      "table": "Raw_ConMeds",
+      "day": "2024-09-30",
+      "rows": 64,
+      "columns": 8,
+      "sha256": "53de48aa5c6cdd970d7319103baf6b257f7be7b5b1034e20d1b459319876d585"
+    },
+    {
+      "table": "Raw_Consents",
+      "day": "2024-09-30",
+      "rows": 5,
+      "columns": 7,
+      "sha256": "b4f88fa1307e0ab8ab8f9af6d1e210dd927501f3725e2587224fba42c41d3b84"
+    },
+    {
+      "table": "Raw_DATACHG",
+      "day": "2024-09-30",
+      "rows": 4321,
+      "columns": 9,
+      "sha256": "e2095ce8507d312e0023fdf611f1b109f25d3b2727be627856e93d7e08fe9179"
+    },
+    {
+      "table": "Raw_DATAENT",
+      "day": "2024-09-30",
+      "rows": 1047,
+      "columns": 8,
+      "sha256": "f60669f5f606b1abc6ab97267a4145fd4834ccd3883dffb80885956c5d0d6c7a"
+    },
+    {
+      "table": "Raw_Death",
+      "day": "2024-09-30",
+      "rows": 0,
+      "columns": 6,
+      "sha256": "488371aac759b5dd4075f88c0457b328446f9be697a3f27122a01b913c6d0afc"
+    },
+    {
+      "table": "Raw_EG",
+      "day": "2024-09-30",
+      "rows": 279,
+      "columns": 9,
+      "sha256": "ca7ef0b82b4f6b07d34c85666ed5b2448d1e35c3992372efb892e34a9590d244"
+    },
+    {
+      "table": "Raw_ENROLL",
+      "day": "2024-09-30",
+      "rows": 60,
+      "columns": 10,
+      "sha256": "aa65e745a8f48bd7212b8dadba8c932a45552428c3048bc94192459e260e8d9a"
+    },
+    {
+      "table": "Raw_IE",
+      "day": "2024-09-30",
+      "rows": 1200,
+      "columns": 9,
+      "sha256": "0c8d0e65a5edaf9f463f70b20618c7704fdcb7088dbb83bc64b101e2a4ef72a6"
+    },
+    {
+      "table": "Raw_LB",
+      "day": "2024-09-30",
+      "rows": 6240,
+      "columns": 10,
+      "sha256": "80ab95644d412d70bd00e4cbc75273e3074b3a1d1effee97b83ee841a785e79f"
+    },
+    {
+      "table": "Raw_OverallResponse",
+      "day": "2024-09-30",
+      "rows": 47,
+      "columns": 7,
+      "sha256": "02f191106e75ebbe562fe10ac02ba91350f956f9d09f900d36beb9c80e92c65c"
+    },
+    {
+      "table": "Raw_PD",
+      "day": "2024-09-30",
+      "rows": 31,
+      "columns": 8,
+      "sha256": "4853e22ae00c70c0ec5f501893e1cf0e61d955f25ff7af5421dd8edf1d1495dd"
+    },
+    {
+      "table": "Raw_PK",
+      "day": "2024-09-30",
+      "rows": 292,
+      "columns": 8,
+      "sha256": "98cc35e1619c08a5619c2658f46241cb713d04b28adf90b2b393c01950830e46"
+    },
+    {
+      "table": "Raw_QS",
+      "day": "2024-09-30",
+      "rows": 74,
+      "columns": 8,
+      "sha256": "5c877a8bb63f7280899e4aed2a03d0ac2c69ba3acfcb87f6418f4bc2332d4317"
+    },
+    {
+      "table": "Raw_QUERY",
+      "day": "2024-09-30",
+      "rows": 297,
+      "columns": 8,
+      "sha256": "cb74a430a013ef504016f32f1f13d04ac08f1dd2e2d0dd1b2b528eed8889ebec"
+    },
+    {
+      "table": "Raw_Randomization",
+      "day": "2024-09-30",
+      "rows": 43,
+      "columns": 9,
+      "sha256": "6bd9dc462601d683c3f7d8142aaa54393aa70e352c565ad4d799bbe24131dbf1"
+    },
+    {
+      "table": "Raw_SDRGCOMP",
+      "day": "2024-09-30",
+      "rows": 10,
+      "columns": 8,
+      "sha256": "ec27e1aaee3939a8d3dc8416c8931fa14b0cf9aeec3ecdf39869d48f2074f177"
+    },
+    {
+      "table": "Raw_SDRWORKLOAD",
+      "day": "2024-09-30",
+      "rows": 6,
+      "columns": 8,
+      "sha256": "b1a5422624d1827eb2a38fe1808c689d2abdfcb97a520aeb00ea6f82c6cad091"
+    },
+    {
+      "table": "Raw_SITE",
+      "day": "2024-09-30",
+      "rows": 6,
+      "columns": 11,
+      "sha256": "2c98ba86af8e910dc60d979cdd4f2dac56f568e2ba516ab56531108db1a4efed"
+    },
+    {
+      "table": "Raw_STUDCOMP",
+      "day": "2024-09-30",
+      "rows": 10,
+      "columns": 9,
+      "sha256": "4e55097c04335358e410354d8fce8266b7d1efd4fc5fbf5f57faf7d367858a17"
+    },
+    {
+      "table": "Raw_STUDY",
+      "day": "2024-09-30",
+      "rows": 1,
+      "columns": 17,
+      "sha256": "020435cfa35b4bb4b8444eaef2fe149b42c1b4c8fd4126273a09789c55cebf77"
+    },
+    {
+      "table": "Raw_SUBJ",
+      "day": "2024-09-30",
+      "rows": 60,
+      "columns": 41,
+      "sha256": "7b54abedcd1126be0033e083fd6cdc75f2276391c1fa77e30a1f71ae23ceb924"
+    },
+    {
+      "table": "Raw_VISIT",
+      "day": "2024-09-30",
+      "rows": 209,
+      "columns": 8,
+      "sha256": "09288df1b4d9a3527a71dee120ada2349e465056cc4492e8251c38fb7f4c490e"
+    },
+    {
+      "table": "Raw_VS",
+      "day": "2024-09-30",
+      "rows": 207,
+      "columns": 15,
+      "sha256": "d40009c9bd4992b1d3dcf54d2128141721e3e7dfcde7fb12f790e0a74b59612d"
+    },
+    {
+      "table": "Raw_AE",
+      "day": "2025-02-27",
+      "rows": 135,
+      "columns": 18,
+      "sha256": "302ce2401de2f056fad1d689eb397d003eb80fa0fcd63c1646e24df64e4a5db1"
+    },
+    {
+      "table": "Raw_AntiCancer",
+      "day": "2025-02-27",
+      "rows": 11,
+      "columns": 6,
+      "sha256": "5b0b024cdd0dd53a3ec357b69092b95bd0937b74fbc943b222859e6cb438159b"
+    },
+    {
+      "table": "Raw_Baseline",
+      "day": "2025-02-27",
+      "rows": 60,
+      "columns": 5,
+      "sha256": "b9d7c9d43a308f204570feb2aa3b832e25b90bb2ad99bf9176e9e65c380c9078"
+    },
+    {
+      "table": "Raw_BURDEN",
+      "day": "2025-02-27",
+      "rows": 5,
+      "columns": 4,
+      "sha256": "0c1a10f954dc0f9aa7eddd0c91b798dd98039591cbcbbc83229f6e3117e316cf"
+    },
+    {
+      "table": "Raw_ConMeds",
+      "day": "2025-02-27",
+      "rows": 117,
+      "columns": 8,
+      "sha256": "d16cf8230e8dd909a23386b24e60e0e38e50617c243cdef4a27e5114dd5c48b7"
+    },
+    {
+      "table": "Raw_Consents",
+      "day": "2025-02-27",
+      "rows": 6,
+      "columns": 7,
+      "sha256": "ca4cae3cf7b3241f8b6f0d929e64cd23f0429e542ecfc7fcc4e3da8b7202d48a"
+    },
+    {
+      "table": "Raw_DATACHG",
+      "day": "2025-02-27",
+      "rows": 6778,
+      "columns": 9,
+      "sha256": "f4f8112b2b80fe0b7d61c05fcec817ba71851c22707768e3405fd4c10a3f2739"
+    },
+    {
+      "table": "Raw_DATAENT",
+      "day": "2025-02-27",
+      "rows": 1627,
+      "columns": 8,
+      "sha256": "bb1bad8b2e4c3cd02b3cb03a5eb2f4e6626b445f1f4195ed1f5a8d507fc0612d"
+    },
+    {
+      "table": "Raw_Death",
+      "day": "2025-02-27",
+      "rows": 0,
+      "columns": 6,
+      "sha256": "488371aac759b5dd4075f88c0457b328446f9be697a3f27122a01b913c6d0afc"
+    },
+    {
+      "table": "Raw_EG",
+      "day": "2025-02-27",
+      "rows": 294,
+      "columns": 9,
+      "sha256": "55625ced9d350c05c71add1c4c2839c38f3c6ea79c1e71477bee5a14c14393ac"
+    },
+    {
+      "table": "Raw_ENROLL",
+      "day": "2025-02-27",
+      "rows": 60,
+      "columns": 10,
+      "sha256": "aa65e745a8f48bd7212b8dadba8c932a45552428c3048bc94192459e260e8d9a"
+    },
+    {
+      "table": "Raw_IE",
+      "day": "2025-02-27",
+      "rows": 1200,
+      "columns": 9,
+      "sha256": "0c8d0e65a5edaf9f463f70b20618c7704fdcb7088dbb83bc64b101e2a4ef72a6"
+    },
+    {
+      "table": "Raw_LB",
+      "day": "2025-02-27",
+      "rows": 9570,
+      "columns": 10,
+      "sha256": "00c570a09191e92de567d9eec5572787e5f278096a6f8ab3ff24c9dba876a420"
+    },
+    {
+      "table": "Raw_OverallResponse",
+      "day": "2025-02-27",
+      "rows": 114,
+      "columns": 7,
+      "sha256": "2a53f6f5ce0db1725cb8ba2af1253f965c8a46b7ac2db1f6bf40a747e11da040"
+    },
+    {
+      "table": "Raw_PD",
+      "day": "2025-02-27",
+      "rows": 51,
+      "columns": 8,
+      "sha256": "62e06fe271f9a50110facb60c211b3fac114e08368bcb83217b41ad7f5640016"
+    },
+    {
+      "table": "Raw_PK",
+      "day": "2025-02-27",
+      "rows": 292,
+      "columns": 8,
+      "sha256": "98cc35e1619c08a5619c2658f46241cb713d04b28adf90b2b393c01950830e46"
+    },
+    {
+      "table": "Raw_QS",
+      "day": "2025-02-27",
+      "rows": 80,
+      "columns": 8,
+      "sha256": "a4e9265b9ffd3ea7d19a4109904a01a6e17d6d92bd16ef4d84d557d22427e1c3"
+    },
+    {
+      "table": "Raw_QUERY",
+      "day": "2025-02-27",
+      "rows": 461,
+      "columns": 8,
+      "sha256": "b0ce0af274a2eb62f50e2771cd06f9d4c94921d10a78e7e9fa8660da9bb17dcb"
+    },
+    {
+      "table": "Raw_Randomization",
+      "day": "2025-02-27",
+      "rows": 43,
+      "columns": 9,
+      "sha256": "6bd9dc462601d683c3f7d8142aaa54393aa70e352c565ad4d799bbe24131dbf1"
+    },
+    {
+      "table": "Raw_SDRGCOMP",
+      "day": "2025-02-27",
+      "rows": 42,
+      "columns": 8,
+      "sha256": "e1c1d9e43f057c90a948cc64edb15be76f522e7abda22152bc8d218398b4a144"
+    },
+    {
+      "table": "Raw_SDRWORKLOAD",
+      "day": "2025-02-27",
+      "rows": 6,
+      "columns": 8,
+      "sha256": "80dbe761b20138534f3a3474da4b9571d2063eaeb205ddc3481fc5f151d29d2d"
+    },
+    {
+      "table": "Raw_SITE",
+      "day": "2025-02-27",
+      "rows": 6,
+      "columns": 11,
+      "sha256": "2c98ba86af8e910dc60d979cdd4f2dac56f568e2ba516ab56531108db1a4efed"
+    },
+    {
+      "table": "Raw_STUDCOMP",
+      "day": "2025-02-27",
+      "rows": 42,
+      "columns": 9,
+      "sha256": "508a6f6d1bcd184fb1c758685d74d85637a70c79d4718d5c1987c17619fc8269"
+    },
+    {
+      "table": "Raw_STUDY",
+      "day": "2025-02-27",
+      "rows": 1,
+      "columns": 17,
+      "sha256": "020435cfa35b4bb4b8444eaef2fe149b42c1b4c8fd4126273a09789c55cebf77"
+    },
+    {
+      "table": "Raw_SUBJ",
+      "day": "2025-02-27",
+      "rows": 60,
+      "columns": 41,
+      "sha256": "f4d1489549ddbf8d0e713c3e44391e375b1927f0f4990520438f3f0d309e6ca8"
+    },
+    {
+      "table": "Raw_VISIT",
+      "day": "2025-02-27",
+      "rows": 319,
+      "columns": 8,
+      "sha256": "69f2121b99e624595767333a7babe9c242d8e0cedbf5808d6e1d38db21a258d5"
+    },
+    {
+      "table": "Raw_VS",
+      "day": "2025-02-27",
+      "rows": 319,
+      "columns": 15,
+      "sha256": "cc5e1213af8d1fb8d4cbd9f43f3589bac75095177130e4a3858ac60c79629b38"
+    }
+  ],
+  "held": [
+    {
+      "table": "Raw_Randomization",
+      "day": "2024-09-30",
+      "rows": 43,
+      "columns": 9,
+      "sha256": "3649559ecf5ac67e30cf70919db12636c6b4c1cc856dded89330296a38560d25"
+    },
+    {
+      "table": "Raw_Randomization",
+      "day": "2025-02-27",
+      "rows": 43,
+      "columns": 9,
+      "sha256": "3649559ecf5ac67e30cf70919db12636c6b4c1cc856dded89330296a38560d25"
+    }
+  ]
+}

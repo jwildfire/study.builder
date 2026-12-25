@@ -747,6 +747,17 @@ describe('on the builder’s screen', () => {
     expect(q('[data-saved]').textContent).toContain('Its id is img-src-x-onerror-alert-1');
   });
 
+  it('a part that is another tool’s may have any names, in quotes where they need them', () => {
+    const build = { 'data-cut': 1, yes: 2, 1.5: 3, 'a: b #c': [{ '- x': 'y' }], Größe: 4 };
+    const text = yamlOf({ build, conduct: { a: 1 } }, {}, { anyName: ['build'] });
+    for (const version of ['1.1', '1.2']) expect(parse(text, { version }).build).toEqual(build);
+    const refused = /A name in study\.yaml may hold/;
+    expect(() => yamlOf({ build })).toThrow(refused);
+    expect(() => yamlOf({ conduct: build }, {}, { anyName: ['build'] })).toThrow(refused);
+    const long = { build: { ['x'.repeat(1001)]: 1 } };
+    expect(() => yamlOf(long, {}, { anyName: ['build'] })).toThrow();
+  });
+
   it('a page has the maker and the writer', () => {
     expect(StudyBuilder.studyYamlOf(DEFAULTS).parts.format).toBe(StudyBuilder.STUDY_YAML_FORMAT);
     expect(StudyBuilder.studyPartsOf(DEFAULTS).id).toBe('built-001');

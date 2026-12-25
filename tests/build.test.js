@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterAll, afterEach, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -521,8 +521,27 @@ describe('the loader on a page', () => {
   }
   const q = (selector) => document.querySelector(selector);
   const press = (action) => q(`[data-action="${action}"]`).click();
+  // A checksum is worked out off the page's thread and takes as long as it takes
+  // on a busy machine: the six turns are counted once none is on its way.
+  const { subtle } = globalThis.crypto;
+  let digest;
+  let own;
+  let summing = 0;
+  beforeAll(() => {
+    own = Object.hasOwn(subtle, 'digest');
+    digest = subtle.digest;
+    subtle.digest = (...given) => {
+      summing += 1;
+      return digest.apply(subtle, given).finally(() => (summing -= 1));
+    };
+  });
+  afterAll(() => {
+    if (own) subtle.digest = digest;
+    else delete subtle.digest;
+  });
   const settle = async () => {
-    for (let turn = 0; turn < 6; turn += 1) await new Promise((resolve) => setTimeout(resolve, 0));
+    for (let turn = 0; turn < 6; turn = summing ? 0 : turn + 1)
+      await new Promise((resolve) => setTimeout(resolve, 0));
   };
   const SETTINGS_ONLY = {
     id: 'big',
@@ -1824,5 +1843,20 @@ describe('the row that opens', () => {
     // Ids differ between mounts, and a key of any text makes a usable one.
     expect(domOf(document).id('schedule')).not.toBe(id('schedule'));
     expect(id('row:preset:a b"c')).toMatch(/^[\w-]+$/);
+  });
+
+  it('has ids that work and differ, whatever a page has put where the count is kept', () => {
+    const key = Symbol.for('study-builder-mounts');
+    const before = globalThis[key];
+    const odds = [NaN, Infinity, 1.5, 2 ** 53, '7', 'a b', null, true, {}, 1n, Symbol('q')];
+    try {
+      for (const odd of odds) {
+        globalThis[key] = odd;
+        const ids = [1, 2].map(() => domOf(document).id('hatch'));
+        expect(ids, String(odd)).toEqual(['sb1-hatch', 'sb2-hatch']);
+      }
+    } finally {
+      globalThis[key] = before;
+    }
   });
 });

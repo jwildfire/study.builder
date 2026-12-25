@@ -12,25 +12,13 @@ import { mount as mountAt } from './app/widget.js';
 import { mountStudy as mountStudyAt } from './study/widget.js';
 import { mountPicker as mountPickerAt } from './portfolio/picker.js';
 import { buildStudy as build, createBuilder as create } from './engine/build.js';
+import { withBase } from './shared/base.js';
 
 /* global __STUDY_BUILDER_VERSION__ */
 
 /** study.builder's version. */
 export const version =
   typeof __STUDY_BUILDER_VERSION__ === 'string' ? __STUDY_BUILDER_VERSION__ : 'dev';
-
-// The folder of the script that defined StudyBuilder: its `r/` and `vendor/`
-// folders are served beside it, so that is where R's files are fetched from
-// unless a page says otherwise.
-const scriptBase = (() => {
-  try {
-    const script = typeof document !== 'undefined' ? document.currentScript : null;
-    return script && script.src ? new URL('.', script.src).href : './';
-  } catch {
-    return './';
-  }
-})();
-const withBase = (options = {}) => ({ base: scriptBase, ...options });
 
 /** Mount the portfolio, the builder and the study view on a page; see app/widget.js. */
 export const mount = (target, options) => mountAt(target, withBase(options));

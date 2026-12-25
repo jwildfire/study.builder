@@ -283,6 +283,58 @@ describe('the ADaM workflows', () => {
     }
   });
 
+  // What the queries make of a small table is held by scripts/real-r-adam.R, with real R.
+  const named = (id) => adamWorkflows.find((workflow) => workflow.meta.ID === id);
+
+  it('ADAE’s last column is the treatment-emergent flag, off the first dose and not ADSL’s day one', () => {
+    const adae = named('ADAE');
+    expect(Object.keys(adae.columns).at(-1)).toBe('TRTEMFL');
+    expect(adae.steps.at(-1).params.strQuery).toMatch(/ END AS TRTEMFL FROM df ORDER BY/);
+    // TRTSDT holds the enrollment date for a participant who was never dosed.
+    expect(adae.columns.TRTEMFL.from).toBe('Raw_AE.aest_dt, Raw_SUBJ.firstdosedate');
+    expect(Object.keys(adae.spec.Raw_SUBJ)).toEqual(['subjid', 'firstdosedate']);
+    expect(adae.columns.TRTEMFL.how).toContain('never dosed');
+  });
+
+  it('ADLB and ADVS write the same columns in the same order, so they stack', () => {
+    expect(Object.keys(named('ADVS').columns)).toEqual(Object.keys(named('ADLB').columns));
+  });
+
+  it('ADVS says the ranges its query writes, and that they are not for clinical use', () => {
+    const { steps, columns } = named('ADVS');
+    const query = steps.at(-1).params.strQuery;
+    const words = {
+      sysbp: ['systolic blood pressure', 'mmHg'],
+      diabp: ['diastolic blood pressure', 'mmHg'],
+      pulse: ['pulse', 'beats/min'],
+      temp: ['temperature', 'C'],
+      resp: ['respiratory rate', 'breaths/min']
+    };
+    const limits = {
+      STNRLO: { sysbp: 90, diabp: 60, pulse: 60, temp: 36.1, resp: 12 },
+      STNRHI: { sysbp: 140, diabp: 90, pulse: 100, temp: 37.2, resp: 20 }
+    };
+    for (const [column, by] of Object.entries(limits)) {
+      const [, cases] = query.match(
+        new RegExp(`CAST\\(CASE vital ([^()]*) END AS DOUBLE\\) AS ${column}`)
+      );
+      const written = [...cases.matchAll(/WHEN '(\w+)' THEN ([\d.]+)/g)];
+      expect(Object.fromEntries(written.map(([, test, value]) => [test, Number(value)]))).toEqual(
+        by
+      );
+      expect(cases).not.toContain('ELSE');
+      const { how } = columns[column];
+      for (const [test, value] of Object.entries(by)) {
+        expect(how).toContain(`${words[test][0]} ${value} ${words[test][1]}`);
+      }
+      for (const said of ['adult at rest', 'one range for everybody', 'not from a cited source']) {
+        expect(how).toContain(said);
+      }
+      expect(how).toContain('not for clinical use');
+      expect(how).toContain('Empty for weight, height and body surface area');
+    }
+  });
+
   it('read a join’s second table under a quoted key, which YAML would otherwise read as true', () => {
     for (const file of WORKFLOW_FILES) {
       const text = readFileSync(path.join(root, file), 'utf8');

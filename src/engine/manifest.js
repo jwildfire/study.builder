@@ -8,18 +8,7 @@
 // addition: each table names its layer and what made it. It is study.builder's
 // own format, named in `format`; it does not claim to be gsm.core's.
 
-const hex = (buffer) =>
-  [...new Uint8Array(buffer)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-
-/**
- * A text's SHA-256, in hex.
- * @param {string} text The text.
- * @returns {Promise<string>} The checksum.
- */
-export async function sha256(text) {
-  const bytes = new TextEncoder().encode(text);
-  return hex(await globalThis.crypto.subtle.digest('SHA-256', bytes));
-}
+import { sha256 } from '../shared/hash.js';
 
 /** The manifest's format, by name and version. */
 export const MANIFEST_FORMAT = 'study.builder/manifest/1';

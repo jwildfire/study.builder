@@ -2,6 +2,21 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="
+        default-src 'none';
+        script-src 'self';
+        style-src 'self' https://fonts.googleapis.com;
+        font-src https://fonts.gstatic.com;
+        img-src 'self' data:;
+        media-src 'self';
+        connect-src 'self';
+        base-uri 'none';
+        form-action 'none';
+        object-src 'none';
+      "
+    />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>About · study.builder</title>
     <meta
@@ -52,6 +67,16 @@
             >
               <use href="./icons.svg#mod-viewer" /></svg
             >Viewer</a
+          >
+          <a href="./settings.html"
+            ><svg
+              class="mod-icon mod-settings"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="./icons.svg#mod-settings" /></svg
+            >Settings</a
           >
           <a href="./about.html" aria-current="page">About</a>
           <a

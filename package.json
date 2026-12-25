@@ -1,6 +1,6 @@
 {
   "name": "study.builder",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Simulate a clinical trial in the browser with a modified copy of gsm.datasim and hand its data to any page.",
   "license": "Apache-2.0",
   "private": true,
@@ -13,7 +13,10 @@
     "share": "node scripts/share-image.mjs",
     "files": "node scripts/files.mjs",
     "files:check": "node scripts/files.mjs --check",
+    "simdata": "node scripts/simdata.mjs",
+    "simdata:checks": "node scripts/simdata-checks.mjs",
     "test": "vitest run",
+    "test:duckdb": "node scripts/build.mjs && node scripts/real-duckdb.mjs",
     "test:r": "node scripts/real-r.mjs",
     "test:r:protocols": "node scripts/real-r-protocols.mjs",
     "test:r:pharmaverse": "node scripts/real-r-pharmaverse.mjs",

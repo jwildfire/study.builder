@@ -9,7 +9,8 @@ export const count = (number, noun) =>
 /** What an error says. */
 export const messageOf = (error) => (error && error.message ? error.message : String(error));
 
-let mounts = 0;
+/** Where a page keeps its count of mounts: every bundle on it finds the same one by this name. */
+const MOUNTS = Symbol.for('study-builder-mounts');
 
 /**
  * The makers every screen uses.
@@ -21,12 +22,17 @@ let mounts = 0;
  * `onToggle(!open)`; the caller keeps which rows are open and draws again.
  *
  * `id(key)` is an element id made from a key, the same on every draw and
- * different in every mount.
+ * different in every mount on a page, whichever bundle it is of: one count is
+ * kept for the page, on `globalThis`.
  * @param {Document} doc The document to make elements in.
  * @returns {{el: Function, button: Function, more: Function, id: Function}} `el(tag, className, text)`, `button(className, label, onClick, action)`, `more(options)` and `id(key)`.
  */
 export function domOf(doc) {
-  const prefix = `sb${(mounts += 1)}`;
+  // Any script on the page can write there. What is no count is not counted on: ids need one.
+  const before = globalThis[MOUNTS];
+  const mount = (Number.isSafeInteger(before) ? before : 0) + 1;
+  globalThis[MOUNTS] = mount;
+  const prefix = `sb${mount}`;
   const el = (tag, className, text) => {
     const node = doc.createElement(tag);
     if (className) node.className = className;
