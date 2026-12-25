@@ -124,7 +124,8 @@ export function simulator(tools) {
   /** How far a run is. */
   function progressSaid({ at }) {
     if (!at) return 'Getting DuckDB and sim.data ready. On a slow line this takes some minutes.';
-    if (!at.workflow) return `Writing the tables out, ${some(at.rows, 'row')}.`;
+    // Without the number: it counts rows that no table shows, entered after the day or never.
+    if (!at.workflow) return 'Writing the tables out.';
     const rows = `${some(at.rows, 'row')} so far`;
     return now().shown
       ? `Simulating ${at.workflow.replaceAll('_', ' ')}: ${rows}.`

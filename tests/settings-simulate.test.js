@@ -78,6 +78,7 @@ vi.mock('http://localhost:3000/lib/vendor/sim.data/sim.data-engine.mjs', async (
     },
     snapshot: async (_, day) => {
       seen.day = day;
+      seen.writing = told();
       return ['raw_ae', 'raw_randomization'];
     }
   };
@@ -202,6 +203,8 @@ describe('Simulate', () => {
     expect(control('simulate').textContent).toBe('Stop');
     go();
     await until(handle, 'stale');
+    // sim.data's own count is of every row made, more than the tables have.
+    expect(seen.writing).toBe('Writing the tables out.');
     expect(seen.configs).toHaveLength(1);
     expect(aloud()).toMatch(
       /^The tables are made: 2 tables with 4 rows, .* These tables were made before your last change\.$/
