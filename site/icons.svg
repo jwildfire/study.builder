@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg">
-  <!-- The three modules' icons: a small hex in the module's hue with a glyph
+  <!-- The modules' icons: a small hex in the module's hue with a glyph
        inside in the text color. A page draws one with a use element that
-       points at icons.svg#mod-studies (or mod-builder, mod-viewer). site.css
-       sets the hex's line and fill colors on .mod-studies, .mod-builder and
-       .mod-viewer; without them, the hex takes the text color.
+       points at icons.svg#mod-studies (or mod-builder, mod-viewer,
+       mod-settings). site.css
+       sets the hex's line and fill colors on .mod-studies, .mod-builder,
+       .mod-viewer and .mod-settings; without them, the hex takes the text color.
        The github symbol is the GitHub mark, a single filled shape in the text
        color, so it follows the theme, light and dark. The header draws it with
        a use element that points at icons.svg#github. -->
@@ -57,6 +58,25 @@
       stroke-linejoin="round"
     />
     <circle cx="12" cy="12" r="1.35" fill="currentColor" />
+  </symbol>
+  <symbol id="mod-settings" viewBox="0 0 24 24">
+    <polygon
+      points="12,2 20.66,7 20.66,17 12,22 3.34,17 3.34,7"
+      style="fill: var(--mod-fill, none); stroke: var(--mod-line, currentColor)"
+      stroke-width="1.75"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M7.6 9.6h8.8M7.6 14.4h8.8"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linecap="round"
+    />
+    <g fill="currentColor">
+      <circle cx="10" cy="9.6" r="1.7" />
+      <circle cx="14" cy="14.4" r="1.7" />
+    </g>
   </symbol>
   <symbol id="github" viewBox="0 0 24 24">
     <path

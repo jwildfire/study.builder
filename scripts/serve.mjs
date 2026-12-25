@@ -22,6 +22,7 @@ const TYPES = {
   '.csv': 'text/csv; charset=utf-8',
   '.yaml': 'text/yaml; charset=utf-8',
   '.R': 'text/plain; charset=utf-8',
+  '.wasm': 'application/wasm',
   '.tgz': 'application/gzip',
   '.gz': 'application/gzip',
   '.svg': 'image/svg+xml',

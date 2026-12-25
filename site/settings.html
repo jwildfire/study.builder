@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="
+        default-src 'none';
+        script-src 'self' 'wasm-unsafe-eval';
+        worker-src 'self' blob:;
+        style-src 'self' https://fonts.googleapis.com;
+        font-src https://fonts.gstatic.com;
+        img-src 'self' data:;
+        media-src 'self';
+        connect-src 'self';
+        base-uri 'none';
+        form-action 'none';
+        object-src 'none';
+      "
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Study settings · study.builder</title>
+    <meta
+      name="description"
+      content="What a simulated study is set to do, as a drawing: what the protocol says, how the trial goes, and what was set on purpose."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./site.css" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="site-head">
+      <div class="site-head-in">
+        <a class="brand" href="./">study.builder <span>v{{version}} · experimental</span></a>
+        <nav class="site-nav" aria-label="Site">
+          <a href="./">Home</a>
+          <a href="./studies.html"
+            ><svg
+              class="mod-icon mod-studies"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="./icons.svg#mod-studies" /></svg
+            >Studies</a
+          >
+          <a href="./builder.html"
+            ><svg
+              class="mod-icon mod-builder"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="./icons.svg#mod-builder" /></svg
+            >Builder</a
+          >
+          <a href="./study.html"
+            ><svg
+              class="mod-icon mod-viewer"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="./icons.svg#mod-viewer" /></svg
+            >Viewer</a
+          >
+          <a href="./settings.html" aria-current="page"
+            ><svg
+              class="mod-icon mod-settings"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="./icons.svg#mod-settings" /></svg
+            >Settings</a
+          >
+          <a href="./about.html">About</a>
+          <a
+            class="site-repo"
+            href="https://github.com/jwildfire/study.builder"
+            aria-label="study.builder on GitHub"
+            title="GitHub"
+            ><svg class="repo-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <use href="./icons.svg#github" /></svg
+          ></a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="settings-main">
+      <div class="page-head">
+        <h1 class="mod-title">
+          <svg
+            class="mod-icon mod-settings"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <use href="./icons.svg#mod-settings" /></svg
+          ><span>What a study is set to do</span>
+        </h1>
+        <p class="settings-note">
+          Press Simulate to make the study’s tables, here in your browser. A change is on this page
+          alone until you save the file.
+        </p>
+        <label class="switch">
+          Example study
+          <select id="which">
+            <option value="cdisc-pilot">CDISC pilot, with deviations</option>
+            <option value="cdisc-pilot-plain">CDISC pilot, nothing set</option>
+            <option value="no-protocol">A study with no protocol</option>
+          </select>
+        </label>
+      </div>
+      <p id="said" role="status"></p>
+      <figure class="widget page-widget settings-widget">
+        <figcaption class="widget-bar">
+          <span class="widget-name"
+            ><svg
+              class="mod-icon mod-settings"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="./icons.svg#mod-settings" /></svg
+            >Settings panel<span class="widget-from">study.builder component</span></span
+          >
+          <code class="widget-call"
+            >StudySettings.mountSettings('#settings', { document, edit: true, simulate: true
+            })</code
+          >
+        </figcaption>
+        <div class="widget-well"><div id="settings"></div></div>
+      </figure>
+      <noscript>study.builder needs JavaScript.</noscript>
+
+      <details class="about-page">
+        <summary>About this page</summary>
+        <p>
+          The drawing is one study file, <code>study.yaml</code>, in its three sections: what the
+          protocol says, how the trial is assumed to go, and the problems planted in it. A lock
+          marks what comes from the protocol. A triangle marks a planned deviation: anything set on
+          purpose that is not what the protocol says or, where the protocol says nothing, not what
+          the study would have without it.
+        </p>
+        <p>
+          Planted problems are covered until you press Show, so you can look for them yourself.
+          Covering is in this panel only: a saved <code>study.yaml</code> holds the planted problems
+          in plain text. A file that cannot be used is not covered either: what is wrong with it is
+          said, and that may name a planted problem.
+        </p>
+        <p>
+          You can change how the trial goes and, once they are shown, the planted problems. The
+          protocol is locked. Every change can be undone, and saving gives you the changed
+          <code>study.yaml</code>. The examples are this page’s own: it takes no file from you.
+        </p>
+        <p>
+          Simulate makes the study’s raw tables in this browser, with
+          <a href="https://github.com/jwildfire/sim.data">sim.data</a> on DuckDB, and shows them
+          under the panel. Nothing is fetched for it before you press it: then about 8 MB, from this
+          site, or 36 MB where the site does not compress its files. In a locked frame, such as a
+          preview may be, DuckDB can be fetched twice: up to 16 MB, or 70 MB, at every press. The
+          tables are gone when you leave the page. They are shown while the planted problems are
+          covered, so you can look for them.
+        </p>
+        <p>
+          The list of settings, their names and their defaults are
+          <a href="https://github.com/jwildfire/sim.data">sim.data</a>’s, which also reads the file.
+        </p>
+      </details>
+    </main>
+
+    <footer class="site-foot">
+      <p>
+        Everything runs in this browser, and no study data is sent anywhere. The studies are made
+        up. Example protocol: content based on
+        <a href="https://github.com/cdisc-org/DDF-RA">DDF-RA (GitHub)</a>, used under the
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a> license, read and cut
+        down here.
+      </p>
+      <p class="foot-links"><a href="./about.html">About</a></p>
+    </footer>
+
+    <script src="./study.settings.js"></script>
+    <script src="./settings-page.js"></script>
+  </body>
+</html>

@@ -136,7 +136,7 @@ describe('the content security policy of every page', () => {
           const src = script.getAttribute('src');
           expect(src).toMatch(/^\.\//);
           // The bundles are put beside the pages by the build, from dist/.
-          const where = /^\.\/study\.(builder|viewer)\.m?js$/.test(src)
+          const where = /^\.\/study\.(builder|viewer|settings)\.m?js$/.test(src)
             ? path.join(site, '..', 'dist')
             : site;
           expect(existsSync(path.join(where, src)), src).toBe(true);

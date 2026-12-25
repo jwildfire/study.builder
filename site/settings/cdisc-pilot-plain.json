@@ -1,0 +1,24 @@
+{
+  "format": "study.portfolio/study/1",
+  "id": "cdisc-pilot",
+  "origin": "simulated",
+  "seed": 1,
+  "study": {
+    "title": "CDISC pilot protocol, simulated",
+    "acronym": "LZZT",
+    "phase": "Phase 2",
+    "area": "Neurology",
+    "indication": "Alzheimer's disease"
+  },
+  "protocol": {
+    "study_id": "cdisc-pilot",
+    "file": "cdisc-pilot.protocol.json"
+  },
+  "conduct": {
+    "start_dt": "2024-01-01"
+  },
+  "build": {
+    "snapshots": ["2024-03-31", "2024-06-30", "2024-09-30", "2024-12-31", "2025-01-31"],
+    "treatment_codes": "held"
+  }
+}

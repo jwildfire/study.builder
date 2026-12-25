@@ -20,6 +20,7 @@ study.builder is three things a reader uses, each with its parts. A page takes a
 | Study builder | A study described, and built     | The trial (phase, area, size, seed); a protocol's schedule of activities, edited as a grid; the layers and raw domains; what building gives, and the build                                                                                                                                                                                                                                                                                                                                                     | The form of `StudyBuilder.mount`; `buildStudy` and `createBuilder` with no page                           |
 | Study viewer  | One study, looked through        | Its facts in a line, then five sections: Overview; Design (Protocol and Schedule, when it followed a protocol); Data (Tables, Columns, Pipeline); Operations (RBQM, Safety, One participant); Reporting (Efficacy and Adverse events, by arm). `operations: false` leaves RBQM and Safety to the page around it; `overviewTop(box, study)` (an option of `mountStudy` only) draws the page's own part above the Overview, each time the Overview is drawn; it may return a function that stops what it started | `StudyBuilder.mountStudy(target, { study })`                                                              |
 
+- **The settings panel**, `StudySettings.mountSettings(target, { document, protocol })`, from a script of its own, `study.settings.js`: what one study file sets, drawn on one picture, with a list and the file beside it. With `edit: true` the reader can change how the trial goes and, once they are shown, the planted problems, undo each step, and save the changed file; `onChange(document)` is given a copy of it after each change. A protocol is locked. Without `edit` the panel is only to be read. With `simulate: true` it has a button that makes the study's raw tables in the reader's browser, with sim.data on DuckDB, and shows them under the panel, each to save as CSV; `base` is where study.builder's `vendor/` folder is served, beside the script unless told (a page that imports `study.settings.mjs` from another folder than its own gives `base` itself, since a module looks beside the page), and nothing is fetched before the button is pressed. `document` is the study file as an object, `protocol` the protocol it points to, read. It takes no text, so it cannot tell that a file said `seed: 012`, which one reader of YAML takes for 12, another for 10, and sim.data's R package refuses: the page that reads the file refuses such a number, or has it in quotes. A file saved from the panel has such texts in quotes. `theme` is as elsewhere; `onView(state)` is called when a reader opens something; `save(name, text, type)` takes the place of a download. Planted problems are covered until Show is pressed (`shown: true` opens them), and only their number is told; what the simulator does by default is not counted. Covering is in the panel only: a saved study.yaml holds them in plain text. It has [a page](https://jwildfire.github.io/study.builder/settings.html) with three examples. `StudySettings.runStudyFile({ studyFile, protocol })` makes a study's raw tables with no panel.
 - Planned, not built: a **program builder**, which describes and builds several studies together.
 - **Snapshots.** gsm.datasim makes a study as a snapshot a month. Ask for every month (`snapshots: 'all'`, or Snapshots kept in the form) and the study view has a snapshot picker: the study as it stood at any month, through every layer, and a table of how it grew. `study.history` lists them and `study.at(date)` returns one. The last only is kept unless asked, since every month is several times the work and the size.
 - Each has its own folder under `src/`: `portfolio`, `study` and `builder`.
@@ -101,16 +102,16 @@ Every study carries a spec for every table, in `study.metadata`, and `study.spec
 
 Options of `mount(target, options)`:
 
-| Option       | What it does                                                                             |
-| ------------ | ---------------------------------------------------------------------------------------- |
-| `settings`   | What the form opens on (see Settings).                                                   |
-| `onStudy`    | Called with the study when the reader hands it over. With none, there is no such button. |
-| `onBuilt`    | Called with each study as it is built.                                                   |
-| `useLabel`   | The hand-over button's words. Default: "Use this study".                                 |
-| `base`       | Where study.builder's `r/` and `vendor/` folders are served. Default: beside the script. |
-| `connection` | A connection to R your page already has, so R is started once (see Sharing R).           |
-| `theme`      | `light` or `dark`. Default: it matches the page behind it, light or dark.                |
-| `opened`     | The option rows that start open, by key: `['layers', 'domains']`. Default: none.         |
+| Option       | What it does                                                                                                              |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `settings`   | What the form opens on (see Settings).                                                                                    |
+| `onStudy`    | Called with the study when the reader hands it over. With none, there is no such button.                                  |
+| `onBuilt`    | Called with each study as it is built.                                                                                    |
+| `useLabel`   | The hand-over button's words. Default: "Use this study".                                                                  |
+| `base`       | Where study.builder's `r/` and `vendor/` folders are served. Default: beside the script; for the `.mjs`, beside the page. |
+| `connection` | A connection to R your page already has, so R is started once (see Sharing R).                                            |
+| `theme`      | `light` or `dark`. Default: it matches the page behind it, light or dark.                                                 |
+| `opened`     | The option rows that start open, by key: `['layers', 'domains']`. Default: none.                                          |
 
 It returns a handle: `build()`, `study()`, `settings()`, `state()` and `destroy()`.
 
@@ -183,7 +184,7 @@ Save study.yaml, beside the ways to keep the form's settings, writes the study a
 - **No package is named**: study.builder does not know which versions a study is to run on.
 - **Arms with weights.** They stay in the protocol file, where sim.data reads them.
 - **Which sim.data.** The efficacy score (`conduct.scores`, and `conduct.arm_effects` for its effect by arm) needs sim.data 0.7.0 or later; 0.5.0 refuses a file that holds either. ECGs, too, are made from 0.7.0 on. A protocol with no arms does not run: sim.data needs at least one arm. The screen says each after saving.
-- **With no page.** `studyYamlOf(settings)` gives `text`, `parts`, `files` (each a name and a text), `left` and `notes`. `yamlOf(parts)` is the writer: names, lists, text, numbers, true and false, with a text in quotes unless it is plain words, read back to the same values by YAML 1.1 and 1.2. It refuses what it cannot write so.
+- **With no page.** `studyYamlOf(settings)` gives `text`, `parts`, `files` (each a name and a text), `left` and `notes`. `yamlOf(parts)` is the writer: names, lists, text, numbers, true and false, with a text in quotes unless it is plain words, read back to the same values by YAML 1.1 and 1.2. It refuses what it cannot write so. `yamlOf(parts, comments, { anyName: ['build'] })` lets a part that is another tool's hold any names, in quotes where they need them.
 
 ```js
 const { files, left, notes } = StudyBuilder.studyYamlOf({ name: 'Demo 301', seed: 301 });
@@ -363,7 +364,7 @@ npm run serve     # build _site/ and serve it at http://127.0.0.1:8650/
 npm run format
 ```
 
-`npm run build` writes `dist/` (the two bundles) and `_site/`: `study.builder.js` (defines the global `StudyBuilder`), `study.builder.mjs`, the files R fetches, and a page with the builder on its own.
+`npm run build` writes `dist/` (the three bundles) and `_site/`: `study.builder.js` (defines the global `StudyBuilder`), `study.viewer.js` (`StudyViewer`) and `study.settings.js` (`StudySettings`), each also as a module (`.mjs`), the files they fetch, and the site's pages. A module looks for those files beside the page, not beside itself: a page that imports one from another folder gives `base`.
 
 The unit tests use a stand-in for R. `npm run test:r` builds studies with real R, and CI runs both. `dist/` is committed so a page or a package can take the bundle from a release tag; `npm run build:check` fails when it is not what `src/` builds to.
 
