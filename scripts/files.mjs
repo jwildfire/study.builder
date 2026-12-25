@@ -11,6 +11,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { REVIEWED } from './simdata.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const record = (directory) =>
@@ -25,10 +26,13 @@ export const COPIES = [
   { directory: 'vendor/gsm.qtl', skip: [] }
 ];
 
-/** Every way a copied file differs from its record; an empty list means none does. */
-export function copyProblems() {
+/** The copies R is given nothing of: sim.data's engine, and the database it runs on in a page. */
+const NOT_FOR_R = ['vendor/sim.data', 'vendor/duckdb-wasm'];
+
+/** Every way a copied file differs from its record, and DuckDB's from the reviewed ones; an empty list means none does. */
+export function copyProblems(reviewed = REVIEWED) {
   const problems = [];
-  for (const { directory } of COPIES) {
+  for (const directory of [...COPIES.map((copy) => copy.directory), ...NOT_FOR_R]) {
     for (const entry of record(directory).files) {
       const file = path.join(root, directory, entry.file);
       let bytes;
@@ -41,6 +45,9 @@ export function copyProblems() {
       const sum = createHash('sha256').update(bytes).digest('hex');
       if (sum !== entry.sha256) {
         problems.push(`${directory}/${entry.file} does not match its record's checksum.`);
+      }
+      if (directory === 'vendor/duckdb-wasm' && (reviewed[entry.file] ?? sum) !== sum) {
+        problems.push(`${directory}/${entry.file} is not the reviewed file.`);
       }
     }
   }

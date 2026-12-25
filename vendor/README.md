@@ -11,6 +11,8 @@ Everything here is copied from another repository, unedited here but for the lin
 | `gsm/` | The gsm manifest: every workflow of gsm.mapping 1.1.6, gsm.kri 1.7.0, gsm.reporting 1.1.7 and gsm.qtl 1.4.0, with an index | Cut by workr 1.1.0's `pkgManifest()`; see its README. Each file is its source plus the one line end workr adds |
 | `gsm.reporting/` | The four reporting workflows | Gilead-Public/gsm.reporting v1.1.7, by way of safety.viz |
 | `r-wasm/` | WebAssembly builds of workr, gsm.core, gsm.mapping and gsm.reporting | Built by safety.viz's workflow; see its README |
+| `sim.data/` | sim.data's engine and its `engine.json`: the reader of a study file (`settingsOf` and what it needs), bundled into `study.settings.js` for the settings panel, and the simulation itself, fetched when a study is run | jwildfire/sim.data, by `npm run simdata`; v0.8.0, all at one commit. Not evaluated in R |
+| `duckdb-wasm/` | The database sim.data runs on in a page: DuckDB-Wasm 1.32.0 (DuckDB 1.4.3), the newer of its two builds, fetched when a study is run | npm's `@duckdb/duckdb-wasm`, by way of jwildfire/sim.data at the same commit, by `npm run simdata`. `duckdb-browser.bundle.mjs` is built by sim.data, with apache-arrow, flatbuffers and tslib inside; their licenses are beside it. The copy script and the tests hold its three files of code to the checksums that were reviewed |
 
 `cdisc-ddf-ra/` holds CDISC's five example study definitions (USDM 4.0.0) from cdisc-org/DDF-RA at commit `aa303cb`, unchanged, under CC-BY-4.0; its record has the attribution CDISC asks for.
 
