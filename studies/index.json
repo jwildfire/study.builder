@@ -28,9 +28,9 @@
       },
       "build": {
         "url": "../presets/phase1-small.study.json.gz",
-        "sha256": "a11a66a9da8594e94599088e0cb26159f670bf13c1d0b13ddd209b742c9dec3d",
-        "bytes": 1348167,
-        "key": "sha256:ee02f26a8d3c3e42bb3e5042b4d96d1951c365399079303aaae59f3cce45e8b6"
+        "sha256": "ee42263ba22fb7ab081ed0806ee8afd7ce5fa786bcdafb6822b67bb8827456ab",
+        "bytes": 1354334,
+        "key": "sha256:464604bffb556be42b79dc70a3376621595c6cb7d7e3a90f44d0890360cf6608"
       }
     },
     {
@@ -59,9 +59,9 @@
       },
       "build": {
         "url": "../presets/phase2-oncology.study.json.gz",
-        "sha256": "46b9d52dd355af714d954f6d1c4e0d64d401a6fbef0441a6e591bcf3871834a2",
-        "bytes": 1534996,
-        "key": "sha256:6a37576923e9d6cb3a8078435c73cb9126e999c31532f7d0c2fbe5e775e1ce0a"
+        "sha256": "dfd4bd37f29671f92ae256b2a87fc297f7866c0ca4a3666d10bdb1b6336902ea",
+        "bytes": 1536588,
+        "key": "sha256:6a5d5d19e67e6fbf5d3599af46225f283ebb0e6e1498c6d7bea8e0e6044b6e35"
       }
     },
     {
@@ -92,9 +92,9 @@
       },
       "build": {
         "url": "../presets/phase2-many-outliers.study.json.gz",
-        "sha256": "fb2b263753a6a5dfae787cbe8e40884a0043a03f8858cf17d527bd41e3a8ecdc",
-        "bytes": 9518538,
-        "key": "sha256:7acdf093e34fff7858e04c5026e0635c06e6cadcdacccf5244aa324126fea91e"
+        "sha256": "0174a0e944231c3594401ab05a4a042d92051d4d966ec33c56d4bf6015d02082",
+        "bytes": 9528995,
+        "key": "sha256:536631f0793c41774c48687eb9c93103f123f7f637107545ea72e55619b5ca9e"
       }
     },
     {
@@ -123,9 +123,9 @@
       },
       "build": {
         "url": "../presets/phase3-large.study.json.gz",
-        "sha256": "4d6c8913ab941148780e212ac18c9a59f3d2ff74c5561795ceee16da0f591bde",
-        "bytes": 4523464,
-        "key": "sha256:db7810c5d11c6016d70f8d44ff887ee1c5c93df35912d8209f63139262740ae8"
+        "sha256": "1d594520d6e4963c269360ecbbc4da0554b13248e14aacbc228bb8b1559c0a38",
+        "bytes": 4525664,
+        "key": "sha256:7e19302b52e1f6b38e03aad284596d52fb850077fd7fe0814af4bad9429fa4bc"
       }
     },
     {
@@ -1122,9 +1122,9 @@
       },
       "build": {
         "url": "../presets/cdisc-pilot-protocol.study.json.gz",
-        "sha256": "e5d89bea7e93a17bf65d80a389061557392bed9d6d91f694623f6977f4db6f3e",
-        "bytes": 3381344,
-        "key": "sha256:6a9465294fb3c20725e98892198a53fe01f7facd8b24089e935300a538f7b827"
+        "sha256": "55b2e3e04dd6ff5677708872850276f9a1a71d76346cdedc5763d715a3c1f3a1",
+        "bytes": 3389866,
+        "key": "sha256:a1740578c64eabfd95c309b86ec9592036f9326166b4b211e4dfdf48ddafa822"
       }
     },
     {
@@ -2124,9 +2124,9 @@
       },
       "build": {
         "url": "../presets/cdisc-pilot-monitoring.study.json.gz",
-        "sha256": "802608805f96d7be38a1258301d3fab5eb1f1ba98c862bc5e623909a6051cb0e",
-        "bytes": 7210025,
-        "key": "sha256:606a8b6c7469b2d2b2de19c2f8fe0db05ba93405fcf97c9fd2bcb96976ab030b"
+        "sha256": "96fe09dd1a2563c5c4cc0ee88cd2a69aaaf6175bc506d9e3b08d83dd533f1650",
+        "bytes": 7222122,
+        "key": "sha256:cad4ac4e4afeb01db221e5966ed3af5a676a3af7810ae481a01fa68e4f2ab1f5"
       }
     },
     {
@@ -2150,9 +2150,9 @@
       },
       "build": {
         "url": "../protocols/cdisc-pilot.study.json.gz",
-        "sha256": "33b9755dbd4241f855840b3cabdea945b6b8ed447809a2162d97f43226a8c397",
-        "bytes": 3470615,
-        "key": "sha256:5937a18645c5ad245839213bdb379aab8242a0f770f4368e90bec6cf5f010466"
+        "sha256": "c714e84f952fde9b0c9833121f0099761ee7346284191f1ef4a8de3da7c4525d",
+        "bytes": 3478866,
+        "key": "sha256:b6a35238b430d76dc200d3bc1dfeb6098a878df14ecb9b9857297c86bb350c82"
       },
       "license": "CC-BY-4.0",
       "attribution": "Content based on DDF-RA (GitHub), https://github.com/cdisc-org/DDF-RA, used under the CC-BY-4.0 licence. Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities) and what it shows (the titles, the product, the planned age and the eligibility criteria). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
@@ -2178,9 +2178,9 @@
       },
       "build": {
         "url": "../protocols/cdisc-pilot-devices.study.json.gz",
-        "sha256": "63316f454728635d29039eda61c1ac288ff33574c48312af4dcb6c67ae0428c3",
-        "bytes": 3493887,
-        "key": "sha256:95600e5265e37a8e19cb4f565acc0bc3ea82767c670f12aa6701dddb643156ee"
+        "sha256": "f944a579ae2172613a8eece36a3c7271bf148c65c6896b650af8f64a5e5e8997",
+        "bytes": 3503413,
+        "key": "sha256:e6784720ef816a5d2ed16443274351d81183e84ffdf34dd3c9b22f7d00441e07"
       },
       "license": "CC-BY-4.0",
       "attribution": "Content based on DDF-RA (GitHub), https://github.com/cdisc-org/DDF-RA, used under the CC-BY-4.0 licence. Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities) and what it shows (the titles, the product, the planned age and the eligibility criteria). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
@@ -2206,9 +2206,9 @@
       },
       "build": {
         "url": "../protocols/alexion-wilsons.study.json.gz",
-        "sha256": "3ab4a9d09b891f971d2ef4023c04bdae1fcaeea55ce114550fe65892be56f298",
-        "bytes": 407609,
-        "key": "sha256:2f2e7205aad5282c9295a32c82aff73de2ed33395cb9e8ec9b924eedefbaca2d"
+        "sha256": "774dc70bd5c3194c6736075d55014ca40f67d742bbf55592eb607a14d73a7904",
+        "bytes": 409803,
+        "key": "sha256:b182bec4db3a791387243a5b6b8ce8519009bd5e17eb4bc406627f0f7c97e5f3"
       },
       "license": "CC-BY-4.0",
       "attribution": "Content based on DDF-RA (GitHub), https://github.com/cdisc-org/DDF-RA, used under the CC-BY-4.0 licence. Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities) and what it shows (the titles, the product, the planned age and the eligibility criteria). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
@@ -2234,9 +2234,9 @@
       },
       "build": {
         "url": "../protocols/lilly-nasal-glucagon.study.json.gz",
-        "sha256": "399f3a85ee179f2d3c96b9565342eda54b632dcdb3f09e77df5e96c56bc58667",
-        "bytes": 1011614,
-        "key": "sha256:bca484585c8b15d6c46407d99a00a69fbe031cca600e47dfa1b8770ba75f9afa"
+        "sha256": "454d74789db6697057ddca914c7c91f0084a874094811e1e9ce5f496024850e2",
+        "bytes": 1014657,
+        "key": "sha256:1425921345c6831b81734b738f1fecce6eb6fff7792196574cae5082b22a1c07"
       },
       "license": "CC-BY-4.0",
       "attribution": "Content based on DDF-RA (GitHub), https://github.com/cdisc-org/DDF-RA, used under the CC-BY-4.0 licence. Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities) and what it shows (the titles, the product, the planned age and the eligibility criteria). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
@@ -2262,9 +2262,9 @@
       },
       "build": {
         "url": "../protocols/observational.study.json.gz",
-        "sha256": "9758f10c05edc316a12601960ea07aeeb0ef7fff13e957491a2319a0e8f42ed7",
-        "bytes": 1051599,
-        "key": "sha256:d20886069473bc38c19cf667556c4826e301af78a5d2249abbcd58f5503e7aff"
+        "sha256": "c5e60e027c4eaf860cbcd183c3fe3de20a2916fbea91ed3983bdf9a4e347578f",
+        "bytes": 1054527,
+        "key": "sha256:a552f0122c7018f15aba3beb6dadd90229b4a8b8337c5102c490be0b350ffcc1"
       },
       "license": "CC-BY-4.0",
       "attribution": "Content based on DDF-RA (GitHub), https://github.com/cdisc-org/DDF-RA, used under the CC-BY-4.0 licence. Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities) and what it shows (the titles, the product, the planned age and the eligibility criteria). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."

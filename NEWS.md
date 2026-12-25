@@ -1,3 +1,17 @@
+# study.builder, upcoming (after v0.11.0)
+
+A treatment-emergent flag in ADAE and reference ranges in ADVS. Every other column, and every other table, is as it was, but for AESEQ and the row order of events that start on one day. The hosted studies are rebuilt with both.
+
+## What's new
+
+- **ADAE says which events are treatment emergent.** A new last column, `TRTEMFL`, is `Y` for an event that starts on or after the first dose, and empty otherwise, also for a participant who was never dosed. Every event stays in the table, and the adverse event summaries still count them all.
+- **ADAE numbers events that start on one day the same way every time.** Two events of one participant that start on the same day had no fixed order, so `AESEQ` and the row order could differ from one run to the next. They are now ordered by term, end date, grade, seriousness and body system after the start date, so two that still tie are the same in every column. Events that start on different days keep their numbers.
+- **Vital signs have reference ranges.** ADVS fills `STNRLO` and `STNRHI` for the two blood pressures, pulse, temperature and respiratory rate, which were empty. They are generic ranges for an adult at rest, written for simulation: one range for everybody, not taken from a cited source, and not for clinical use. Weight, height and body surface area have none.
+
+## Tests
+
+- `scripts/real-r-adam.R`, new, runs the ADaM workflows on tables small enough to read: each kind of event start for `TRTEMFL`, and each vital sign's range. `npm run test:r` runs it, and so does `Rscript scripts/real-r-adam.R` with workr, duckdb, dplyr and yaml installed, with no download.
+
 # study.builder, unreleased
 
 gsm's metrics by country, by participant and for the study, and the site risk score, beside the twelve site metrics; and more of a CDISC USDM protocol read and shown. Every table a study had before is as it was; the reporting tables gain rows. The hosted protocols and studies are rebuilt with both.

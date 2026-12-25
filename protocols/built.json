@@ -3,7 +3,7 @@
     {
       "id": "cdisc-pilot",
       "study": "cdisc-pilot.study.json.gz",
-      "key": "sha256:5937a18645c5ad245839213bdb379aab8242a0f770f4368e90bec6cf5f010466",
+      "key": "sha256:b6a35238b430d76dc200d3bc1dfeb6098a878df14ecb9b9857297c86bb350c82",
       "megabytes": 3.5,
       "settings": {
         "name": "SIM-CDISC-PILOT-LZZT",
@@ -28,7 +28,7 @@
     {
       "id": "cdisc-pilot-devices",
       "study": "cdisc-pilot-devices.study.json.gz",
-      "key": "sha256:95600e5265e37a8e19cb4f565acc0bc3ea82767c670f12aa6701dddb643156ee",
+      "key": "sha256:e6784720ef816a5d2ed16443274351d81183e84ffdf34dd3c9b22f7d00441e07",
       "megabytes": 3.5,
       "settings": {
         "name": "SIM-LZZT-DEVICES",
@@ -53,7 +53,7 @@
     {
       "id": "alexion-wilsons",
       "study": "alexion-wilsons.study.json.gz",
-      "key": "sha256:2f2e7205aad5282c9295a32c82aff73de2ed33395cb9e8ec9b924eedefbaca2d",
+      "key": "sha256:b182bec4db3a791387243a5b6b8ce8519009bd5e17eb4bc406627f0f7c97e5f3",
       "megabytes": 0.4,
       "settings": {
         "name": "SIM-ALXN1840-WD-204",
@@ -78,7 +78,7 @@
     {
       "id": "lilly-nasal-glucagon",
       "study": "lilly-nasal-glucagon.study.json.gz",
-      "key": "sha256:bca484585c8b15d6c46407d99a00a69fbe031cca600e47dfa1b8770ba75f9afa",
+      "key": "sha256:1425921345c6831b81734b738f1fecce6eb6fff7792196574cae5082b22a1c07",
       "megabytes": 1,
       "settings": {
         "name": "SIM-LY900018",
@@ -103,7 +103,7 @@
     {
       "id": "observational",
       "study": "observational.study.json.gz",
-      "key": "sha256:d20886069473bc38c19cf667556c4826e301af78a5d2249abbcd58f5503e7aff",
+      "key": "sha256:a552f0122c7018f15aba3beb6dadd90229b4a8b8337c5102c490be0b350ffcc1",
       "megabytes": 1.1,
       "settings": {
         "name": "SIM-SCOPE1",
