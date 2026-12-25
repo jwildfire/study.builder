@@ -1844,4 +1844,19 @@ describe('the row that opens', () => {
     expect(domOf(document).id('schedule')).not.toBe(id('schedule'));
     expect(id('row:preset:a b"c')).toMatch(/^[\w-]+$/);
   });
+
+  it('has ids that work and differ, whatever a page has put where the count is kept', () => {
+    const key = Symbol.for('study-builder-mounts');
+    const before = globalThis[key];
+    const odds = [NaN, Infinity, 1.5, 2 ** 53, '7', 'a b', null, true, {}, 1n, Symbol('q')];
+    try {
+      for (const odd of odds) {
+        globalThis[key] = odd;
+        const ids = [1, 2].map(() => domOf(document).id('hatch'));
+        expect(ids, String(odd)).toEqual(['sb1-hatch', 'sb2-hatch']);
+      }
+    } finally {
+      globalThis[key] = before;
+    }
+  });
 });
