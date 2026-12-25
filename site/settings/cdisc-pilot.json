@@ -1,0 +1,60 @@
+{
+  "format": "study.portfolio/study/1",
+  "id": "cdisc-pilot",
+  "origin": "simulated",
+  "seed": 1,
+  "study": {
+    "title": "CDISC pilot protocol, simulated",
+    "acronym": "LZZT",
+    "phase": "Phase 2",
+    "area": "Neurology",
+    "indication": "Alzheimer's disease"
+  },
+  "protocol": {
+    "study_id": "cdisc-pilot",
+    "file": "cdisc-pilot.protocol.json"
+  },
+  "conduct": {
+    "start_dt": "2024-01-01",
+    "study_end": "last_visit",
+    "n_participants": 400,
+    "n_sites": 12,
+    "dropout_rate": 0.25,
+    "scores": [
+      {
+        "score_name": "ADAS-Cog",
+        "score_base": 24,
+        "score_sd": 6.5,
+        "score_change": 2.5,
+        "score_min": 0,
+        "score_max": 70
+      }
+    ],
+    "arm_effects": [
+      {
+        "effect_arm": "Xanomeline High Dose",
+        "effect_on": "score",
+        "effect_of": "ADAS-Cog",
+        "effect_add": -3
+      }
+    ],
+    "liver_rate": 0.02,
+    "site_traits": [
+      {
+        "trait_site": 3,
+        "ae_factor": 0.3
+      },
+      {
+        "trait_site": 7,
+        "lag_factor": 5
+      }
+    ]
+  },
+  "findings": {
+    "ie_violation_rate": 0.1
+  },
+  "build": {
+    "snapshots": ["2024-03-31", "2024-06-30", "2024-09-30", "2024-12-31", "2025-01-31"],
+    "treatment_codes": "held"
+  }
+}

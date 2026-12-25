@@ -1,0 +1,73 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the limits and choices of a table’s columns > are sim.data’s, read out of its checks 1`] = `
+{
+  "arm_effects.effect_add": [
+    -1000000,
+    1000000,
+  ],
+  "arm_effects.effect_on": [
+    "ae",
+    "dropout",
+    "liver",
+    "score",
+    "lab",
+    "ecg",
+  ],
+  "arm_effects.effect_times": [
+    0,
+    100,
+    {
+      "ae": 10,
+    },
+  ],
+  "lab_tests.lb_dec": [
+    0,
+    6,
+  ],
+  "lab_tests.lb_side": [
+    "H",
+    "L",
+  ],
+  "pk_samples.pk_day": [
+    1,
+    36500,
+  ],
+  "scores.score_day": [
+    2,
+    36500,
+  ],
+  "scores.score_dec": [
+    0,
+    6,
+  ],
+  "scores.score_own": [
+    0,
+    1,
+  ],
+  "site_traits.ae_factor": [
+    0,
+    10,
+  ],
+  "site_traits.lab_factor": [
+    0,
+    100,
+  ],
+  "site_traits.lag_factor": [
+    0,
+    10,
+  ],
+  "site_traits.pd_factor": [
+    0,
+    10,
+  ],
+  "site_traits.pd_last_day": [
+    1,
+    36500,
+  ],
+  "site_traits.size": [
+    0,
+    100,
+  ],
+}
+`;

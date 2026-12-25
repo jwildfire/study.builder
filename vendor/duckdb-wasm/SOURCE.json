@@ -1,0 +1,61 @@
+{
+  "source": "DuckDB-Wasm 1.32.0 (DuckDB 1.4.3), as sim.data keeps it",
+  "origin": "npm @duckdb/duckdb-wasm 1.32.0",
+  "note": "duckdb-browser.bundle.mjs is built by sim.data (tools/bundle-duckdb-wasm.sh), not copied from npm: the package’s duckdb-browser.mjs with apache-arrow 17.0.0, flatbuffers 24.12.23 and tslib 2.9.1 inside. The other code is npm’s own, unchanged.",
+  "repository": "https://github.com/jwildfire/sim.data",
+  "ref": "v0.8.0",
+  "commit": "a22cc80a9d78f744878b8efaa5241999a0aad4d8",
+  "tree": "ee1434f2e4886ad58fd6238d5601aba782798824",
+  "license": "MIT; inside the bundle apache-arrow and flatbuffers Apache-2.0, tslib 0BSD",
+  "tag": "v0.8.0",
+  "files": [
+    {
+      "file": "duckdb-browser.bundle.mjs",
+      "source": "site/vendor/duckdb-wasm/duckdb-browser.bundle.mjs",
+      "sha256": "69c7e67b41c57e9092ccf9eb609d94c12f917a41949863a56edeaabfeb4b6c62",
+      "bytes": 227413
+    },
+    {
+      "file": "duckdb-browser-eh.worker.js",
+      "source": "site/vendor/duckdb-wasm/duckdb-browser-eh.worker.js",
+      "sha256": "f8ab72b6b90b3ad83077d47426d4a99d5d9a4c7e07cba1a2be37d655adc7c1ab",
+      "bytes": 772759
+    },
+    {
+      "file": "duckdb-eh.wasm",
+      "source": "site/vendor/duckdb-wasm/duckdb-eh.wasm",
+      "sha256": "4c221bfa59c11f24dbd750e70c90b9252eca6eec5633936e6a2ec766e55fd879",
+      "bytes": 34242586
+    },
+    {
+      "file": "LICENSE",
+      "source": "site/vendor/duckdb-wasm/LICENSE",
+      "sha256": "7e17fd31249fa875cb3b1c5e05c6c3e99b75509f6a2804ca176c217834de1dcb",
+      "bytes": 1072
+    },
+    {
+      "file": "LICENSE-apache-arrow.txt",
+      "source": "site/vendor/duckdb-wasm/LICENSE-apache-arrow.txt",
+      "sha256": "229dbe29e4e1344e95172f6f3a4277ec0da5c7850cb03897c47f3a24b7afce08",
+      "bytes": 110423
+    },
+    {
+      "file": "LICENSE-flatbuffers.txt",
+      "source": "site/vendor/duckdb-wasm/LICENSE-flatbuffers.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    {
+      "file": "LICENSE-tslib.txt",
+      "source": "site/vendor/duckdb-wasm/LICENSE-tslib.txt",
+      "sha256": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751",
+      "bytes": 655
+    },
+    {
+      "file": "NOTICE-apache-arrow.txt",
+      "source": "site/vendor/duckdb-wasm/NOTICE-apache-arrow.txt",
+      "sha256": "b62ea242642d3a18f1e29b0c1fe082415a6943fe158ee22b48cff3762f354009",
+      "bytes": 3032
+    }
+  ]
+}

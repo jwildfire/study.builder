@@ -506,22 +506,24 @@ function numberOf(value, where) {
 const isMap = (value) =>
   Boolean(value) && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
 
-function linesOf(value, where) {
+function linesOf(value, where, nameSaid = nameOf) {
   if (typeof value === 'string') return [textOf(value, where)];
   if (typeof value === 'number') return [numberOf(value, where)];
   if (typeof value === 'boolean') return [String(value)];
   if (Array.isArray(value)) {
     if (!value.length) return ['[]'];
     return value.flatMap((one, at) =>
-      linesOf(one, `${where}[${at + 1}]`).map((line, row) => `${row ? '  ' : '- '}${line}`)
+      linesOf(one, `${where}[${at + 1}]`, nameSaid).map(
+        (line, row) => `${row ? '  ' : '- '}${line}`
+      )
     );
   }
   if (!isMap(value)) refuse(`${where} is not something study.yaml can hold.`);
   const entries = Object.entries(value);
   if (!entries.length) return ['{}'];
   return entries.flatMap(([key, one]) => {
-    const name = nameOf(key);
-    const lines = linesOf(one, where ? `${where}.${key}` : key);
+    const name = nameSaid(key);
+    const lines = linesOf(one, where ? `${where}.${key}` : key, nameSaid);
     const block = typeof one === 'object' && lines[0] !== '[]' && lines[0] !== '{}';
     return block ? [`${name}:`, ...lines.map((line) => `  ${line}`)] : [`${name}: ${lines[0]}`];
   });
@@ -532,6 +534,9 @@ function nameOf(key) {
   if (/^[A-Za-z][A-Za-z0-9_.]{0,99}$/.test(key) && !TAKEN.test(key)) return key;
   return refuse('A name in study.yaml may hold letters, digits, underscores and dots.');
 }
+
+/** Any name, in quotes where it needs them. A longer one is no name to YAML. */
+const anyNameOf = (key) => (key.length > 1000 ? nameOf(key) : textOf(key, 'A name in study.yaml'));
 
 /** A comment's lines: ours, plain, and never a line of the file. */
 const commentOf = (lines = []) =>
@@ -545,13 +550,14 @@ const commentOf = (lines = []) =>
  * Write parts as YAML text.
  * @param {Object} parts Names, each with a text, a number, true or false, a list or more names.
  * @param {Object} [comments] Lines of comment to put before a top-level part, by its name; those for the file itself under `''`.
+ * @param {{anyName?: string[]}} [options] The top-level parts whose names are not ours, and may be any text.
  * @returns {string} The text, ending in a line break. Throws a StudyBuilderError, with a sentence, for a value it cannot write so that every reader has it back.
  */
-export function yamlOf(parts, comments = {}) {
+export function yamlOf(parts, comments = {}, { anyName = [] } = {}) {
   if (!isMap(parts)) refuse('study.yaml is a set of names and values.');
   const blocks = Object.entries(parts).map(([key, value]) => {
     const before = commentOf(comments[key]);
-    const lines = linesOf({ [key]: value }, '');
+    const lines = linesOf({ [key]: value }, '', anyName.includes(key) ? anyNameOf : nameOf);
     const apart = before.length || lines.length > 1;
     return `${apart ? '\n' : ''}${[...before, ...lines].join('\n')}\n`;
   });

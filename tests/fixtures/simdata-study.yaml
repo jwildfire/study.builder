@@ -1,0 +1,44 @@
+# A small made-up study: the browser proof runs it (npm run test:duckdb) and
+# compares every raw table with the R package's, in simdata-study.sha256.json.
+format: study.portfolio/study/1
+id: made-up-60
+origin: simulated
+seed: a seed, 'quoted'
+study:
+  title: A made-up study of sixty people
+protocol:
+  # The first character is a byte order mark, as pasted from a file: R keeps it.
+  study_title: "\uFEFFA \"made-up\" study, of Ménière’s disease; =1+1"
+  product: "O'Clair, 5 µg"
+  visit_ecgs:
+    - ecg_visit: Screening
+    - ecg_visit: VISIT 3
+  visit_scores:
+    - score_visit: VISIT 1
+      score_name: Dizziness, total
+    - score_visit: VISIT 3
+      score_name: Dizziness, total
+conduct:
+  start_dt: '2024-02-29'
+  n_participants: 60
+  n_sites: 6
+  outliers: few
+  dropout_rate: 0.3
+  liver_rate: 0.1
+  scores:
+    - score_name: Dizziness, total
+      score_base: 24.5
+      score_sd: 6.25
+      score_change: -3.3
+      score_dec: 2
+  arm_effects:
+    - effect_arm: Arm A
+      effect_on: ae
+      effect_times: 1.5
+findings:
+  conmed_dup_rate: 0.1
+build:
+  snapshots:
+    - '2024-09-30'
+    - '2025-02-27'
+  treatment_codes: released

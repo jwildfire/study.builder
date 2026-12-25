@@ -1,0 +1,1300 @@
+{
+  "about": "What DuckDB says of these made-up tables, by the place of each check (npm run simdata:checks).",
+  "commit": "a22cc80a9d78f744878b8efaa5241999a0aad4d8",
+  "checks": 69,
+  "cases": [
+    {
+      "params": {
+        "n_sites": 1,
+        "study_end": "months",
+        "months": 12,
+        "enroll_months": 3,
+        "start_dt": "2024-01-31",
+        "visit_gap_days": 1,
+        "ae_rate": 0,
+        "liver_rate": 0.02,
+        "dropout_rate": 0.15,
+        "death_rate": 0.05
+      },
+      "tables": {
+        "arm_effects": [
+          {
+            "effect_arm": "A",
+            "effect_on": "lab",
+            "effect_of": "Headache",
+            "effect_times": 0.25,
+            "effect_add": 100
+          }
+        ],
+        "arms": [
+          { "arm_n": 1, "arm_weight": 1 },
+          { "arm_n": 2, "arm_name": "", "arm_weight": 24 },
+          { "arm_n": 3, "arm_name": "A", "arm_weight": 24 }
+        ],
+        "lab_tests": [],
+        "pk_samples": [
+          { "pk_n": 1, "pk_visit": "V2", "pk_day": 0, "pk_name": "", "pk_time": "x" },
+          { "pk_n": 2, "pk_visit": "Screening", "pk_day": 15, "pk_name": "", "pk_time": "" }
+        ],
+        "scores": [
+          {
+            "score_name": "Pain",
+            "score_base": -1,
+            "score_sd": 1000001,
+            "score_base_sd": 24,
+            "score_change": 1000,
+            "score_own": 10,
+            "score_min": 0.25
+          }
+        ],
+        "site_traits": [
+          { "trait_site": 99, "size": 0, "pd_last_day": 0, "lab_factor": 24, "lag_factor": 1.5 }
+        ],
+        "visit_ecgs": [{ "ecg_visit": "V3" }],
+        "visit_forms": [{ "form_visit": "V3", "form": "LB" }],
+        "visit_labs": [
+          { "lab_visit": "Screening" },
+          { "lab_visit": "V1", "lab_name": "AST" },
+          { "lab_visit": "V2", "lab_name": "Na" },
+          { "lab_visit": "V1", "lab_name": "AST" }
+        ],
+        "visit_plan": [],
+        "visit_scores": [{ "score_name": "Pain" }, { "score_visit": "V2", "score_name": "ADAS" }]
+      },
+      "said": {
+        "3": [
+          "In arm_effects, the effect on lab of the arm A needs effect_add from -1,000,000 to 1,000,000, and no effect_times."
+        ],
+        "5": [
+          "arm_effects names the lab test Headache, which lab_tests does not have with a normal range and a result of its own (no lb_from)."
+        ],
+        "11": ["Every arm needs a name.", "Every arm needs a name."],
+        "22": [
+          "pk_samples needs a visit and a name (pk_name) for every sample.",
+          "pk_samples needs a visit and a name (pk_name) for every sample."
+        ],
+        "23": ["The sample  needs a day of the cycle (pk_day) from 1 to 36500."],
+        "27": [
+          "The score Pain has numbers too large to work with: they go from -1,000,000 to 1,000,000."
+        ],
+        "29": ["The score Pain needs score_own from 0 to 1."],
+        "32": ["The score Pain needs score_min below score_max, and score_base between them."],
+        "33": [
+          "The score Pain needs score_min and score_max with no more decimals than its results (score_dec)."
+        ],
+        "35": ["site_traits has a row for site 99, but the sites are numbered 1 to 1."],
+        "38": ["In site_traits, pd_last_day of site 99 must be from 1 to 36500."],
+        "39": ["In site_traits, pd_last_day of site 99 needs a pd_factor to end."],
+        "40": ["In site_traits every site has size 0, so no site can take a participant."],
+        "41": ["visit_ecgs names the visit V3, which visit_plan does not have."],
+        "45": [
+          "visit_labs names the lab test (none), which lab_tests does not have.",
+          "visit_labs names the lab test AST, which lab_tests does not have.",
+          "visit_labs names the lab test AST, which lab_tests does not have.",
+          "visit_labs names the lab test Na, which lab_tests does not have."
+        ],
+        "46": [
+          "visit_labs lists lab tests at the visit Screening, which has no LB form in visit_forms.",
+          "visit_labs lists lab tests at the visit V1, which has no LB form in visit_forms.",
+          "visit_labs lists lab tests at the visit V1, which has no LB form in visit_forms.",
+          "visit_labs lists lab tests at the visit V2, which has no LB form in visit_forms."
+        ],
+        "47": ["visit_labs lists the lab test AST more than once at the visit V1."],
+        "48": ["visit_plan needs at least one visit."],
+        "64": ["visit_forms names the visit V3, which visit_plan does not have."],
+        "65": [
+          "pk_samples names the visit Screening, which visit_plan does not have.",
+          "pk_samples names the visit V2, which visit_plan does not have."
+        ],
+        "67": [
+          "visit_scores names the visit (none), which visit_plan does not have.",
+          "visit_scores names the visit V2, which visit_plan does not have."
+        ]
+      }
+    },
+    {
+      "params": {
+        "n_sites": 3,
+        "study_end": "last_visit",
+        "months": 12,
+        "enroll_months": 230,
+        "start_dt": "2100-12-31",
+        "visit_gap_days": 1,
+        "ae_rate": 0.5,
+        "liver_rate": 0.02,
+        "dropout_rate": 0,
+        "death_rate": 0
+      },
+      "tables": {
+        "arm_effects": [
+          {
+            "effect_arm": "A",
+            "effect_on": "dropout",
+            "effect_of": "ALT",
+            "effect_times": 10,
+            "effect_add": 2
+          },
+          { "effect_on": "odd" }
+        ],
+        "arms": [
+          { "arm_n": 1, "arm_name": "", "arm_weight": 2000000000 },
+          { "arm_n": 2, "arm_name": "B", "arm_weight": 0.1 },
+          { "arm_n": 3, "arm_name": "A", "arm_weight": 1000001 }
+        ],
+        "lab_tests": [],
+        "pk_samples": [
+          { "pk_n": 1, "pk_visit": "V2", "pk_day": -20, "pk_name": "y", "pk_time": "" },
+          { "pk_n": 2, "pk_visit": " ", "pk_day": 1, "pk_name": "y", "pk_time": "" },
+          { "pk_n": 3, "pk_visit": "V2", "pk_day": 15, "pk_name": "", "pk_time": "x" }
+        ],
+        "scores": [
+          {
+            "score_base": 0.1,
+            "score_sd": -1,
+            "score_change": 24,
+            "score_day": -20,
+            "score_max": 2,
+            "score_dec": 1
+          },
+          {
+            "score_name": "ADAS",
+            "score_base": 1000,
+            "score_sd": -1,
+            "score_base_sd": 0.25,
+            "score_change": 0.25,
+            "score_day": 29,
+            "score_min": 24,
+            "score_max": 11,
+            "score_dec": 2
+          },
+          { "score_name": "Pain", "score_base": 1000001, "score_own": 10, "score_dec": 1 }
+        ],
+        "site_traits": [{ "trait_site": 1, "size": 1.5, "ae_factor": 0.5, "pd_factor": -1 }],
+        "visit_ecgs": [],
+        "visit_forms": [{ "form_visit": " ", "form": "" }],
+        "visit_labs": [{ "lab_visit": "V1", "lab_name": "" }],
+        "visit_plan": [
+          {
+            "visit_n": 1,
+            "visit_name": "",
+            "visit_gaps": -1,
+            "visit_day": 29,
+            "visit_after": 60,
+            "ends_treatment": false,
+            "if_left_early": false
+          },
+          {
+            "visit_n": 2,
+            "visit_name": "V3",
+            "visit_gaps": -20,
+            "ends_treatment": true,
+            "if_left_early": true
+          },
+          {
+            "visit_n": 3,
+            "visit_gaps": 40000,
+            "visit_day": 40000,
+            "visit_before": -20,
+            "ends_treatment": true
+          }
+        ],
+        "visit_scores": [{ "score_visit": "V3", "score_name": "ADAS" }]
+      },
+      "said": {
+        "0": [
+          "arm_effects names the arm (none), but the study has no arm of that name. Its arms are in the table arms, or in its protocol."
+        ],
+        "1": ["In arm_effects, effect_on must be ae, dropout, liver, score, lab or ecg, not odd."],
+        "2": [
+          "In arm_effects, the effect on dropout of the arm A needs effect_times from 0 to 100, and no effect_add."
+        ],
+        "4": ["In arm_effects, the effect on dropout of the arm A takes no effect_of."],
+        "7": ["arm_effects multiplies dropout_rate for the arm A, but it is 0."],
+        "11": ["Every arm needs a name."],
+        "13": [
+          "The arm  needs a weight above 0 and no more than 1,000,000.",
+          "The arm A needs a weight above 0 and no more than 1,000,000."
+        ],
+        "22": ["pk_samples needs a visit and a name (pk_name) for every sample."],
+        "23": ["The sample y needs a day of the cycle (pk_day) from 1 to 36500."],
+        "24": ["Every score needs a name (score_name)."],
+        "26": [
+          "The score Pain needs a mean before treatment (score_base) and a standard deviation of the change (score_sd)."
+        ],
+        "27": [
+          "The score Pain has numbers too large to work with: they go from -1,000,000 to 1,000,000."
+        ],
+        "28": [
+          "The score ADAS needs standard deviations (score_sd, score_base_sd) of 0 or more.",
+          null
+        ],
+        "29": ["The score Pain needs score_own from 0 to 1."],
+        "30": [null],
+        "32": ["The score ADAS needs score_min below score_max, and score_base between them."],
+        "34": [
+          "visit_scores has rows but no visit for the score Pain. List its visits, or leave visit_scores empty to measure every score at every visit.",
+          null
+        ],
+        "37": ["In site_traits, pd_factor of site 1 must be from 0 to 10."],
+        "43": ["visit_forms has a row with no visit or no form."],
+        "45": ["visit_labs names the lab test , which lab_tests does not have."],
+        "46": ["visit_labs lists lab tests at the visit V1, which has no LB form in visit_forms."],
+        "50": ["Every visit needs a name.", "Every visit needs a name."],
+        "52": [
+          "The visit V3 has no study day (visit_day); give one for every visit, or visit_gaps for every visit but the screening visit."
+        ],
+        "53": [
+          "The visit  has both a study day (visit_day) and visit_gaps; give one of them.",
+          null
+        ],
+        "55": [null],
+        "56": [null],
+        "57": [
+          "The visit  needs visit_gaps of 0 or more.",
+          "The visit V3 needs visit_gaps of 0 or more."
+        ],
+        "58": ["The visits must be in the order of their days, but V3 is planned before ."],
+        "60": [
+          "Treatment must end at one visit (ends_treatment), on or after the day of first dose."
+        ],
+        "61": [
+          "Only one visit, on or after the day of first dose, can be the one held when a participant leaves early (if_left_early)."
+        ],
+        "62": [
+          "To reach the last planned visit the study would have to run for more than 240 months. Plan it earlier, or give months."
+        ],
+        "64": ["visit_forms names the visit  , which visit_plan does not have."],
+        "65": [
+          "pk_samples names the visit  , which visit_plan does not have.",
+          "pk_samples names the visit V2, which visit_plan does not have.",
+          "pk_samples names the visit V2, which visit_plan does not have."
+        ]
+      }
+    },
+    {
+      "params": {
+        "n_sites": 2,
+        "study_end": "last_visit",
+        "months": 12,
+        "enroll_months": 230,
+        "start_dt": "2023-11-30",
+        "visit_gap_days": 1,
+        "ae_rate": 0,
+        "liver_rate": 0.02,
+        "dropout_rate": 0.6,
+        "death_rate": 0.05
+      },
+      "tables": {
+        "arm_effects": [],
+        "arms": [
+          { "arm_n": 1, "arm_name": "A", "arm_weight": 2 },
+          { "arm_n": 2, "arm_name": "A", "arm_weight": 100 }
+        ],
+        "lab_tests": [
+          {
+            "lb_test_n": 1,
+            "lab_panel": "",
+            "lab_name": "Na",
+            "lb_unit": "",
+            "lb_lo": 2,
+            "lb_hi": 1,
+            "lb_side": "H",
+            "lb_dec": 2,
+            "lb_min": 1000001,
+            "lb_max": 0.5,
+            "lb_graded": true
+          },
+          {
+            "lb_test_n": 2,
+            "lab_panel": "x",
+            "lab_name": "ALT",
+            "lb_unit": "x",
+            "lb_lo": 1000001,
+            "lb_hi": 1,
+            "lb_side": "H",
+            "lb_dec": 2,
+            "lb_min": 0.25,
+            "lb_max": 100,
+            "lb_from": 60,
+            "lb_ratio_lo": 0,
+            "lb_ratio_hi": 2000000000,
+            "lb_graded": false
+          }
+        ],
+        "pk_samples": [],
+        "scores": [
+          {
+            "score_name": "ADAS",
+            "score_base": 2000000000,
+            "score_sd": 0,
+            "score_base_sd": 1000,
+            "score_change": -1,
+            "score_day": 8,
+            "score_own": 1.5,
+            "score_min": 1000001,
+            "score_max": 2,
+            "score_dec": 0
+          },
+          {
+            "score_name": "ADAS",
+            "score_base": 0.1,
+            "score_sd": 0,
+            "score_base_sd": 2000000000,
+            "score_change": 1000,
+            "score_day": 183,
+            "score_own": -1,
+            "score_min": 24,
+            "score_max": -1
+          }
+        ],
+        "site_traits": [
+          {
+            "trait_site": 0,
+            "size": 1,
+            "pd_last_day": 40000,
+            "lab_factor": 1000,
+            "lag_factor": 11
+          },
+          {
+            "trait_site": 3,
+            "ae_factor": 1000001,
+            "pd_factor": 24,
+            "pd_last_day": 15,
+            "lag_factor": 1000001
+          }
+        ],
+        "visit_ecgs": [{ "ecg_visit": "" }, { "ecg_visit": " " }],
+        "visit_forms": [],
+        "visit_labs": [],
+        "visit_plan": [
+          {
+            "visit_n": 1,
+            "visit_name": "V3",
+            "visit_day": 2,
+            "visit_after": 40000,
+            "if_left_early": true
+          },
+          {
+            "visit_n": 2,
+            "visit_name": "V3",
+            "visit_gaps": 183,
+            "visit_before": -14,
+            "visit_after": 15,
+            "if_left_early": false
+          },
+          {
+            "visit_n": 1,
+            "visit_name": " ",
+            "visit_day": 0,
+            "visit_before": -20,
+            "visit_after": -1,
+            "if_left_early": false
+          }
+        ],
+        "visit_scores": [{ "score_visit": "V3", "score_name": "Pain" }]
+      },
+      "said": {
+        "12": ["There is more than one arm called A."],
+        "15": ["lab_tests needs a name (lab_name) and a battery (lab_panel) for every test."],
+        "17": [
+          "The lab test ALT has numbers too large to work with: lb_min, lb_lo, lb_hi and lb_max go from -1,000,000,000 to 1,000,000,000 and lb_ratio_lo and lb_ratio_hi up to 1,000."
+        ],
+        "18": [
+          "The lab test ALT needs lb_min, lb_lo, lb_hi and lb_max in rising order, the side of an abnormal result (H or L) and the decimals reported (0 to 6), or none of them.",
+          "The lab test Na needs lb_min, lb_lo, lb_hi and lb_max in rising order, the side of an abnormal result (H or L) and the decimals reported (0 to 6), or none of them."
+        ],
+        "19": [
+          "The lab test ALT is worked out from another test, so lb_from needs the number of a measured test and lb_ratio_lo and lb_ratio_hi the range of the factor."
+        ],
+        "20": [
+          "The lab test Na has a normal range too narrow for its decimals: a graded result would be reported inside the range. Give it more decimals (lb_dec), or room beyond the range up to lb_min or lb_max."
+        ],
+        "25": ["There is more than one score called ADAS."],
+        "27": [
+          "The score ADAS has numbers too large to work with: they go from -1,000,000 to 1,000,000.",
+          "The score ADAS has numbers too large to work with: they go from -1,000,000 to 1,000,000."
+        ],
+        "29": [
+          "The score ADAS needs score_own from 0 to 1.",
+          "The score ADAS needs score_own from 0 to 1."
+        ],
+        "32": [
+          "The score ADAS needs score_min below score_max, and score_base between them.",
+          "The score ADAS needs score_min below score_max, and score_base between them."
+        ],
+        "34": [
+          "visit_scores has rows but no visit for the score ADAS. List its visits, or leave visit_scores empty to measure every score at every visit.",
+          "visit_scores has rows but no visit for the score ADAS. List its visits, or leave visit_scores empty to measure every score at every visit."
+        ],
+        "35": [
+          "site_traits has a row for site 0, but the sites are numbered 1 to 2.",
+          "site_traits has a row for site 3, but the sites are numbered 1 to 2."
+        ],
+        "37": [
+          "In site_traits, lab_factor of site 0 must be from 0 to 100.",
+          "In site_traits, lag_factor of site 0 must be from 0 to 10.",
+          "In site_traits, ae_factor of site 3 must be from 0 to 10.",
+          "In site_traits, pd_factor of site 3 must be from 0 to 10.",
+          "In site_traits, lag_factor of site 3 must be from 0 to 10."
+        ],
+        "38": ["In site_traits, pd_last_day of site 0 must be from 1 to 36500."],
+        "39": ["In site_traits, pd_last_day of site 0 needs a pd_factor to end."],
+        "41": ["visit_ecgs names the visit , which visit_plan does not have."],
+        "49": ["visit_plan needs a number of its own (visit_n) for every visit."],
+        "50": ["Every visit needs a name."],
+        "51": ["There is more than one visit called V3."],
+        "52": [
+          "The visit V3 has no study day (visit_day); give one for every visit, or visit_gaps for every visit but the screening visit."
+        ],
+        "54": [
+          "The visit   is on study day 0, which does not exist: day 1 is the day of first dose and day -1 the day before it."
+        ],
+        "55": ["The visit V3 is planned more than 100 years from first dose."],
+        "56": [
+          "The visit   needs a window (visit_before, visit_after) of 0 days or more.",
+          "The visit V3 needs a window (visit_before, visit_after) of 0 days or more."
+        ],
+        "58": ["The visits must be in the order of their days, but   is planned before V3."],
+        "62": [
+          "To reach the last planned visit the study would have to run for more than 240 months. Plan it earlier, or give months."
+        ]
+      }
+    },
+    {
+      "params": {
+        "n_sites": 2,
+        "study_end": "last_visit",
+        "months": 1,
+        "enroll_months": 238,
+        "start_dt": "2024-01-31",
+        "visit_gap_days": 365,
+        "ae_rate": 0,
+        "liver_rate": 0.02,
+        "dropout_rate": 0.15,
+        "death_rate": 0
+      },
+      "tables": {
+        "arm_effects": [],
+        "arms": [],
+        "lab_tests": [
+          {
+            "lb_test_n": 1,
+            "lab_panel": "",
+            "lab_name": "ALT",
+            "lb_unit": "y",
+            "lb_lo": 0.25,
+            "lb_hi": 2,
+            "lb_side": "L",
+            "lb_dec": 2,
+            "lb_min": -1,
+            "lb_max": 2,
+            "lb_ratio_hi": 1.5,
+            "lb_graded": true
+          }
+        ],
+        "pk_samples": [
+          { "pk_n": 1, "pk_visit": "V1", "pk_day": 0, "pk_name": "y", "pk_time": "y" }
+        ],
+        "scores": [],
+        "site_traits": [],
+        "visit_ecgs": [
+          { "ecg_visit": "Screening" },
+          { "ecg_visit": "Screening" },
+          { "ecg_visit": "Screening" },
+          { "ecg_visit": "V1" }
+        ],
+        "visit_forms": [
+          { "form_visit": "Screening", "form": "" },
+          { "form_visit": "V2", "form": "LB" },
+          { "form_visit": "", "form": "LB" },
+          { "form_visit": "V3", "form": "LB" }
+        ],
+        "visit_labs": [],
+        "visit_plan": [
+          {
+            "visit_n": 1,
+            "visit_name": " ",
+            "visit_gaps": 0,
+            "visit_day": 40000,
+            "visit_after": 29,
+            "ends_treatment": false,
+            "if_left_early": false
+          },
+          {
+            "visit_n": 2,
+            "visit_name": "",
+            "visit_gaps": -1,
+            "visit_before": -20,
+            "ends_treatment": false
+          },
+          {
+            "visit_n": 3,
+            "visit_name": "Screening",
+            "visit_gaps": 8,
+            "visit_day": 40000,
+            "visit_before": 29,
+            "visit_after": 29,
+            "ends_treatment": false,
+            "if_left_early": false
+          }
+        ],
+        "visit_scores": [{ "score_visit": "V2" }]
+      },
+      "said": {
+        "9": ["A study needs at least one arm."],
+        "15": ["lab_tests needs a name (lab_name) and a battery (lab_panel) for every test."],
+        "19": [
+          "The lab test ALT is worked out from another test, so lb_from needs the number of a measured test and lb_ratio_lo and lb_ratio_hi the range of the factor."
+        ],
+        "23": ["The sample y needs a day of the cycle (pk_day) from 1 to 36500."],
+        "41": ["visit_ecgs names the visit V1, which visit_plan does not have."],
+        "42": ["visit_ecgs lists the visit Screening more than once."],
+        "43": [
+          "visit_forms has a row with no visit or no form.",
+          "visit_forms has a row with no visit or no form."
+        ],
+        "50": ["Every visit needs a name.", "Every visit needs a name."],
+        "52": [
+          "The visit  has no study day (visit_day); give one for every visit, or visit_gaps for every visit but the screening visit."
+        ],
+        "53": [
+          "The visit   has both a study day (visit_day) and visit_gaps; give one of them.",
+          "The visit Screening has both a study day (visit_day) and visit_gaps; give one of them."
+        ],
+        "55": [
+          "The visit   is planned more than 100 years from first dose.",
+          "The visit Screening is planned more than 100 years from first dose."
+        ],
+        "56": ["The visit  needs a window (visit_before, visit_after) of 0 days or more."],
+        "57": ["The visit  needs visit_gaps of 0 or more."],
+        "58": ["The visits must be in the order of their days, but  is planned before  ."],
+        "62": [
+          "To reach the last planned visit the study would have to run for more than 240 months. Plan it earlier, or give months."
+        ],
+        "64": [
+          "visit_forms names the visit V2, which visit_plan does not have.",
+          "visit_forms names the visit V3, which visit_plan does not have."
+        ],
+        "65": ["pk_samples names the visit V1, which visit_plan does not have."],
+        "66": ["visit_scores has a row with no score (score_name)."],
+        "67": ["visit_scores names the visit V2, which visit_plan does not have."]
+      }
+    },
+    {
+      "params": {
+        "n_sites": 2,
+        "study_end": "last_visit",
+        "months": 240,
+        "enroll_months": 1,
+        "start_dt": "2024-02-29",
+        "visit_gap_days": 28,
+        "ae_rate": 0.5,
+        "liver_rate": 1,
+        "dropout_rate": 0.15,
+        "death_rate": 0
+      },
+      "tables": {
+        "arm_effects": [],
+        "arms": [{ "arm_n": 1, "arm_name": "A", "arm_weight": 0.25 }],
+        "lab_tests": [
+          {
+            "lb_test_n": 1,
+            "lab_name": "ALT",
+            "lb_unit": "x",
+            "lb_lo": 2,
+            "lb_hi": 2,
+            "lb_side": "H",
+            "lb_dec": 1,
+            "lb_min": 1.5,
+            "lb_max": 100,
+            "lb_from": 8,
+            "lb_ratio_lo": 11,
+            "lb_graded": false
+          },
+          {
+            "lb_test_n": 2,
+            "lab_panel": "",
+            "lb_unit": "y",
+            "lb_lo": 0,
+            "lb_hi": -1,
+            "lb_side": "L",
+            "lb_dec": 1,
+            "lb_max": 1000,
+            "lb_ratio_lo": 10,
+            "lb_ratio_hi": 1000001
+          },
+          {
+            "lb_test_n": 3,
+            "lab_panel": "",
+            "lab_name": "ALT",
+            "lb_unit": "x",
+            "lb_lo": 0.5,
+            "lb_hi": 11,
+            "lb_side": "H",
+            "lb_dec": 7,
+            "lb_min": 10,
+            "lb_max": 1.5,
+            "lb_from": -14,
+            "lb_ratio_lo": 0.25,
+            "lb_ratio_hi": 24,
+            "lb_graded": false
+          }
+        ],
+        "pk_samples": [{ "pk_n": 1, "pk_visit": "V2", "pk_day": 0, "pk_time": "" }],
+        "scores": [],
+        "site_traits": [],
+        "visit_ecgs": [{}],
+        "visit_forms": [
+          { "form_visit": "V3", "form": "LB" },
+          { "form_visit": "V3", "form": "LB" },
+          { "form_visit": "V3", "form": "LB" },
+          { "form_visit": "V1", "form": "VS" }
+        ],
+        "visit_labs": [
+          { "lab_visit": "Screening", "lab_name": "AST" },
+          { "lab_visit": "Screening", "lab_name": "Na" }
+        ],
+        "visit_plan": [
+          {
+            "visit_n": 1,
+            "visit_name": " ",
+            "visit_gaps": 15,
+            "visit_day": -14,
+            "visit_before": 0,
+            "visit_after": 60,
+            "ends_treatment": false,
+            "if_left_early": false
+          },
+          {
+            "visit_n": 2,
+            "visit_name": "Screening",
+            "visit_gaps": 60,
+            "visit_day": 8,
+            "visit_before": 60,
+            "visit_after": 29,
+            "if_left_early": false
+          },
+          { "visit_n": 3, "visit_name": "V1", "visit_gaps": 29, "visit_before": -20 },
+          {
+            "visit_n": 4,
+            "visit_name": "V2",
+            "visit_gaps": 0,
+            "visit_day": 40000,
+            "visit_before": -20,
+            "visit_after": 2,
+            "if_left_early": false
+          }
+        ],
+        "visit_scores": [
+          { "score_visit": "Screening", "score_name": "ADAS" },
+          { "score_visit": "Screening", "score_name": "ADAS" }
+        ]
+      },
+      "said": {
+        "15": [
+          "lab_tests needs a name (lab_name) and a battery (lab_panel) for every test.",
+          "lab_tests needs a name (lab_name) and a battery (lab_panel) for every test.",
+          "lab_tests needs a name (lab_name) and a battery (lab_panel) for every test."
+        ],
+        "16": ["lab_tests has more than one test called ALT."],
+        "17": [null],
+        "18": [
+          "The lab test ALT needs lb_min, lb_lo, lb_hi and lb_max in rising order, the side of an abnormal result (H or L) and the decimals reported (0 to 6), or none of them.",
+          "The lab test ALT needs lb_min, lb_lo, lb_hi and lb_max in rising order, the side of an abnormal result (H or L) and the decimals reported (0 to 6), or none of them.",
+          null
+        ],
+        "19": [
+          "The lab test ALT is worked out from another test, so lb_from needs the number of a measured test and lb_ratio_lo and lb_ratio_hi the range of the factor.",
+          "The lab test ALT is worked out from another test, so lb_from needs the number of a measured test and lb_ratio_lo and lb_ratio_hi the range of the factor.",
+          null
+        ],
+        "22": ["pk_samples needs a visit and a name (pk_name) for every sample."],
+        "23": [null],
+        "41": ["visit_ecgs names the visit (none), which visit_plan does not have."],
+        "44": ["visit_forms lists the form LB more than once at the visit V3."],
+        "45": [
+          "visit_labs names the lab test AST, which lab_tests does not have.",
+          "visit_labs names the lab test Na, which lab_tests does not have."
+        ],
+        "46": [
+          "visit_labs lists lab tests at the visit Screening, which has no LB form in visit_forms.",
+          "visit_labs lists lab tests at the visit Screening, which has no LB form in visit_forms."
+        ],
+        "50": ["Every visit needs a name."],
+        "52": [
+          "The visit V1 has no study day (visit_day); give one for every visit, or visit_gaps for every visit but the screening visit."
+        ],
+        "53": [
+          "The visit   has both a study day (visit_day) and visit_gaps; give one of them.",
+          "The visit Screening has both a study day (visit_day) and visit_gaps; give one of them.",
+          "The visit V2 has both a study day (visit_day) and visit_gaps; give one of them."
+        ],
+        "55": ["The visit V2 is planned more than 100 years from first dose."],
+        "56": [
+          "The visit V1 needs a window (visit_before, visit_after) of 0 days or more.",
+          "The visit V2 needs a window (visit_before, visit_after) of 0 days or more."
+        ],
+        "62": [
+          "To reach the last planned visit the study would have to run for more than 240 months. Plan it earlier, or give months."
+        ],
+        "63": [
+          "Enrollment is too short for the screening in the visit plan: sites take up to 15 days to open and screening up to 14 days, but enrollment lasts 29 days. Make enroll_months longer."
+        ],
+        "64": [
+          "visit_forms names the visit V3, which visit_plan does not have.",
+          "visit_forms names the visit V3, which visit_plan does not have.",
+          "visit_forms names the visit V3, which visit_plan does not have."
+        ],
+        "68": ["visit_scores lists the score ADAS more than once at the visit Screening."]
+      }
+    },
+    {
+      "params": {
+        "n_sites": 2,
+        "study_end": "months",
+        "months": 1,
+        "enroll_months": 2,
+        "start_dt": "2023-11-30",
+        "visit_gap_days": 1,
+        "ae_rate": 0.5,
+        "liver_rate": 1,
+        "dropout_rate": 0.6,
+        "death_rate": 0.05
+      },
+      "tables": {
+        "arm_effects": [
+          { "effect_arm": "", "effect_on": "dropout", "effect_times": 11, "effect_add": 1000001 },
+          {
+            "effect_arm": "C",
+            "effect_on": "lab",
+            "effect_of": "ALT",
+            "effect_times": 1000001,
+            "effect_add": 2000000000
+          },
+          { "effect_arm": "C", "effect_on": "liver", "effect_of": "Na", "effect_times": 1 },
+          { "effect_arm": "", "effect_on": "dropout", "effect_add": 1.5 }
+        ],
+        "arms": [
+          { "arm_n": 1, "arm_name": "Arm A", "arm_weight": 1 },
+          { "arm_n": 2, "arm_name": "Arm B", "arm_weight": 1 }
+        ],
+        "lab_tests": [
+          {
+            "lb_test_n": 1,
+            "lab_panel": "y",
+            "lab_name": "",
+            "lb_unit": "x",
+            "lb_lo": 1000,
+            "lb_hi": 2,
+            "lb_side": "L",
+            "lb_dec": 2,
+            "lb_min": 2000000000,
+            "lb_max": 2,
+            "lb_from": -14,
+            "lb_graded": false
+          },
+          {
+            "lb_test_n": 2,
+            "lab_panel": "x",
+            "lab_name": "ALT",
+            "lb_unit": "y",
+            "lb_lo": 100,
+            "lb_hi": 10,
+            "lb_dec": 0,
+            "lb_min": 1000,
+            "lb_max": 1000001,
+            "lb_ratio_lo": 1,
+            "lb_graded": false
+          }
+        ],
+        "pk_samples": [
+          { "pk_n": 1, "pk_day": -20, "pk_name": "y", "pk_time": "x" },
+          { "pk_n": 2, "pk_visit": "V1", "pk_time": "y" }
+        ],
+        "scores": [
+          {
+            "score_name": "Pain",
+            "score_base": 0.25,
+            "score_sd": 10,
+            "score_base_sd": 2000000000,
+            "score_change": 0,
+            "score_day": 183,
+            "score_own": 2000000000,
+            "score_max": -1,
+            "score_dec": 7
+          }
+        ],
+        "site_traits": [
+          {
+            "trait_site": 3,
+            "ae_factor": 2,
+            "pd_last_day": 8,
+            "lab_factor": 2000000000,
+            "lag_factor": 100
+          },
+          { "trait_site": 4, "pd_factor": 24 },
+          {
+            "trait_site": 3,
+            "size": 0.25,
+            "ae_factor": 2,
+            "pd_factor": 11,
+            "pd_last_day": 29,
+            "lab_factor": 1000
+          },
+          { "trait_site": 2, "size": 0.1, "pd_last_day": 0, "lab_factor": 0, "lag_factor": 100 }
+        ],
+        "visit_ecgs": [],
+        "visit_forms": [{ "form_visit": "", "form": "VS" }],
+        "visit_labs": [],
+        "visit_plan": [],
+        "visit_scores": [
+          { "score_visit": "V3", "score_name": "Pain" },
+          { "score_visit": "V1", "score_name": "ADAS" }
+        ]
+      },
+      "said": {
+        "0": [
+          "arm_effects names the arm , but the study has no arm of that name. Its arms are in the table arms, or in its protocol.",
+          "arm_effects names the arm , but the study has no arm of that name. Its arms are in the table arms, or in its protocol.",
+          "arm_effects names the arm C, but the study has no arm of that name. Its arms are in the table arms, or in its protocol.",
+          "arm_effects names the arm C, but the study has no arm of that name. Its arms are in the table arms, or in its protocol."
+        ],
+        "2": [
+          "In arm_effects, the effect on dropout of the arm  needs effect_times from 0 to 100, and no effect_add.",
+          "In arm_effects, the effect on dropout of the arm  needs effect_times from 0 to 100, and no effect_add."
+        ],
+        "3": [
+          "In arm_effects, the effect on lab of the arm C needs effect_add from -1,000,000 to 1,000,000, and no effect_times."
+        ],
+        "4": ["In arm_effects, the effect on liver of the arm C takes no effect_of."],
+        "6": ["arm_effects has more than one effect on dropout for the arm ."],
+        "8": ["On the arm , death_rate and effect_times times dropout_rate add up to more than 1."],
+        "15": ["lab_tests needs a name (lab_name) and a battery (lab_panel) for every test."],
+        "17": [
+          "The lab test  has numbers too large to work with: lb_min, lb_lo, lb_hi and lb_max go from -1,000,000,000 to 1,000,000,000 and lb_ratio_lo and lb_ratio_hi up to 1,000."
+        ],
+        "18": [
+          "The lab test  needs lb_min, lb_lo, lb_hi and lb_max in rising order, the side of an abnormal result (H or L) and the decimals reported (0 to 6), or none of them.",
+          "The lab test ALT needs lb_min, lb_lo, lb_hi and lb_max in rising order, the side of an abnormal result (H or L) and the decimals reported (0 to 6), or none of them."
+        ],
+        "19": [
+          "The lab test  is worked out from another test, so lb_from needs the number of a measured test and lb_ratio_lo and lb_ratio_hi the range of the factor.",
+          "The lab test ALT is worked out from another test, so lb_from needs the number of a measured test and lb_ratio_lo and lb_ratio_hi the range of the factor."
+        ],
+        "22": [
+          "pk_samples needs a visit and a name (pk_name) for every sample.",
+          "pk_samples needs a visit and a name (pk_name) for every sample."
+        ],
+        "23": ["The sample y needs a day of the cycle (pk_day) from 1 to 36500.", null],
+        "27": [
+          "The score Pain has numbers too large to work with: they go from -1,000,000 to 1,000,000."
+        ],
+        "29": ["The score Pain needs score_own from 0 to 1."],
+        "31": ["The score Pain needs decimals (score_dec) from 0 to 6."],
+        "32": ["The score Pain needs score_min below score_max, and score_base between them."],
+        "35": [
+          "site_traits has a row for site 3, but the sites are numbered 1 to 2.",
+          "site_traits has a row for site 3, but the sites are numbered 1 to 2.",
+          "site_traits has a row for site 4, but the sites are numbered 1 to 2."
+        ],
+        "36": ["site_traits has more than one row for site 3."],
+        "37": [
+          "In site_traits, lag_factor of site 2 must be from 0 to 10.",
+          "In site_traits, pd_factor of site 3 must be from 0 to 10.",
+          "In site_traits, lab_factor of site 3 must be from 0 to 100.",
+          "In site_traits, lab_factor of site 3 must be from 0 to 100.",
+          "In site_traits, lag_factor of site 3 must be from 0 to 10.",
+          "In site_traits, pd_factor of site 4 must be from 0 to 10."
+        ],
+        "38": ["In site_traits, pd_last_day of site 2 must be from 1 to 36500."],
+        "39": [
+          "In site_traits, pd_last_day of site 2 needs a pd_factor to end.",
+          "In site_traits, pd_last_day of site 3 needs a pd_factor to end."
+        ],
+        "43": ["visit_forms has a row with no visit or no form."],
+        "48": ["visit_plan needs at least one visit."],
+        "64": ["visit_forms names the visit , which visit_plan does not have."],
+        "65": ["pk_samples names the visit V1, which visit_plan does not have.", null],
+        "67": [
+          "visit_scores names the visit V1, which visit_plan does not have.",
+          "visit_scores names the visit V3, which visit_plan does not have."
+        ]
+      }
+    },
+    {
+      "params": {
+        "n_sites": 3,
+        "study_end": "months",
+        "months": 12,
+        "enroll_months": 6,
+        "start_dt": "2100-12-31",
+        "visit_gap_days": 28,
+        "ae_rate": 0.5,
+        "liver_rate": 0,
+        "dropout_rate": 0.6,
+        "death_rate": 0
+      },
+      "tables": {
+        "arm_effects": [],
+        "arms": [
+          { "arm_n": 1, "arm_name": "B", "arm_weight": 1000 },
+          { "arm_n": 2, "arm_name": "", "arm_weight": 0.25 },
+          { "arm_n": 3, "arm_name": "", "arm_weight": 24 }
+        ],
+        "lab_tests": [],
+        "pk_samples": [
+          { "pk_n": 1, "pk_visit": "Screening", "pk_day": 1, "pk_name": "", "pk_time": "x" },
+          { "pk_n": 1, "pk_visit": " ", "pk_day": -14, "pk_name": "x" },
+          { "pk_n": 3, "pk_visit": " ", "pk_day": 29, "pk_name": "x", "pk_time": "y" }
+        ],
+        "scores": [
+          {
+            "score_name": "Pain",
+            "score_sd": 2000000000,
+            "score_change": 0.25,
+            "score_day": 1,
+            "score_min": 11,
+            "score_max": 100,
+            "score_dec": 0
+          },
+          {
+            "score_name": "ADAS",
+            "score_base": 0,
+            "score_sd": 0.1,
+            "score_change": 1,
+            "score_own": 1,
+            "score_min": -1,
+            "score_max": 0.5,
+            "score_dec": 1
+          }
+        ],
+        "site_traits": [
+          {
+            "trait_site": 0,
+            "ae_factor": 0.1,
+            "pd_factor": -1,
+            "pd_last_day": 2,
+            "lab_factor": 2000000000,
+            "lag_factor": 0.25
+          },
+          { "trait_site": 1, "size": 10, "pd_factor": 0.25, "lab_factor": 0.1, "lag_factor": 1.5 },
+          { "size": 1, "ae_factor": 24, "pd_factor": 24, "lab_factor": 1, "lag_factor": 2000000000 }
+        ],
+        "visit_ecgs": [
+          { "ecg_visit": "V3" },
+          { "ecg_visit": "V2" },
+          { "ecg_visit": " " },
+          { "ecg_visit": "V1" }
+        ],
+        "visit_forms": [{ "form": "LB" }],
+        "visit_labs": [
+          { "lab_visit": "", "lab_name": "ALT" },
+          { "lab_visit": "V3", "lab_name": "Na" },
+          { "lab_visit": "V1", "lab_name": "Na" }
+        ],
+        "visit_plan": [
+          {
+            "visit_n": 1,
+            "visit_name": "V2",
+            "visit_gaps": 60,
+            "visit_day": -1,
+            "visit_before": 2,
+            "visit_after": 60,
+            "ends_treatment": true,
+            "if_left_early": false
+          },
+          {
+            "visit_n": 2,
+            "visit_name": "V2",
+            "visit_day": -1,
+            "visit_before": 8,
+            "visit_after": 2,
+            "ends_treatment": true
+          }
+        ],
+        "visit_scores": []
+      },
+      "said": {
+        "11": ["Every arm needs a name.", "Every arm needs a name."],
+        "12": ["There is more than one arm called ."],
+        "21": ["pk_samples needs a number of its own (pk_n) for every sample."],
+        "22": ["pk_samples needs a visit and a name (pk_name) for every sample."],
+        "23": ["The sample x needs a day of the cycle (pk_day) from 1 to 36500."],
+        "26": [
+          "The score Pain needs a mean before treatment (score_base) and a standard deviation of the change (score_sd)."
+        ],
+        "27": [
+          "The score Pain has numbers too large to work with: they go from -1,000,000 to 1,000,000."
+        ],
+        "30": ["The score Pain needs a study day (score_day) from 2 to 36500 for its full change."],
+        "35": [
+          "site_traits has a row for site 0, but the sites are numbered 1 to 3.",
+          "site_traits has a row for site (none), but the sites are numbered 1 to 3."
+        ],
+        "37": [
+          "In site_traits, pd_factor of site 0 must be from 0 to 10.",
+          "In site_traits, lab_factor of site 0 must be from 0 to 100.",
+          null,
+          null,
+          null
+        ],
+        "41": [
+          "visit_ecgs names the visit  , which visit_plan does not have.",
+          "visit_ecgs names the visit V1, which visit_plan does not have.",
+          "visit_ecgs names the visit V3, which visit_plan does not have."
+        ],
+        "43": ["visit_forms has a row with no visit or no form."],
+        "45": [
+          "visit_labs names the lab test ALT, which lab_tests does not have.",
+          "visit_labs names the lab test Na, which lab_tests does not have.",
+          "visit_labs names the lab test Na, which lab_tests does not have."
+        ],
+        "46": [
+          "visit_labs lists lab tests at the visit , which has no LB form in visit_forms.",
+          "visit_labs lists lab tests at the visit V1, which has no LB form in visit_forms.",
+          "visit_labs lists lab tests at the visit V3, which has no LB form in visit_forms."
+        ],
+        "51": ["There is more than one visit called V2."],
+        "53": ["The visit V2 has both a study day (visit_day) and visit_gaps; give one of them."],
+        "59": ["visit_plan needs a visit on or after the day of first dose."],
+        "60": [
+          "Treatment must end at one visit (ends_treatment), on or after the day of first dose."
+        ],
+        "64": [null],
+        "65": [
+          "pk_samples names the visit  , which visit_plan does not have.",
+          "pk_samples names the visit  , which visit_plan does not have.",
+          "pk_samples names the visit Screening, which visit_plan does not have."
+        ]
+      }
+    },
+    {
+      "params": {
+        "n_sites": 3,
+        "study_end": "months",
+        "months": 240,
+        "enroll_months": 240,
+        "start_dt": "2100-12-31",
+        "visit_gap_days": 1,
+        "ae_rate": 0,
+        "liver_rate": 0,
+        "dropout_rate": 0.6,
+        "death_rate": 0
+      },
+      "tables": {
+        "arm_effects": [],
+        "arms": [
+          { "arm_n": 1, "arm_weight": 1.5 },
+          { "arm_n": 2, "arm_name": "B", "arm_weight": -1 },
+          { "arm_n": 3, "arm_name": "A", "arm_weight": 0.25 },
+          { "arm_n": 1, "arm_name": "", "arm_weight": 10 }
+        ],
+        "lab_tests": [],
+        "pk_samples": [
+          { "pk_n": 1, "pk_visit": "", "pk_name": "x", "pk_time": "" },
+          { "pk_n": 2, "pk_visit": "Screening", "pk_day": -14, "pk_name": "x", "pk_time": "x" }
+        ],
+        "scores": [],
+        "site_traits": [],
+        "visit_ecgs": [],
+        "visit_forms": [
+          { "form": "LB" },
+          { "form": "" },
+          { "form_visit": "V2", "form": "VS" },
+          { "form_visit": "Screening", "form": "LB" }
+        ],
+        "visit_labs": [],
+        "visit_plan": [{ "visit_n": 1, "visit_name": "V1", "visit_gaps": 183 }],
+        "visit_scores": []
+      },
+      "said": {
+        "10": ["arms needs a number of its own (arm_n) for every arm."],
+        "11": ["Every arm needs a name.", "Every arm needs a name."],
+        "13": ["The arm B needs a weight above 0 and no more than 1,000,000."],
+        "22": ["pk_samples needs a visit and a name (pk_name) for every sample."],
+        "23": [
+          "The sample x needs a day of the cycle (pk_day) from 1 to 36500.",
+          "The sample x needs a day of the cycle (pk_day) from 1 to 36500."
+        ],
+        "43": [
+          "visit_forms has a row with no visit or no form.",
+          "visit_forms has a row with no visit or no form."
+        ],
+        "64": [
+          "visit_forms names the visit Screening, which visit_plan does not have.",
+          "visit_forms names the visit V2, which visit_plan does not have.",
+          null,
+          null
+        ],
+        "65": [
+          "pk_samples names the visit , which visit_plan does not have.",
+          "pk_samples names the visit Screening, which visit_plan does not have."
+        ]
+      }
+    },
+    {
+      "params": {
+        "n_sites": 3,
+        "study_end": "last_visit",
+        "months": 12,
+        "enroll_months": 3,
+        "start_dt": "2023-11-30",
+        "visit_gap_days": 1,
+        "ae_rate": 0,
+        "liver_rate": 0.02,
+        "dropout_rate": 0,
+        "death_rate": 0.4
+      },
+      "tables": {
+        "arm_effects": [],
+        "arms": [{ "arm_n": 1, "arm_name": "B", "arm_weight": 2000000000 }],
+        "lab_tests": [
+          {
+            "lb_test_n": 1,
+            "lab_panel": "y",
+            "lab_name": "ALT",
+            "lb_unit": "x",
+            "lb_lo": -1,
+            "lb_hi": 11,
+            "lb_dec": 7,
+            "lb_min": 1000,
+            "lb_max": 10,
+            "lb_from": 60,
+            "lb_ratio_hi": -1,
+            "lb_graded": false
+          },
+          {
+            "lb_test_n": 2,
+            "lab_panel": "",
+            "lab_name": "Na",
+            "lb_unit": "y",
+            "lb_lo": 0,
+            "lb_hi": -1,
+            "lb_side": "H",
+            "lb_dec": 1,
+            "lb_min": 0.5,
+            "lb_max": 11,
+            "lb_from": 183,
+            "lb_ratio_lo": 1000,
+            "lb_graded": false
+          },
+          {
+            "lb_test_n": 1,
+            "lab_panel": "x",
+            "lab_name": "ALT",
+            "lb_unit": "x",
+            "lb_lo": 0.5,
+            "lb_hi": 0.5,
+            "lb_side": "H",
+            "lb_dec": 1,
+            "lb_max": 1.5,
+            "lb_from": 2,
+            "lb_ratio_lo": -1,
+            "lb_ratio_hi": -1,
+            "lb_graded": true
+          }
+        ],
+        "pk_samples": [
+          {
+            "pk_n": 1,
+            "pk_visit": "VISIT 1",
+            "pk_day": 1,
+            "pk_name": "Cycle 1 Day 1",
+            "pk_time": "Pre-dose"
+          },
+          {
+            "pk_n": 2,
+            "pk_visit": "VISIT 1",
+            "pk_day": 1,
+            "pk_name": "Cycle 1 Day 1",
+            "pk_time": "1 Hour Post-dose"
+          },
+          {
+            "pk_n": 3,
+            "pk_visit": "VISIT 1",
+            "pk_day": 1,
+            "pk_name": "Cycle 1 Day 1",
+            "pk_time": "4 Hours Post-dose"
+          },
+          {
+            "pk_n": 4,
+            "pk_visit": "VISIT 1",
+            "pk_day": 2,
+            "pk_name": "Cycle 1 Day 2",
+            "pk_time": "24 Hours Post-dose"
+          },
+          {
+            "pk_n": 5,
+            "pk_visit": "VISIT 1",
+            "pk_day": 4,
+            "pk_name": "Cycle 1 Day 4",
+            "pk_time": "72 Hours Post-dose"
+          },
+          {
+            "pk_n": 6,
+            "pk_visit": "VISIT 1",
+            "pk_day": 8,
+            "pk_name": "Cycle 1 Day 8",
+            "pk_time": "168 Hours Post-dose"
+          },
+          {
+            "pk_n": 7,
+            "pk_visit": "VISIT 1",
+            "pk_day": 15,
+            "pk_name": "Cycle 1 Day 15",
+            "pk_time": "336 Hours Post-dose"
+          }
+        ],
+        "scores": [],
+        "site_traits": [],
+        "visit_ecgs": [
+          { "ecg_visit": "V2" },
+          { "ecg_visit": "V1" },
+          { "ecg_visit": "" },
+          { "ecg_visit": "V1" }
+        ],
+        "visit_forms": [{ "form_visit": "V3", "form": "" }],
+        "visit_labs": [{ "lab_visit": " ", "lab_name": "" }],
+        "visit_plan": [],
+        "visit_scores": []
+      },
+      "said": {
+        "13": ["The arm B needs a weight above 0 and no more than 1,000,000."],
+        "14": ["lab_tests needs a number of its own (lb_test_n) for every test."],
+        "15": ["lab_tests needs a name (lab_name) and a battery (lab_panel) for every test."],
+        "16": ["lab_tests has more than one test called ALT."],
+        "18": [
+          "The lab test ALT needs lb_min, lb_lo, lb_hi and lb_max in rising order, the side of an abnormal result (H or L) and the decimals reported (0 to 6), or none of them.",
+          "The lab test ALT needs lb_min, lb_lo, lb_hi and lb_max in rising order, the side of an abnormal result (H or L) and the decimals reported (0 to 6), or none of them.",
+          "The lab test Na needs lb_min, lb_lo, lb_hi and lb_max in rising order, the side of an abnormal result (H or L) and the decimals reported (0 to 6), or none of them."
+        ],
+        "19": [
+          "The lab test ALT is worked out from another test, so lb_from needs the number of a measured test and lb_ratio_lo and lb_ratio_hi the range of the factor.",
+          "The lab test ALT is worked out from another test, so lb_from needs the number of a measured test and lb_ratio_lo and lb_ratio_hi the range of the factor.",
+          "The lab test Na is worked out from another test, so lb_from needs the number of a measured test and lb_ratio_lo and lb_ratio_hi the range of the factor."
+        ],
+        "41": [
+          "visit_ecgs names the visit , which visit_plan does not have.",
+          "visit_ecgs names the visit V1, which visit_plan does not have.",
+          "visit_ecgs names the visit V1, which visit_plan does not have.",
+          "visit_ecgs names the visit V2, which visit_plan does not have."
+        ],
+        "42": ["visit_ecgs lists the visit V1 more than once."],
+        "43": ["visit_forms has a row with no visit or no form."],
+        "45": ["visit_labs names the lab test , which lab_tests does not have."],
+        "46": ["visit_labs lists lab tests at the visit  , which has no LB form in visit_forms."],
+        "48": ["visit_plan needs at least one visit."],
+        "64": ["visit_forms names the visit V3, which visit_plan does not have."],
+        "65": [
+          "pk_samples names the visit VISIT 1, which visit_plan does not have.",
+          "pk_samples names the visit VISIT 1, which visit_plan does not have.",
+          "pk_samples names the visit VISIT 1, which visit_plan does not have.",
+          "pk_samples names the visit VISIT 1, which visit_plan does not have.",
+          "pk_samples names the visit VISIT 1, which visit_plan does not have.",
+          "pk_samples names the visit VISIT 1, which visit_plan does not have.",
+          "pk_samples names the visit VISIT 1, which visit_plan does not have."
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "format": "study.portfolio/study/1",
+  "id": "no-protocol",
+  "origin": "simulated",
+  "seed": 1,
+  "study": {
+    "title": "A study with no protocol file"
+  },
+  "conduct": {
+    "start_dt": "2024-01-01",
+    "n_participants": 240,
+    "n_sites": 20,
+    "outliers": "few"
+  },
+  "build": {
+    "snapshots": ["2024-06-30", "2024-12-31"],
+    "treatment_codes": "held"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "source": "sim.data’s engine, with its reader of a study.yaml and its list of settings",
+  "repository": "https://github.com/jwildfire/sim.data",
+  "ref": "v0.8.0",
+  "commit": "a22cc80a9d78f744878b8efaa5241999a0aad4d8",
+  "tree": "ee1434f2e4886ad58fd6238d5601aba782798824",
+  "license": "Apache-2.0",
+  "tag": "v0.8.0",
+  "files": [
+    {
+      "file": "config.mjs",
+      "source": "site/engine/config.mjs",
+      "sha256": "641cae7e1ef824d2aac75b001887ee20804dff6b0bd332e72f490f096ad58424",
+      "bytes": 6384
+    },
+    {
+      "file": "protocol.mjs",
+      "source": "site/engine/protocol.mjs",
+      "sha256": "f066f03dfc6fc03d76566565ed44c3252b21d27241b4e1f4d1ef7ab8b174833d",
+      "bytes": 25576
+    },
+    {
+      "file": "sim.data-engine.mjs",
+      "source": "site/engine/sim.data-engine.mjs",
+      "sha256": "822bcf0fc6d82e6962a59879fd5dd55c84d5a139e5aaa98ce6bbb39568341846",
+      "bytes": 43307
+    },
+    {
+      "file": "engine.json",
+      "source": "site/data/engine.json",
+      "sha256": "97df386246ec3e323b6467192908112be04499283ab6de9baa09262d7ef66d5d",
+      "bytes": 379461
+    },
+    {
+      "file": "LICENSE.md",
+      "source": "LICENSE.md",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    {
+      "file": "NOTICE",
+      "source": "NOTICE",
+      "sha256": "ae95faeaf6cefbdb11c8ace9bb84cd5e2b5cdc750a24aa76c935e4893cb6dd63",
+      "bytes": 2243
+    }
+  ]
+}

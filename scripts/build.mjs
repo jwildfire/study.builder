@@ -1,16 +1,19 @@
-// Builds study.builder: the bundle into dist/ (committed), and the whole site
-// into _site/ (gitignored): the bundle a page loads, as a
-// script that defines `StudyBuilder` and as a module, the files R is given
-// beside it, and the page that shows the builder on its own.
+// Builds study.builder: its three bundles into dist/ (committed), and the whole
+// site into _site/ (gitignored): the bundles a page loads, each as a script
+// that defines a global and as a module, the files R is given beside them, and
+// the pages that show each part on its own.
 //
 //   _site/study.builder.js       script tag: defines the global StudyBuilder
 //   _site/study.builder.mjs      the same, as a module
 //   _site/study.viewer.js        script tag: defines the global StudyViewer
 //   _site/study.viewer.mjs       the same, as a module
+//   _site/study.settings.js      script tag: defines the global StudySettings
+//   _site/study.settings.mjs     the same, as a module
 //   _site/r/, _site/vendor/,     what R in the browser fetches
 //   _site/workflows/
-//   _site/index.html             the home page; studies.html, study.html and
-//                                builder.html show each part on a page of its own
+//   _site/index.html             the home page; studies.html, study.html,
+//                                builder.html and settings.html show each part
+//                                on a page of its own
 
 import { build } from 'esbuild';
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -18,6 +21,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { copyProblems, filesModule } from './files.mjs';
 import { withShareTags } from './share.mjs';
+import { engineCut } from './simdata.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, '_site');
@@ -31,6 +35,15 @@ if (problems.length) {
 // The list of files R is given is always the records': written before bundling.
 writeFileSync(path.join(root, 'src/engine/files.js'), filesModule());
 
+// vendor/sim.data holds sim.data's engine.json whole; a bundle takes the part it reads.
+const cutEngine = {
+  name: 'cut-engine',
+  setup: ({ onLoad }) =>
+    onLoad({ filter: /[\\/]vendor[\\/]sim\.data[\\/]engine\.json$/ }, ({ path: file }) => ({
+      contents: JSON.stringify(engineCut(JSON.parse(readFileSync(file, 'utf8')))),
+      loader: 'json'
+    }))
+};
 const shared = {
   entryPoints: [path.join(root, 'src/index.js')],
   bundle: true,
@@ -43,11 +56,18 @@ const shared = {
 };
 // study.viewer is a module of its own: its bundles hold nothing of the builder.
 const viewer = { entryPoints: [path.join(root, 'src/viewer/index.js')] };
+// So is the settings panel: a page that builds or shows a study carries none of it.
+const settings = {
+  entryPoints: [path.join(root, 'src/settings/index.js')],
+  plugins: [cutEngine]
+};
 const bundles = [
   ['study.builder.js', { format: 'iife', globalName: 'StudyBuilder' }],
   ['study.builder.mjs', { format: 'esm' }],
   ['study.viewer.js', { ...viewer, format: 'iife', globalName: 'StudyViewer' }],
-  ['study.viewer.mjs', { ...viewer, format: 'esm' }]
+  ['study.viewer.mjs', { ...viewer, format: 'esm' }],
+  ['study.settings.js', { ...settings, format: 'iife', globalName: 'StudySettings' }],
+  ['study.settings.mjs', { ...settings, format: 'esm' }]
 ];
 const built = new Map();
 for (const [name, format] of bundles) {

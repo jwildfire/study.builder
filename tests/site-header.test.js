@@ -28,12 +28,13 @@ const isRedirect = (html) =>
 const pages = all.filter(({ html }) => html.includes('site-head'));
 
 describe('the site header', () => {
-  it('is on the six pages that have one', () => {
+  it('is on the seven pages that have one', () => {
     expect(pages.map((page) => page.name).sort()).toEqual([
       'about.html',
       'builder.html',
       'index.html',
       'pharmaverse.html',
+      'settings.html',
       'studies.html',
       'study.html'
     ]);
