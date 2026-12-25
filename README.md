@@ -8,7 +8,7 @@ The simulator is not Gilead's release. It is their v2.1.0 with study designs, st
 
 Try it: https://jwildfire.github.io/study.builder/
 
-Status: experimental. v0.10.0 is the latest release. Every row is synthetic.
+Status: experimental. v0.11.0 is the latest release. Every row is synthetic.
 
 ## Three modules
 
@@ -35,15 +35,15 @@ study.builder is three things a reader uses, each with its parts. A page takes a
 
 ## Layers
 
-| Layer          | Id             | What it is                                                                                                                                                       | Built by                                                                        |
-| -------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Raw            | `raw`          | One table per domain, as a study database gives them                                                                                                             | A modified copy of gsm.datasim 2.1.0                                            |
-| Raw.RBQM       | `raw.rbqm`     | The mapped tables that differ from raw; a copy of a raw table is dropped and the metrics read raw                                                                | gsm.mapping's own workflows                                                     |
-| ADaM           | `adam`         | Analysis-ready tables for charts of participants: ADSL, ADAE, ADVS                                                                                               | study.builder's workflows, in `workflows/adam/`                                 |
-| SDTM           | `sdtm`         | Tabulation tables, a light form: DM, AE and LB. Made only when asked for                                                                                         | [sdtm.oak](https://pharmaverse.github.io/sdtm.oak/), through `workflows/sdtm/`  |
-| ADaM (admiral) | `adam.admiral` | Analysis tables off that SDTM: ADSL, ADAE, ADLB and ADLBHY (Hy's Law). Made only when asked for                                                                  | [admiral](https://pharmaverse.github.io/admiral/), through `workflows/admiral/` |
-| Analysis       | `analysis`     | Statistics worked out from a data layer: gsm's site metrics from Raw.RBQM (twelve, or the eight a study's domains allow), and an adverse event summary from ADaM | gsm.kri's workflows, and `workflows/analysis/`                                  |
-| Reporting      | `reporting`    | Results in the shape a chart reads: gsm's Results, Bounds, Groups and Metrics                                                                                    | gsm.reporting's workflows                                                       |
+| Layer          | Id             | What it is                                                                                                                                                                                                                          | Built by                                                                        |
+| -------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Raw            | `raw`          | One table per domain, as a study database gives them                                                                                                                                                                                | A modified copy of gsm.datasim 2.1.0                                            |
+| Raw.RBQM       | `raw.rbqm`     | The mapped tables that differ from raw; a copy of a raw table is dropped and the metrics read raw                                                                                                                                   | gsm.mapping's own workflows                                                     |
+| ADaM           | `adam`         | Analysis-ready tables for charts of participants: ADSL, ADAE, ADVS                                                                                                                                                                  | study.builder's workflows, in `workflows/adam/`                                 |
+| SDTM           | `sdtm`         | Tabulation tables, a light form: DM, AE and LB. Made only when asked for                                                                                                                                                            | [sdtm.oak](https://pharmaverse.github.io/sdtm.oak/), through `workflows/sdtm/`  |
+| ADaM (admiral) | `adam.admiral` | Analysis tables off that SDTM: ADSL, ADAE, ADLB and ADLBHY (Hy's Law). Made only when asked for                                                                                                                                     | [admiral](https://pharmaverse.github.io/admiral/), through `workflows/admiral/` |
+| Analysis       | `analysis`     | Statistics worked out from a data layer: gsm's metrics from Raw.RBQM, by site, by country, by participant and for the study, as many as a study's domains allow (18 by default, 34 at most); and an adverse event summary from ADaM | gsm.kri's and gsm.qtl's workflows, and `workflows/analysis/`                    |
+| Reporting      | `reporting`    | Results in the shape a chart reads: gsm's Results, Bounds, Groups and Metrics, over every metric that ran; `GroupLevel` says whose result a row is                                                                                  | gsm.reporting's workflows                                                       |
 
 A layer made from another brings it: reporting brings analysis, and analysis brings Raw.RBQM and ADaM. ADaM (admiral) brings SDTM.
 
@@ -57,7 +57,18 @@ A layer made from another brings it: reporting brings analysis, and analysis bri
   - Three domains only. The simulator has no exposure, disposition or death data, so the variables admiral derives from those are not made. There is no define.xml, no transport file and no supplemental qualifier.
   - The code is checked against pharmaverse's own example data: see [the pharmaverse check](https://jwildfire.github.io/study.builder/pharmaverse.html), which lists every variable that differs and why.
   - The ready-made studies do not have these layers yet.
-- Analysis and Reporting belong to no one domain. The analysis layer already reads two data layers: gsm's site metrics read Raw.RBQM, and the adverse event summary reads ADaM.
+- Analysis and Reporting belong to no one domain. The analysis layer already reads two data layers: gsm's metrics read Raw.RBQM, and the adverse event summary reads ADaM.
+- gsm's metrics, by level. A metric runs when the tables it reads are there; one that does not run is named in the study's notes, with the table it lacks.
+  - Site: `kri0001` to `kri0015`, and the site risk score `srs0001`, worked out from the flags of the others. The score has no flag of its own.
+  - Country: `cou0001` to `cou0015`, the same fifteen metrics.
+  - Participant (gsm's `Subject`): `pat0015`, death within 90 days.
+  - Study: `qtl0001` (ineligibility) and `qtl0002` (leaving the study), gsm.qtl's two quality tolerance limits.
+  - `kri0013` needs PK, `kri0014` and `qtl0001` need eligibility and protocol deviations, `kri0015` and `pat0015` need deaths. None of those but deviations is on by default.
+  - A reader of Results or Metrics that wants sites alone filters on `GroupLevel`: `Site`. The study view's Operations section shows the first twelve site metrics.
+  - A study with eligibility and protocol deviations has the Raw.RBQM table `Mapped_EXCLUSION`, which `kri0014`, `cou0014` and `qtl0001` read.
+  - Metrics has a row for every metric that ran, and up to five columns the new metrics bring, before `MetricID`: `ScoreCol`, `WindowDays`, `Priority`, `nPropRate` and `nNumDeviations`.
+  - A country's normal-approximation score can be no larger than the square root of the number of countries. With three countries or fewer it never reaches 2, so no country gets an upper flag on those metrics.
+  - The site risk score covers the site metrics that ran in that study and carry weights. It is empty when none carry weights.
 
 ## Metadata
 
@@ -160,6 +171,44 @@ const built = await StudyBuilder.buildStudy(config.settings);
 | `study.builder/study/1`   | Settings, the key, and what R returned for them                                |
 | `study.builder/presets/1` | A list of presets: each one settings, and for some the address of a study file |
 
+## study.yaml
+
+Save study.yaml, beside the ways to keep the form's settings, writes the study as one file for other packages: study.portfolio, which owns its layout (`study.portfolio/study/1`), and sim.data, a simulator of its own. sim.data reads the file from version 0.5.0, by itself: `ds_run(config = "study.yaml")` in R, `runStudy(db, engine, { config })` in the browser. It takes the id, seed, protocol, conduct and findings. **study.builder's own studies are not built from it yet**: they are gsm.datasim's, made from the settings themselves, and the two simulators give other rows for one seed.
+
+- **What is saved.** `study.yaml`; with a protocol, a zip of `study.yaml` and the protocol file it points to (`protocol.file`), for one folder named by the study's id.
+- **What is in it.** What the form holds and sim.data has a setting for that means the same, under sim.data's own names. Nothing is made up: a setting without one is left out and named on the screen, and where a line is missing sim.data uses its own value. There is no `findings` part, since the form holds nothing that means the same there, so sim.data's own findings settings hold.
+- **Three lines nobody typed.** `conduct.start_dt`, since the snapshot dates need it; a drawn `seed` when the form has none; and `build.treatment_codes: held`, with which study.portfolio hides the arms, though a study built here shows them. The screen says each once the file is saved.
+- **No package is named**: study.builder does not know which versions a study is to run on.
+- **Arms with weights.** They stay in the protocol file, where sim.data reads them.
+- **Which sim.data.** The efficacy score (`conduct.scores`, and `conduct.arm_effects` for its effect by arm) needs sim.data 0.7.0 or later; 0.5.0 refuses a file that holds either. ECGs, too, are made from 0.7.0 on. A protocol with no arms does not run: sim.data needs at least one arm. The screen says each after saving.
+- **With no page.** `studyYamlOf(settings)` gives `text`, `parts`, `files` (each a name and a text), `left` and `notes`. `yamlOf(parts)` is the writer: names, lists, text, numbers, true and false, with a text in quotes unless it is plain words, read back to the same values by YAML 1.1 and 1.2. It refuses what it cannot write so.
+
+```js
+const { files, left, notes } = StudyBuilder.studyYamlOf({ name: 'Demo 301', seed: 301 });
+```
+
+Every setting of the form beside sim.data's (`StudyBuilder.COUNTERPARTS`):
+
+| Setting here                                | In sim.data                   | Where                                                          | What to know                                                                                                                                                           |
+| ------------------------------------------- | ----------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Name                                        | The same                      | id, and study.title with no protocol                           | The id is the name in lower case, with a hyphen for anything but a letter or a digit.                                                                                  |
+| Phase                                       | The same                      | study.phase, and protocol.phase where no protocol file says it | The phase on the study record. In sim.data it is a label; here it also shapes the results a little.                                                                    |
+| Therapeutic area                            | The same                      | study.area and protocol.therapeutic_area, with no protocol     | A label in sim.data, as the phase is. With a protocol, only the area the protocol names is written: the form offers three, and one is always chosen.                   |
+| Participants                                | The same                      | conduct.n_participants                                         | Both count the participants screened; about three in four are enrolled.                                                                                                |
+| Sites                                       | The same                      | conduct.n_sites                                                |                                                                                                                                                                        |
+| Months                                      | The same                      | conduct.months, with conduct.start_dt                          | The form has no start date. Every study built here counts its months from January 2012, so that is written: the snapshot dates need it.                                |
+| Seed                                        | The same                      | seed                                                           | The file needs one, so one is drawn, and said, when the form has none. The same seed does not give the same rows in the two simulators.                                |
+| Snapshots kept                              | The same                      | build.snapshots                                                | The last day of each month, or of the last month alone.                                                                                                                |
+| Protocol                                    | The same                      | protocol.file, and the facts study holds                       | A file beside study.yaml. Its visits, arms and tests are not copied out of it.                                                                                         |
+| Share who leave early                       | The same                      | conduct.dropout_rate                                           | Always written, as the form shows it. It starts at 0: nobody leaves early. With no line, sim.data would use its own share.                                             |
+| Efficacy score                              | The same                      | conduct.scores and conduct.arm_effects                         | Written when its numbers were changed from the ones the form starts with, and sim.data would measure it at the same visits.                                            |
+| Whether a lower or a higher score is better | None: left out                |                                                                | It changes how a result is read here, and no row.                                                                                                                      |
+| Outliers                                    | Close, not the same: left out | conduct.outliers                                               | Here it is how often odd values turn up at any site. In sim.data it is how many sites are made to stand out.                                                           |
+| Drug-type adverse events                    | Close, not the same: left out | conduct.arm_effects on ae                                      | Here it changes which events an active arm has, not how many. In sim.data it changes how many.                                                                         |
+| A share who leave early for one arm         | Close, not the same: left out | conduct.arm_effects on dropout                                 | A share here; in sim.data, times the study’s own share. The form has no field for it: only a settings file can hold it.                                                |
+| Raw domains                                 | Close, not the same: left out | protocol.visit_ecgs, for ECGs alone                            | What is ticked here has no say in sim.data. It makes its raw tables itself, and ECGs only at the visits a protocol or visit_ecgs gives them; the form names no visits. |
+| Layers                                      | None: left out                |                                                                | sim.data makes raw tables alone; what is built from them is for the package that builds them.                                                                          |
+
 ## study.viewer
 
 A second, separate module in this repository: a viewer for any study's tables. It knows nothing of the builder or of R.
@@ -200,10 +249,27 @@ study.protocol.visits; // the schedule the build followed
 ```
 
 - **What is read.** The first design's main timeline: each visit's name, epoch, study day and window; the activities; which activity is at which visit; and what an activity collects, where the protocol lists it. Also the phase, planned participants, arms and indication.
+- **What is read to be shown.** The official title, or else the public one, or else the first; the acronym and the short title; the therapeutic area in the file's own words (often a disease, and mapped to nothing); the investigational product's name; the planned age; and the eligibility criteria as plain text, inclusion and exclusion apart. A criterion's references to other parts of the file are filled in, and one that cannot be is named in square brackets. A table's row is a line with bars between its cells, and a power stays apart from its number (10⁹, or `10^x` where Unicode has no raised character). An image is its alternative text or `[image]`. Struck-out text (by its element or its styling), comments and elements a page shows no text of are left out, with a space where they stood and a count in the notes; what is not markup beyond doubt stays as typed. A protocol that lacks one of these has no field for it. The design's texts (objectives, endpoints, arms, epochs, estimands and populations) are read the same way, each on one line.
+- **What is not read.** `protocol.notes` says it in sentences, and the study's Design view lists them: other timelines and designs, decision points, cohorts, doses, devices, procedures, sites, amendments and so on, each with how many there are.
+- **How much is read.** A text is kept up to 10,000 characters, a kind of criterion up to 1,000, and at most 10 million characters are read for markup in a file's titles, its eligibility criteria, its design and what they refer to, however often the file points at them. What a limit leaves out is in `protocol.notes`.
+- **An arm** is a name, or `{ name, weight }` where a person adds the randomization ratio: no USDM file holds one. Weights are kept and shown, and not simulated yet. `StudyBuilder.armNames(protocol.arms)` gives the names of either form.
+- **The format** is written down in `protocols/protocol.schema.json`, with a minimal and a full example, both made up, in `protocols/examples/`. `npm run protocols:check` holds the reader and the files to it.
 - **What a build does with it.** Visits, vital signs and labs follow the schedule. An activity stands for a domain by its name (`ACTIVITY_DOMAINS`); a page may set `activity.domain` itself.
-- **What it does not do yet.** Branching and sub-timelines, eligibility, and endpoints other than one efficacy score are kept and shown, and simulate nothing. Arms are simulated. FHIR is not read, and a protocol is not written back as USDM.
+- **What it does not do yet.** Sub-timelines and branching are not read. Eligibility, the planned age and endpoints other than one efficacy score are kept and shown, and simulate nothing. Arms are simulated. FHIR is not read, and a protocol is not written back as USDM.
 - **Why USDM.** ICH M11's technical specification leaves the schedule of activities as a table, text or image. CDISC's USDM is the model that carries it as data.
 - **The example.** `vendor/cdisc-ddf-ra/` holds CDISC's pilot study as a USDM file, from [DDF-RA](https://github.com/cdisc-org/DDF-RA) under CC-BY-4.0, with its record. `npm run protocols` reads it into `protocols/cdisc-pilot.protocol.json`.
+
+### The hosted protocols and studies
+
+The five files in `protocols/`, the studies built on them and the ready-made studies in `presets/` are rebuilt together, since each hosted study holds the protocol it was built on: a protocol file is not changed without its study.
+
+```sh
+npm run protocols && npm run protocols:build && npm run presets && npm run studies
+```
+
+- **What the protocol files hold.** All the reader reads today: the official title, and where the CDISC file has them the acronym, short title, therapeutic area, product, planned age and eligibility criteria, with the longer notes. `npm run protocols:check` holds each file to the reader, letter for letter.
+- **What the hosted studies hold.** Every gsm metric the study's tables allow: site metrics of the fifteen, the site risk score, country and participant metrics and the study-level limits. A study's notes name the metrics not run for want of a table.
+- **Run it again** when the reader, `r/builder.R`, a workflow or a copied package changes. `npm run protocols:build:check`, `npm run presets:check` and `npm run studies:check` say, with no R, whether the files and lists agree; `npm run test:r` builds a hosted preset again in R and holds it to its key.
 
 ## How it is put together
 
@@ -310,5 +376,5 @@ The unit tests use a stand-in for R. `npm run test:r` builds studies with real R
 
 Apache-2.0 for study.builder's own code.
 
-- **Gilead's packages.** gsm.datasim, gsm.mapping, gsm.kri, gsm.core, gsm.reporting and workr are Gilead Sciences' work under the Apache License 2.0. Each copy in `vendor/` carries a record of where it came from and, for the R source, the licence's text. The gsm.datasim copy is modified, as said at the top; its changed files carry a notice.
+- **Gilead's packages.** gsm.datasim, gsm.mapping, gsm.kri, gsm.qtl, gsm.core, gsm.reporting and workr are Gilead Sciences' work under the Apache License 2.0. Each copy in `vendor/` carries a record of where it came from and, for the R source, the licence's text. The gsm.datasim copy is modified, as said at the top; its changed files carry a notice.
 - **CDISC's example protocols.** Content based on [DDF-RA (GitHub)](https://github.com/cdisc-org/DDF-RA), used under the [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) licence. `vendor/cdisc-ddf-ra/` holds CDISC's five files unchanged, at commit `aa303cb`. The files in `protocols/` are changed from them: read by study.builder's reader and cut down to what a simulated study follows. Each carries this attribution in its `source`, and so do `protocols/index.json` and the studies feed. Two of the five name a sponsor's study (Alexion, Eli Lilly); neither CDISC nor either sponsor endorses what is made from them here. A page that copies a protocol should show the attribution with it.

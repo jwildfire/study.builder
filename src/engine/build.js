@@ -17,7 +17,7 @@ import {
   WORKFLOW_HELPERS
 } from './files.js';
 import { metadataOf } from './metadata.js';
-import { readProtocol } from './protocol.js';
+import { protocolSent, readProtocol } from './protocol.js';
 import { manifestOf } from './manifest.js';
 
 /** The packages R installs: the ones gsm.datasim's code calls, and three of gsm's own. */
@@ -59,6 +59,7 @@ const VITALS = `${ROOT}/${VITALS_FILE}`;
 const WORKFLOWS = `${ROOT}/workflows`;
 const KRI = `${ROOT}/vendor/gsm.kri`;
 const REPORTING = `${ROOT}/vendor/gsm.reporting`;
+const QTL = `${ROOT}/vendor/gsm.qtl`;
 
 /** An error whose message is a sentence a page can show, with every problem found. */
 export class StudyBuilderError extends Error {
@@ -154,9 +155,11 @@ export function createBuilder({
           ...(read.args.layers.some((id) => ['adam', 'sdtm', 'adam.admiral'].includes(id))
             ? { workflows: WORKFLOWS }
             : {}),
-          ...(read.args.layers.includes('analysis') ? { kri: KRI } : {}),
+          ...(read.args.layers.includes('analysis') ? { kri: KRI, qtl: QTL } : {}),
           ...(read.args.layers.includes('reporting') ? { reporting: REPORTING } : {}),
           ...read.args,
+          // Of a protocol, R is sent what a build follows, as before it held more.
+          ...(read.args.protocol ? { protocol: protocolSent(read.args.protocol) } : {}),
           // Raw is always named: an empty list does not cross to R.
           layers: ['raw', ...read.args.layers]
         }

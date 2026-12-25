@@ -24,6 +24,12 @@ const tilesOf = (el, list) => {
   return tiles;
 };
 
+// The metrics this view shows: gsm's first twelve. A study also holds country,
+// participant and study metrics, which are not about a site, and further site
+// metrics and a risk score that this view has no drawing for yet; they are in
+// the Results table.
+const SHOWN = /^Analysis_kri00(0[1-9]|1[0-2])$/;
+
 /**
  * The site metrics of a snapshot, read: one line a site and metric.
  * @param {Object} study A built study, or one of its snapshots.
@@ -33,7 +39,9 @@ export function siteResults(study) {
   const results = study.table('reporting', 'Results');
   const about = study.table('reporting', 'Metrics');
   if (!results || !results.rows || !about) return null;
-  const lines = records(results).filter((line) => line.GroupLevel === 'Site');
+  const lines = records(results).filter(
+    (line) => line.GroupLevel === 'Site' && SHOWN.test(line.MetricID)
+  );
   if (!lines.length) return null;
   const metrics = records(about)
     .filter((metric) => lines.some((line) => line.MetricID === metric.MetricID))

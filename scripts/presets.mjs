@@ -133,9 +133,16 @@ for (const preset of source) {
   } else console.log(`✓ ${preset.id}: settings only.`);
   presets.push(entry);
 }
+// Written the way `npm run format:check` wants it, so a rebuild needs no second step.
+// Prettier keeps an object open when it is given open, so it is given the indented text.
+const { format, resolveConfig } = await import('prettier');
+const indexFile = path.join(folder, 'index.json');
 writeFileSync(
-  path.join(folder, 'index.json'),
-  `${JSON.stringify({ format: PRESETS_FORMAT, presets }, null, 2)}\n`
+  indexFile,
+  await format(JSON.stringify({ format: PRESETS_FORMAT, presets }, null, 2), {
+    ...(await resolveConfig(indexFile)),
+    filepath: indexFile
+  })
 );
 close();
 console.log(`Wrote presets/ (${Math.round((Date.now() - started) / 1000)} s).`);

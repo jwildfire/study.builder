@@ -19,15 +19,14 @@
 # (60 an hour) stops it. Needs the R packages gh, base64enc, yaml, jsonlite.
 #
 # tests/gsm-manifest.test.js holds the folder to the index, and the copies in
-# vendor/gsm.kri and vendor/gsm.reporting to the folder.
+# vendor/gsm.kri, vendor/gsm.reporting and vendor/gsm.qtl to the folder.
 
 local({
   out <- file.path("vendor", "gsm")
 
   # The versions in use: gsm.core, gsm.mapping and gsm.reporting are the ones
-  # built for browser R (vendor/r-wasm), gsm.kri is the one its copied metric
-  # workflows name (vendor/gsm.kri). gsm.qtl is not used yet; its workflows are
-  # here so the index can say why.
+  # built for browser R (vendor/r-wasm), gsm.kri and gsm.qtl are the ones
+  # their copied metric workflows name (vendor/gsm.kri, vendor/gsm.qtl).
   packages <- c(
     "Gilead-Public/gsm.core@v1.3.1",
     "Gilead-Public/gsm.mapping@v1.1.6",

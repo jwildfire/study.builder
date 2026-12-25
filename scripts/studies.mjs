@@ -58,14 +58,21 @@ for (const preset of read('presets/index.json').presets) {
 }
 // The study kept for a protocol, when one was built (npm run protocols:build).
 const built = read('protocols/built.json').builds;
-for (const protocol of read('protocols/index.json')) {
+const protocols = read('protocols/index.json');
+// Two files of one study (CDISC's pilot, and its copy with devices) have the same
+// title and name. Each then says which file it is from, so a list tells them apart.
+const said = (protocol) => protocol.title || protocol.name;
+const shared = (protocol) =>
+  protocols.filter((one) => said(one) === said(protocol) && one.name === protocol.name).length > 1;
+const nameOf = (protocol) => {
+  const tag = shared(protocol) ? `${protocol.name}, from ${protocol.source}` : protocol.name;
+  return protocol.title && protocol.title !== protocol.name ? `${protocol.title} (${tag})` : tag;
+};
+for (const protocol of protocols) {
   const entry = {
     id: `protocol:${protocol.id}`,
     kind: 'protocol',
-    name:
-      protocol.title && protocol.title !== protocol.name
-        ? `${protocol.title} (${protocol.name})`
-        : protocol.name,
+    name: nameOf(protocol),
     about: `${protocol.activities} activities scheduled, ${protocol.simulated} simulated. From CDISC DDF-RA, ${protocol.source}.`,
     facts: {
       phase: protocol.phase,
@@ -96,6 +103,11 @@ const problems = [];
 // What is written must read back whole: every entry kept, every id once.
 const back = readStudies(feed, 'https://example.org/studies/index.json');
 if (back.length !== studies.length) problems.push('An entry of the feed does not read back.');
+// No two entries may read the same in a list.
+const names = studies.map((entry) => entry.name);
+for (const name of new Set(names.filter((one, at) => names.indexOf(one) !== at))) {
+  problems.push(`Two studies are both named "${name}".`);
+}
 // And must be what the schema says, as far as its required names go.
 const schema = read('studies/studies.schema.json');
 const required = schema.$defs.entry.required;

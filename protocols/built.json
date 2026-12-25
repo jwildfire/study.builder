@@ -3,8 +3,8 @@
     {
       "id": "cdisc-pilot",
       "study": "cdisc-pilot.study.json.gz",
-      "key": "sha256:d59cca8611e0f69beb11c210a845451b0f5960c41e36cf725c69f5d26744426d",
-      "megabytes": 2.4,
+      "key": "sha256:5937a18645c5ad245839213bdb379aab8242a0f770f4368e90bec6cf5f010466",
+      "megabytes": 3.5,
       "settings": {
         "name": "SIM-CDISC-PILOT-LZZT",
         "phase": "P2",
@@ -28,8 +28,8 @@
     {
       "id": "cdisc-pilot-devices",
       "study": "cdisc-pilot-devices.study.json.gz",
-      "key": "sha256:74b0cc16be10f6e4403c3d16693655ae0ebf90de6ea34cacc4aa7960954f414f",
-      "megabytes": 2.4,
+      "key": "sha256:95600e5265e37a8e19cb4f565acc0bc3ea82767c670f12aa6701dddb643156ee",
+      "megabytes": 3.5,
       "settings": {
         "name": "SIM-LZZT-DEVICES",
         "phase": "P2",
@@ -53,8 +53,8 @@
     {
       "id": "alexion-wilsons",
       "study": "alexion-wilsons.study.json.gz",
-      "key": "sha256:a5fe1b0a728d8a815b20bc54fd33729a7e66cf6565eeb3a9ebe0c2209e3d08d4",
-      "megabytes": 0.3,
+      "key": "sha256:2f2e7205aad5282c9295a32c82aff73de2ed33395cb9e8ec9b924eedefbaca2d",
+      "megabytes": 0.4,
       "settings": {
         "name": "SIM-ALXN1840-WD-204",
         "phase": "P2",
@@ -78,8 +78,8 @@
     {
       "id": "lilly-nasal-glucagon",
       "study": "lilly-nasal-glucagon.study.json.gz",
-      "key": "sha256:9037295622718e01e1a8e9943942f5666b254d4b1680525ffed2afbe7d520231",
-      "megabytes": 0.7,
+      "key": "sha256:bca484585c8b15d6c46407d99a00a69fbe031cca600e47dfa1b8770ba75f9afa",
+      "megabytes": 1,
       "settings": {
         "name": "SIM-LY900018",
         "phase": "P3",
@@ -103,8 +103,8 @@
     {
       "id": "observational",
       "study": "observational.study.json.gz",
-      "key": "sha256:c0d7d26f5432973ed6e6620c67d8a2c955db1943081878b87eb910dc4b58e5a0",
-      "megabytes": 0.6,
+      "key": "sha256:d20886069473bc38c19cf667556c4826e301af78a5d2249abbcd58f5503e7aff",
+      "megabytes": 1.1,
       "settings": {
         "name": "SIM-SCOPE1",
         "phase": "P3",

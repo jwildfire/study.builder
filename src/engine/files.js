@@ -56,7 +56,7 @@ export const SIMULATOR_FILES = [
 /** gsm.mapping’s vital signs mapping workflow. */
 export const VITALS_FILE = "vendor/gsm.mapping-vitals/workflow/1_mappings/VS.yaml";
 
-/** gsm.kri’s metric workflows and the one R file of it they need, and gsm.reporting’s workflows. */
+/** gsm.kri’s and gsm.qtl’s metric workflows and the R files of theirs they need, and gsm.reporting’s workflows. */
 export const GSM_FILES = [
   "vendor/gsm.kri/workflow/2_metrics/kri0001.yaml",
   "vendor/gsm.kri/workflow/2_metrics/kri0002.yaml",
@@ -70,11 +70,37 @@ export const GSM_FILES = [
   "vendor/gsm.kri/workflow/2_metrics/kri0010.yaml",
   "vendor/gsm.kri/workflow/2_metrics/kri0011.yaml",
   "vendor/gsm.kri/workflow/2_metrics/kri0012.yaml",
+  "vendor/gsm.kri/workflow/2_metrics/kri0013.yaml",
+  "vendor/gsm.kri/workflow/2_metrics/kri0014.yaml",
+  "vendor/gsm.kri/workflow/2_metrics/kri0015.yaml",
+  "vendor/gsm.kri/workflow/2_metrics/cou0001.yaml",
+  "vendor/gsm.kri/workflow/2_metrics/cou0002.yaml",
+  "vendor/gsm.kri/workflow/2_metrics/cou0003.yaml",
+  "vendor/gsm.kri/workflow/2_metrics/cou0004.yaml",
+  "vendor/gsm.kri/workflow/2_metrics/cou0005.yaml",
+  "vendor/gsm.kri/workflow/2_metrics/cou0006.yaml",
+  "vendor/gsm.kri/workflow/2_metrics/cou0007.yaml",
+  "vendor/gsm.kri/workflow/2_metrics/cou0008.yaml",
+  "vendor/gsm.kri/workflow/2_metrics/cou0009.yaml",
+  "vendor/gsm.kri/workflow/2_metrics/cou0010.yaml",
+  "vendor/gsm.kri/workflow/2_metrics/cou0011.yaml",
+  "vendor/gsm.kri/workflow/2_metrics/cou0012.yaml",
+  "vendor/gsm.kri/workflow/2_metrics/cou0013.yaml",
+  "vendor/gsm.kri/workflow/2_metrics/cou0014.yaml",
+  "vendor/gsm.kri/workflow/2_metrics/cou0015.yaml",
+  "vendor/gsm.kri/workflow/2_metrics/pat0015.yaml",
+  "vendor/gsm.kri/workflow/2_metrics/srs0001.yaml",
   "vendor/gsm.kri/R/util-Report.R",
+  "vendor/gsm.kri/R/util-FilterStackAnalysis.R",
+  "vendor/gsm.kri/R/MakeWeights.R",
+  "vendor/gsm.kri/R/CalculateRiskScore.R",
   "vendor/gsm.reporting/workflow/3_reporting/Results.yaml",
   "vendor/gsm.reporting/workflow/3_reporting/Bounds.yaml",
   "vendor/gsm.reporting/workflow/3_reporting/Groups.yaml",
-  "vendor/gsm.reporting/workflow/3_reporting/Metrics.yaml"
+  "vendor/gsm.reporting/workflow/3_reporting/Metrics.yaml",
+  "vendor/gsm.qtl/workflow/2_metrics/qtl0001.yaml",
+  "vendor/gsm.qtl/workflow/2_metrics/qtl0002.yaml",
+  "vendor/gsm.qtl/R/Analyze_OneSideProp.R"
 ];
 
 /** study.builder’s own workflows, which build the layers off raw. */
@@ -105,7 +131,7 @@ export const WORKFLOW_HELPERS = [
 ];
 
 /** A stamp of every file R fetches: it changes when any of them does. */
-export const FILES_STAMP = "c781e01693f0";
+export const FILES_STAMP = "dfa60d3e6856";
 
 /** What each copy was copied from. */
 export const COPIED_FROM = {
@@ -127,5 +153,10 @@ export const COPIED_FROM = {
     "repository": "https://github.com/Gilead-Public/gsm.reporting",
     "tag": "v1.1.7",
     "commit": "b3fa1339f900c5093a1e6553bdf4892d608fe389"
+  },
+  "vendor/gsm.qtl": {
+    "repository": "https://github.com/Gilead-Public/gsm.qtl",
+    "tag": "v1.4.0",
+    "commit": "10d61781495e7b15231860b2f7879c6e00b792d0"
   }
 };

@@ -1,7 +1,8 @@
 {
   "format": "study.builder/protocol/1",
   "name": "ALXN1840-WD-204",
-  "title": "Copper and Molybdenum Balance in Participants with Wilson Disease Treated with ALXN1840",
+  "title": "A Phase 2, Open-label Study to Assess Copper and Molybdenum Balance in Participants with Wilson Disease Treated with ALXN1840",
+  "short_title": "Copper and Molybdenum Balance in Participants with Wilson Disease Treated with ALXN1840",
   "source": {
     "kind": "usdm",
     "version": "4.0.0",
@@ -13,11 +14,18 @@
     "license": "CC-BY-4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "attribution": "Content based on DDF-RA (GitHub), https://github.com/cdisc-org/DDF-RA, used under the CC-BY-4.0 licence.",
-    "changes": "Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
+    "changes": "Changed from CDISC’s file: read by study.builder’s reader and cut down to what a simulated study follows (visits, arms, epochs, objectives, endpoints and activities) and what it shows (the titles, the product, the planned age and the eligibility criteria). Not CDISC’s own form of the protocol, and not endorsed by CDISC or by any sponsor it names."
   },
   "phase": "P2",
   "indication": "Wilson's Disease",
+  "therapeutic_area": "Wilson's disease",
+  "product": "ALXN1840",
   "participants": 10,
+  "age": {
+    "min": 18,
+    "max": 100,
+    "unit": "Year"
+  },
   "arms": [
     "Treatment"
   ],
@@ -1358,7 +1366,7 @@
           {
             "id": "Endpoint_8",
             "level": "Secondary Endpoint",
-            "text": "Treatment emergent adverse events (TEAEs)/serious adverse events (SAEs) Clinical laboratory assessments (serum chemistry, hematology, coagulation, and urinalysis) Physical examinations Heart rate, intervals (PR, QRS, QT and QTc), and clinically significant electrocardiogram (ECG) findings as determined by triplicate 12-lead ECG Vital sign assessments (blood pressure and heart rate)"
+            "text": "- Treatment emergent adverse events (TEAEs)/serious adverse events (SAEs) - Clinical laboratory assessments (serum chemistry, hematology, coagulation, and urinalysis) - Physical examinations - Heart rate, intervals (PR, QRS, QT and QTc), and clinically significant electrocardiogram (ECG) findings as determined by triplicate 12-lead ECG - Vital sign assessments (blood pressure and heart rate)"
           }
         ]
       },
@@ -1437,10 +1445,51 @@
       "analysis": []
     }
   },
+  "eligibility": {
+    "inclusion": [
+      "Participants aged ≥ 18 at the time of signing the ICF.",
+      "Diagnosis of WD by Leipzig Criteria ≥ 4 documented by testing as outlined in the 2012 European Association for the Study of Liver WD Clinical Practice Guidelines (Ferenci, 2003; EASL, 2012) or by historical test results for WD including some or all of the following:\n- Presence of Kayser Fleischer rings,\n- Neurological symptoms,\n- Serum ceruloplasmin below reference range,\n- Coombs-negative hemolytic anemia,\n- Elevated liver or urinary copper,\n- Presence of mutations in the ATP7B gene, or\n- Other, as considered appropriate, may be used instead to confirm the diagnosis of WD.",
+      "Participants who in the opinion of the referring Investigator may benefit from decoppering therapy.",
+      "Participants must be able to comply with all study-related procedures.",
+      "Participants must be able to reside in the CRU for intensive metabolic monitoring of copper and molybdenum.",
+      "Participants willing to discontinue chelator therapy for approximately 4 days prior to initiation of ALXN1840 to allow a baseline assessment of copper balance.",
+      "Participants with adequate venous access to allow collection of required blood samples.",
+      "Participants must be able to swallow intact ALXN1840 tablets.",
+      "Participants willing to avoid use of minerals containing copper, zinc, or molybdenum throughout the study duration.",
+      "Participants willing to adhere to copper/molybdenum-controlled diet during inpatient periods and willing to comply with a low copper dietary requirement during the Outpatient Period.",
+      "Contraceptive use by men or women should be consistent with local regulations regarding the methods of contraception for those participating in clinical studies.\n- Male participants:\n  - Male participants, if heterosexually active and with a female spouse or partner of childbearing potential or a pregnant or breastfeeding spouse or partner, must agree to use barrier contraception (male condom) for the duration of the study and for at least 3 months after the end of systemic exposure of the study intervention.\n  - Male participants must not donate sperm for at least 3 months after the end of systemic exposure of the study intervention.\n  - Female spouses or partners of male participants who are of childbearing potential must use highly effective contraception as defined below and in Section 10.4, starting at least 1 menstrual cycle before (the male participant's) first study intervention administration and continuing until at least 3 months after the end of their male partner's systemic exposure to the study intervention.\n  - Barrier contraception (male condom) is required even with documented medical assessment of surgical success of a vasectomy. For male participants who have had a vasectomy (with documented evidence of azoospermia if possible) and agree to use a male condom for the stated time period, no additional contraceptive method is required by their female partner.\n- Female participants:\n  - Female participants or female partners of male participants of childbearing potential (including breastfeeding females), if heterosexually active, must be willing to follow protocol-specified contraception guidance starting at least 1 menstrual cycle before first study intervention administration and continuing for at least 3 months after the end of systemic exposure of the study intervention. Female participants must not donate ova for at least 3 months after the end of systemic exposure of the study intervention.\n  - Female participants who are documented as being of non-childbearing potential as defined in Section 10.4 are exempt from contraception requirements.\n  - Highly effective contraceptive methods for female participants and female partners of male participants are described in Section 10.4.",
+      "Participants capable of giving signed informed consent, which includes compliance with the requirements and restrictions listed in the ICF and in this protocol."
+    ],
+    "exclusion": [
+      "Decompensated cirrhosis or model for end-stage liver disease (MELD) score > 13.",
+      "Modified Nazer score > 7 (Dhawan, 2005).",
+      "Clinically significant gastrointestinal bleed within past 3 months.",
+      "Alanine aminotransferase (ALT) > 2 × upper limit of normal (ULN).",
+      "Marked neurological disease requiring assistance with self-care or activities of daily life.",
+      "Hemoglobin less than lower limit of the reference range for age and sex.",
+      "Active infection with hepatitis B virus (positive hepatitis B surface antigen) or C virus (participants with positive hepatitis C antibody result would require confirmation of active disease with a positive hepatitis C polymerase chain reaction test), or seropositivity for human immunodeficiency virus (HIV).",
+      "History or presence of/significant history of or current cardiovascular, respiratory, hepatic, renal, gastrointestinal, endocrinological, hematological, or neurological disorders, or psychiatric disorder that in the opinion of the Investigator may constitute a risk when taking the study intervention; or may interfere with the interpretation of data.",
+      "Previous treatment with ALXN1840 or other form of tetrathiomolybdate within 1 year prior to dosing.",
+      "Previous treatment with zinc within 21 days prior to Day 1.",
+      "The use of an experimental or unapproved/unlicensed therapy at the same time or within 90 days or 5 half-lives, whichever is longer, prior to the Screening Visit.",
+      "Participants in renal failure, defined as in end-stage renal disease on dialysis (chronic kidney disease [CKD] stage 5) or creatinine clearance < 30 mL/min (Levey, 2006).",
+      "Pregnant (or females who are planning to become pregnant) or breastfeeding females (women of childbearing potential must have a negative serum pregnancy test result at screening).",
+      "Known sensitivity to ALXN1840, ALXN1840 excipients (anhydrous dicalcium phosphate, anhydrous sodium carbonate), or any of the ingredients contained in ALXN1840 or related compounds.",
+      "In the opinion of the Investigator, the participant and/or their legal guardian is likely to be non-compliant or uncooperative during the study.",
+      "History of illicit drug abuse, history of significant alcohol abuse within 1 year prior to the Screening Visit, or clinical evidence of substance and/or alcohol abuse within the 2 years before screening. Alcohol abuse is defined as regular weekly intake of more than 14 units (for both males and females), using the following National Health Service (NHS) alcohol tracker http://www.nhs.uk/Tools/Pages/drinks-tracker.aspx.",
+      "Positive urine drug toxicology screen at Screening or on Day -8 (cannabinoids will not be tested).",
+      "Alcohol consumption within 48 hours prior to study intervention administration or positive alcohol breath test at screening or on Day -8.",
+      "Participants unwilling to consistently complete every meal and tolerate a controlled, limited menu for the duration of the study."
+    ]
+  },
   "notes": [
     "4 other timelines in the file are not simulated (Adverse Event Timeline, Early Termination Timeline, PKPD Timeline, Unscheduled Timeline): the times within a visit, and what happens off the schedule.",
     "The schedule has 1 decision point; every visit is read as if each participant has it, whichever way a decision goes.",
     "1 study day has more than one visit; they are kept apart by name, and simulated on the same day.",
-    "1 activity has a timeline of its own within a visit (sampling at set hours, say); it is simulated once a visit."
+    "1 activity has a timeline of its own within a visit (sampling at set hours, say); it is simulated once a visit.",
+    "Not read, of the design: 2 cohorts (Cohort 1 (treatment experienced), Cohort 2 (treatment naïve)); 1 characteristic (ADAPTIVE); 4 start and end rules; whether healthy volunteers take part (no).",
+    "Not read, of the treatment: the dose, route and timing of 1 intervention (ALXN1840).",
+    "Not read, of the schedule: 1 procedure; 26 conditions; where and how 50 visits take place.",
+    "Not read, of the trial and its document: the sponsor (Alexion); 4 other organizations; 1 site; 4 amendments; 4 identifiers; 17 abbreviations; 105 text sections."
   ]
 }

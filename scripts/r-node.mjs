@@ -12,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PACKAGES, PUBLIC_INDEX, rOptions, studyOf } from '../src/engine/build.js';
 import { readSettings } from '../src/engine/core.js';
+import { protocolSent } from '../src/engine/protocol.js';
 import { foldersOf } from '../src/engine/r.js';
 import { manifestOf } from '../src/engine/manifest.js';
 
@@ -64,11 +65,14 @@ export async function startR() {
       ...(read.args.layers.some((id) => ['adam', 'sdtm', 'adam.admiral'].includes(id))
         ? { workflows: '/study.builder/workflows' }
         : {}),
-      ...(read.args.layers.includes('analysis') ? { kri: '/study.builder/vendor/gsm.kri' } : {}),
+      ...(read.args.layers.includes('analysis')
+        ? { kri: '/study.builder/vendor/gsm.kri', qtl: '/study.builder/vendor/gsm.qtl' }
+        : {}),
       ...(read.args.layers.includes('reporting')
         ? { reporting: '/study.builder/vendor/gsm.reporting' }
         : {}),
       ...read.args,
+      ...(read.args.protocol ? { protocol: protocolSent(read.args.protocol) } : {}),
       layers: ['raw', ...read.args.layers]
     };
     const shelter = await new webR.Shelter();

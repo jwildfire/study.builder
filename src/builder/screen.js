@@ -25,8 +25,13 @@ import {
 } from '../engine/core.js';
 import { DOWNLOADS } from '../engine/build.js';
 import { configOf } from '../engine/saved.js';
+import { studyPartsOf, studyYamlOf } from '../engine/studyyaml.js';
+import { zipOf } from '../engine/zip.js';
 import {
+  armNames,
+  armsSaid,
   efficacyOf,
+  notesInShort,
   planOf,
   protocolSaid,
   protocolSettings,
@@ -89,7 +94,7 @@ export function takeProtocol(app, protocol, from) {
       `The protocol ${protocol.name} is in the form, ${from}: ${protocolSaid(protocol)}.`,
       ...filled.notes,
       // What the reader left out of the file, as it says it.
-      ...(protocol.notes || []),
+      ...notesInShort(protocol),
       'Build makes a study on its schedule.'
     ].join(' ')
   );
@@ -157,7 +162,7 @@ export function builderScreen(app) {
         'sb-soft',
         [
           `${protocol.title || protocol.name}. Read from ${from}${protocol.source.edited ? ', and changed here' : ''}.`,
-          protocol.arms.length ? `Arms: ${protocol.arms.join(', ')}.` : '',
+          protocol.arms.length ? `Arms: ${armsSaid(protocol.arms)}.` : '',
           'Visits, vital signs and labs are made on this schedule.'
         ]
           .filter(Boolean)
@@ -339,7 +344,7 @@ export function builderScreen(app) {
     const thead = el('thead');
     thead.append(head);
     const body = el('tbody');
-    for (const arm of protocol.arms) {
+    for (const arm of armNames(protocol.arms)) {
       const row = el('tr');
       row.dataset.arm = arm;
       const name = el('td', null, arm);
@@ -940,14 +945,15 @@ export function builderScreen(app) {
     if (!builder.started()) side.append(el('p', 'sb-note', downloadsSaid()));
 
     const keeping = el('div', 'sb-keep');
-    const withConfig = (then) => () => {
+    const tried = (then) => () => {
       try {
-        then(configOf(current()));
+        then();
       } catch (error) {
         s.problems = error.problems || [messageOf(error)];
         draw();
       }
     };
+    const withConfig = (then) => tried(() => then(configOf(current())));
     const keepers = el('div', 'sb-row');
     if (shelf && shelf.available) {
       keepers.append(
@@ -971,9 +977,25 @@ export function builderScreen(app) {
           )
         ),
         'download-settings'
+      ),
+      button('sb-quiet', 'Save study.yaml', tried(saveStudyYaml), 'save-study-yaml')
+    );
+    keeping.append(
+      el('span', 'sb-label', 'Keep these settings'),
+      keepers,
+      el(
+        'p',
+        'sb-hint',
+        `study.yaml says what this study is, for sim.data and study.portfolio to read. The studies built here are not made from it yet.${read.args ? ` ${leftOut()}` : ''}`
       )
     );
-    keeping.append(el('span', 'sb-label', 'Keep these settings'), keepers);
+    // What the last study.yaml saved has in it, until the form is changed.
+    if (s.yaml && s.yaml.form === s.form) {
+      const made = el('p', 'sb-note', s.yaml.said);
+      made.dataset.saved = 'study-yaml';
+      made.setAttribute('role', 'status');
+      keeping.append(made);
+    }
     side.append(keeping);
     if (s.study) {
       side.append(button('sb-link', `Back to ${s.study.id}`, () => go('study'), 'to-study'));
@@ -986,6 +1008,33 @@ export function builderScreen(app) {
       )
     );
     return side;
+  }
+
+  /** Save the form as a study.yaml: alone, or zipped with the protocol it points to. */
+  function saveStudyYaml() {
+    const { id: name, files, notes } = studyYamlOf(current());
+    const [yaml, protocol] = files;
+    if (protocol) save(`${name}.zip`, zipOf(files), 'application/zip');
+    else save(yaml.name, yaml.text, 'application/yaml');
+    const what = protocol
+      ? `Saved as ${name}.zip: ${yaml.name} and the protocol file it points to, ${protocol.name}. Keep them in one folder.`
+      : `Saved as ${yaml.name}.`;
+    s.yaml = { form: s.form, said: [what, ...notes].join(' ') };
+    s.problems = [];
+    draw();
+  }
+
+  /** The settings a study.yaml does not hold, in a sentence or two. */
+  function leftOut() {
+    const { left } = studyPartsOf(current());
+    const named = left.filter((one) => one.setting !== 'efficacy').map((one) => one.label);
+    const score = left.find((one) => one.setting === 'efficacy');
+    return [
+      `Left out, as sim.data has no setting that means the same: ${named.slice(0, -1).join(', ')} and ${named.at(-1)}.`,
+      score ? `The efficacy score is left out too: ${score.why}.` : ''
+    ]
+      .filter(Boolean)
+      .join(' ');
   }
 
   /** The Protocol row's setting: the protocol's name, arms and visits. */
