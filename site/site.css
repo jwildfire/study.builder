@@ -1175,3 +1175,39 @@ main > header span {
   font-size: 0.8125rem;
   color: var(--soft);
 }
+/* The pharmaverse check page's tables (pharmaverse-page.js draws them). */
+.pv table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.5rem 0 1.5rem;
+  font-size: 0.9rem;
+}
+.pv th,
+.pv td {
+  text-align: left;
+  padding: 0.3rem 0.6rem 0.3rem 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  vertical-align: top;
+}
+.pv td.n,
+.pv th.n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pv h3 {
+  margin: 1.75rem 0 0.25rem;
+}
+.pv .soft {
+  opacity: 0.75;
+}
+.pv .scroll {
+  overflow-x: auto;
+}
+.pv details {
+  margin: 0.25rem 0 1rem;
+}
+.pv code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.85em;
+}

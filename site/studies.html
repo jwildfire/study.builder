@@ -2,6 +2,21 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="
+        default-src 'none';
+        script-src 'self';
+        style-src 'self' https://fonts.googleapis.com;
+        font-src https://fonts.gstatic.com;
+        img-src 'self' data:;
+        media-src 'self';
+        connect-src 'self';
+        base-uri 'none';
+        form-action 'none';
+        object-src 'none';
+      "
+    />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Study list · study.builder</title>
     <meta
@@ -148,20 +163,7 @@
     </footer>
 
     <script src="./study.builder.js"></script>
-    <script>
-      // The study list alone: where it would open a study or the form, this
-      // page goes to the page of that part, naming the row in the address.
-      StudyBuilder.mount('#portfolio', {
-        links: {
-          study: (id) => window.location.assign('./study.html#' + encodeURIComponent(id)),
-          builder: (id, how) =>
-            window.location.assign(
-              './builder.html' +
-                (id ? '#' + encodeURIComponent(id) + (how && how.build ? '&build' : '') : '')
-            )
-        }
-      });
-    </script>
+    <script src="./studies-page.js"></script>
     <script src="./annotate.js"></script>
     <script src="./notes.js"></script>
   </body>

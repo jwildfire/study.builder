@@ -20,7 +20,9 @@ export const STYLE_ID = 'study-builder-styles';
 const DARK =
   '--sb-card:#1c2226;--sb-ink:#e8e6e1;--sb-soft:#a0aab0;--sb-line:#465057;--sb-rule:#30383d;--sb-accent:#d9a3dd;--sb-accent-soft:#33243a;--sb-on-accent:#1c2226;--sb-warn:#f0c674;--sb-warn-soft:#3a2f17;--sb-bad:#f09a9a;--sb-ok:#8fd3a6;--sb-ok-soft:#1d3326;--sb-blue:#8cc4e6;--sb-blue-soft:#1b2f3b;--sb-sink:#252c30';
 
-export const STYLES = `
+// Made in a function marked pure, so a bundle that takes only adoptStyles from
+// this file (study.viewer's) leaves the sheet out.
+export const STYLES = /* @__PURE__ */ (() => `
 .sb{--sb-card:#fff;--sb-ink:#1f2328;--sb-soft:#59626e;--sb-line:#c4c9c3;--sb-rule:#e4e6e3;--sb-accent:#6c3270;--sb-accent-soft:#f1e8f2;--sb-on-accent:#fff;--sb-warn:#7a4b00;--sb-warn-soft:#fbf0d9;--sb-bad:#a12a2a;--sb-ok:#1c5a34;--sb-ok-soft:#dcefe2;--sb-blue:#1d5a80;--sb-blue-soft:#e3eef5;--sb-sink:#f1f2ee;--sb-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--sb-serif:"Instrument Serif",Georgia,"Iowan Old Style",serif;--sb-sans:inherit;container:sb/inline-size;box-sizing:border-box;color:var(--sb-ink);font-family:var(--sb-sans);font-size:1rem;line-height:1.5}
 .sb.sb-picker{container-type:normal}
 @media (prefers-color-scheme:dark){.sb:not([data-theme=light]){${DARK}}}
@@ -331,17 +333,50 @@ p.sb-problems{padding-left:.75rem}
 .sb-caveats summary{cursor:pointer;min-height:2.25rem;line-height:2.25rem;text-decoration:underline}
 .sb-caveats ul{margin:.25rem 0 0;padding-left:1.25rem}
 @media (pointer:coarse){.sb-button,.sb-link,.sb-input,.sb-seg button,.sb-chip,.sb-config summary,.sb-caveats summary{min-height:2.75rem}.sb-config summary,.sb-caveats summary{line-height:2.75rem}.sb .sb-more-head{min-height:3.25rem}.sb-describe .sb-input{min-height:calc(2.75rem + 2px)}.sb-describe .sb-seg button{min-height:2.75rem}}
-`;
+`)();
 
 /**
- * Put their styles in a document, once.
+ * Put a style sheet in a document, once. Where the browser can, it is a
+ * constructed style sheet the document adopts: a page whose content security
+ * policy allows no inline style (no 'unsafe-inline' in style-src) still gets
+ * it, since a policy does not govern a constructed sheet. Elsewhere (an older
+ * browser, jsdom) it is a <style> element with the id `id`. A document that
+ * already has an element of that id, such as a page's own <link>, or that has
+ * adopted the sheet of that id, is left as it is. The mark of adoption is
+ * `Symbol.for(id)`, so every copy of a bundle on a page shares it, as it
+ * shares the element id.
+ * @param {Document} doc The document.
+ * @param {string} id The id of the <style> element, and the name of the mark.
+ * @param {string} css The style sheet.
+ * @returns {void}
+ */
+export function adoptStyles(doc, id, css) {
+  const adopted = Symbol.for(id);
+  if (doc[adopted] || doc.getElementById(id)) return;
+  const Sheet = doc.defaultView && doc.defaultView.CSSStyleSheet;
+  if (Sheet && Array.isArray(doc.adoptedStyleSheets)) {
+    try {
+      const sheet = new Sheet();
+      sheet.replaceSync(css);
+      doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, sheet];
+      doc[adopted] = true;
+      return;
+    } catch {
+      // A browser that cannot build or adopt one gets the <style> element.
+    }
+  }
+  const style = doc.createElement('style');
+  style.id = id;
+  style.textContent = css;
+  doc.head.append(style);
+}
+
+/**
+ * Put their styles in a document, once (adoptStyles), with the id STYLE_ID
+ * names.
  * @param {Document} doc The document.
  * @returns {void}
  */
 export function injectStyles(doc) {
-  if (doc.getElementById(STYLE_ID)) return;
-  const style = doc.createElement('style');
-  style.id = STYLE_ID;
-  style.textContent = STYLES;
-  doc.head.append(style);
+  adoptStyles(doc, STYLE_ID, STYLES);
 }

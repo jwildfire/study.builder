@@ -12,6 +12,8 @@
 // (`label.sv-jump`), and a column's profile becomes a card. A container cannot
 // restyle itself, so those rules only change what is inside `.sv`.
 
+import { adoptStyles } from '../shared/styles.js';
+
 export const VIEWER_STYLE_ID = 'study-viewer-styles';
 
 const DARK =
@@ -154,14 +156,11 @@ export const VIEWER_STYLES = `
 `;
 
 /**
- * Put the viewer's styles in a document, once.
+ * Put the viewer's styles in a document, once (adoptStyles, in
+ * src/shared/styles.js), with the id VIEWER_STYLE_ID names.
  * @param {Document} doc The document.
  * @returns {void}
  */
 export function injectViewerStyles(doc) {
-  if (doc.getElementById(VIEWER_STYLE_ID)) return;
-  const style = doc.createElement('style');
-  style.id = VIEWER_STYLE_ID;
-  style.textContent = VIEWER_STYLES;
-  doc.head.append(style);
+  adoptStyles(doc, VIEWER_STYLE_ID, VIEWER_STYLES);
 }

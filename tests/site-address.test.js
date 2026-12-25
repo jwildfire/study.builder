@@ -41,11 +41,8 @@ describe('a malformed address', () => {
 
   it('opens the empty form on the builder page', async () => {
     document.body.innerHTML = '<p id="said"></p><div id="builder"></div>';
-    const page = readFileSync(path.join(site, 'builder.html'), 'utf8');
-    const source = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)]
-      .map((match) => match[1])
-      .find((one) => one.includes('StudyBuilder.mount('));
-    expect(source).toBeTruthy();
+    const source = readFileSync(path.join(site, 'builder-page.js'), 'utf8');
+    expect(source).toContain('StudyBuilder.mount(');
     const mount = vi.fn(() => ({ build() {}, open() {} }));
     window.StudyBuilder = { createShelf: () => ({ available: false }), mount };
     window.location.hash = '%E0';

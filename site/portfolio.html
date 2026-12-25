@@ -2,6 +2,21 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="
+        default-src 'none';
+        script-src 'self';
+        style-src 'self' https://fonts.googleapis.com;
+        font-src https://fonts.gstatic.com;
+        img-src 'self' data:;
+        media-src 'self';
+        connect-src 'self';
+        base-uri 'none';
+        form-action 'none';
+        object-src 'none';
+      "
+    />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Study list · study.builder</title>
     <meta name="description" content="The study list has moved: this address takes you to it." />
@@ -23,10 +38,7 @@
       <section class="tool">
         <h2>Study list</h2>
         <p>The Portfolio page is the <a href="./studies.html">Study list</a> now.</p>
-        <script>
-          // Take a study's address along: the part after the # names it.
-          window.location.replace('./studies.html' + window.location.hash);
-        </script>
+        <script src="./portfolio-page.js"></script>
       </section>
     </main>
   </body>
