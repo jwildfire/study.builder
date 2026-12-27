@@ -367,7 +367,7 @@ describe('a study with no page', () => {
     const builder = createBuilder({ createConnection: r.connect });
     await expect(builder.build({ sites: 900 })).rejects.toMatchObject({
       name: 'StudyBuilderError',
-      problems: ['Sites must be a whole number from 2 to 100.']
+      problems: ['Sites must be a whole number from 1 to 100.']
     });
     expect(r.connect).not.toHaveBeenCalled();
   });
@@ -722,6 +722,29 @@ describe('the loader on a page', () => {
     expect(q('[data-more="protocol"] .sb-more-now').textContent).toBe(
       'None: a typical schedule for the phase'
     );
+  });
+
+  it('says under the sites, at one site and not at two, that there are no site comparisons', async () => {
+    mounted();
+    const note = () => q('[data-field="sites"] [data-note="one-site"]');
+    const sites = () => q('[name="sites"]');
+    const set = async (value) => {
+      sites().value = value;
+      sites().dispatchEvent(new Event('input'));
+      sites().dispatchEvent(new Event('change'));
+      await settle();
+    };
+    expect(note()).toBeNull();
+    expect(q('[data-field="sites"] .sb-hint').textContent).toBe('1 to 100');
+    await set('1');
+    expect(note().textContent).toBe(
+      'With one site there are no site comparisons: the site metrics measure that site against itself.'
+    );
+    expect(note().children).toHaveLength(0);
+    expect(sites().getAttribute('aria-describedby').split(' ')).toContain(note().id);
+    expect(handle.settings()).toMatchObject({ sites: '1' });
+    await set('2');
+    expect(note()).toBeNull();
   });
 
   it('keeps each row’s head true to what it is set to: layers, domains, outliers, snapshots, seed and assumptions', async () => {

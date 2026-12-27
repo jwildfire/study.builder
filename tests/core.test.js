@@ -133,7 +133,7 @@ describe('settings', () => {
     expect(args).toBeNull();
     expect(problems).toEqual([
       'Participants must be a whole number from 20 to 500.',
-      'Sites must be a whole number from 2 to 100.',
+      'Sites must be a whole number from 1 to 100.',
       'Months must be a whole number from 3 to 12.',
       'The study needs a name.',
       'Choose a phase.',
@@ -142,6 +142,16 @@ describe('settings', () => {
       'The seed must be a whole number, or left empty.',
       'Not a domain study.builder makes: XX.'
     ]);
+  });
+
+  it('take a study of one site, and refuse one of no sites', () => {
+    const one = readSettings({ participants: 20, sites: 1, months: 3 });
+    expect(one.problems).toEqual([]);
+    expect(one.args).toMatchObject({ participants: 20, sites: 1, months: 3 });
+    expect(readSettings({ sites: 0 }).problems).toEqual([
+      'Sites must be a whole number from 1 to 100.'
+    ]);
+    expect(readSettings({ participants: 20, sites: 1 }).problems).toEqual([]);
   });
 
   it('refuse more sites than participants, and a study with no domain of its own', () => {

@@ -72,6 +72,7 @@ A layer made from another brings it: reporting brings analysis, and analysis bri
   - Metrics has a row for every metric that ran, and up to five columns the new metrics bring, before `MetricID`: `ScoreCol`, `WindowDays`, `Priority`, `nPropRate` and `nNumDeviations`.
   - A country's normal-approximation score can be no larger than the square root of the number of countries. With three countries or fewer it never reaches 2, so no country gets an upper flag on those metrics.
   - The site risk score covers the site metrics that ran in that study and carry weights. It is empty when none carry weights.
+  - A study of one site has no site comparisons: each site metric measures a site against all of them, so the one site is measured against itself, in one row for each metric. Its country metrics have one country too.
 
 ## Metadata
 
@@ -286,7 +287,7 @@ The portfolio, the study view and the study builder each have a folder, over two
 | `phase`        | `P1`, `P2`, `P3`, `P4`                       | `P2`                                                    |
 | `area`         | `Oncology`, `Virology`, `Inflammation`       | `Oncology`                                              |
 | `participants` | 20 to 500                                    | 150                                                     |
-| `sites`        | 2 to 100, no more than the participants      | 20                                                      |
+| `sites`        | 1 to 100, no more than the participants      | 20                                                      |
 | `months`       | 3 to 12                                      | 9                                                       |
 | `outliers`     | `few`, `typical`, `many`                     | `typical`                                               |
 | `seed`         | A whole number, or left out                  | None: each build differs                                |
