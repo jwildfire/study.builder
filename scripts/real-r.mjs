@@ -792,9 +792,10 @@ const finite = (value) => said(value) && Number.isFinite(Number(value));
 check(
   'a study of one site shows no NaN, NA or infinite number: a flagged metric has a score, and the risk score is a number',
   singleKri.every((row) => !said(row.Flag) || (finite(row.Score) && finite(row.Flag))) &&
+    singleKri.every((row) => row.Score !== 'NaN' && row.Flag !== 'NaN') &&
     singleScore.every((row) => finite(row.Score)),
   [...singleKri, ...singleScore]
-    .filter((row) => said(row.Flag) || row.MetricID === 'Analysis_srs0001')
+    .filter((row) => said(row.Flag) || row.Score === 'NaN' || row.MetricID === 'Analysis_srs0001')
     .filter((row) => !finite(row.Score))
     .map((row) => `${row.MetricID} score ${row.Score}`)
     .join('; ')
