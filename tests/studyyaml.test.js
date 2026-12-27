@@ -235,7 +235,7 @@ describe('the settings, as a study.yaml', () => {
       studyYamlOf({ ...DEFAULTS, sites: 900, name: ' ' });
     } catch (error) {
       expect(error.problems).toEqual([
-        'Sites must be a whole number from 2 to 100.',
+        'Sites must be a whole number from 1 to 100.',
         'The study needs a name.'
       ]);
     }
@@ -244,6 +244,7 @@ describe('the settings, as a study.yaml', () => {
 
   it('holds for the smallest and the largest study, and for settings kept as a file', () => {
     holds(make({ participants: 20, sites: 2, months: 3, phase: 'P1' }));
+    holds(make({ participants: 20, sites: 1, months: 3, phase: 'P1' }));
     const large = make({
       participants: 500,
       sites: 100,
@@ -736,7 +737,7 @@ describe('on the builder’s screen', () => {
     press();
     expect(saved).toEqual([]);
     expect(q('.sb-dock .sb-problems').textContent).toBe(
-      'Sites must be a whole number from 2 to 100.'
+      'Sites must be a whole number from 1 to 100.'
     );
   });
 

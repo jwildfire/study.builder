@@ -744,6 +744,63 @@ check(
   `${riskScores.length} sites, of ${most}`
 );
 
+// A study of one site: it builds, and what its site metrics hold is printed.
+// Each site metric measures a site against all of them, so here the one site
+// is measured against itself.
+const single = await build({ participants: 20, sites: 1, months: 3, seed: 7 });
+check(
+  'a study of one site builds: one row in SITE, one per participant in SUBJ',
+  rowsOf(single, 'SITE') === 1 && rowsOf(single, 'SUBJ') === 20,
+  `SITE ${rowsOf(single, 'SITE')}, SUBJ ${rowsOf(single, 'SUBJ')}`
+);
+const singleRows = (layer, id) => {
+  const table = single.table(layer, id);
+  if (!table) return null;
+  const { header, rows } = firstRows(table.text, Infinity);
+  return rows.map((row) => Object.fromEntries(header.map((name, at) => [name, row[at]])));
+};
+const said = (value) => value !== '' && value !== 'NA' && value !== undefined;
+const singleResults = singleRows('reporting', 'Results') || [];
+const singleSite = singleResults.filter((row) => row.GroupLevel === 'Site');
+const singleKri = singleSite.filter((row) => /^Analysis_kri/.test(row.MetricID));
+const singleScore = singleSite.filter((row) => row.MetricID === 'Analysis_srs0001');
+console.log(
+  `  One site: the analysis layer holds ${single.layers
+    .find((layer) => layer.id === 'analysis')
+    .tables.filter((table) => /^(kri|srs)/.test(table.id) && !/_input$/.test(table.id))
+    .map((table) => `${table.id} ${table.rows} rows`)
+    .join(', ')}.`
+);
+console.log(
+  `  One site: Results holds ${singleSite.length} site rows (${singleKri.length} site metrics, ${singleScore.length} risk score) and ${singleResults.filter((row) => row.GroupLevel === 'Country').length} country rows.`
+);
+for (const row of singleKri) {
+  console.log(
+    `  ${row.MetricID} at ${row.GroupID}: ${row.Numerator} over ${row.Denominator}, metric ${row.Metric}, score ${row.Score}, flag ${row.Flag}`
+  );
+}
+for (const row of singleScore) {
+  console.log(`  Site risk score at ${row.GroupID}: ${row.Score} (flag ${row.Flag || 'none'})`);
+}
+check(
+  'a study of one site has its site metrics in Results, each for that site',
+  singleKri.length > 0 && new Set(singleSite.map((row) => row.GroupID)).size === 1,
+  `${singleKri.length} site metric rows`
+);
+// The RBQM view shows a score wherever there is a flag, and the risk score always.
+const finite = (value) => said(value) && Number.isFinite(Number(value));
+check(
+  'a study of one site shows no NaN, NA or infinite number: a flagged metric has a score, and the risk score is a number',
+  singleKri.every((row) => !said(row.Flag) || (finite(row.Score) && finite(row.Flag))) &&
+    singleKri.every((row) => row.Score !== 'NaN' && row.Flag !== 'NaN') &&
+    singleScore.every((row) => finite(row.Score)),
+  [...singleKri, ...singleScore]
+    .filter((row) => said(row.Flag) || row.Score === 'NaN' || row.MetricID === 'Analysis_srs0001')
+    .filter((row) => !finite(row.Score))
+    .map((row) => `${row.MetricID} score ${row.Score}`)
+    .join('; ')
+);
+
 // 5. R refuses what the page refuses.
 let refused = '';
 try {
@@ -758,7 +815,7 @@ try {
 }
 check(
   'R refuses a number out of range, in a sentence',
-  /Sites must be from 2 to 100/.test(refused),
+  /Sites must be from 1 to 100/.test(refused),
   refused
 );
 

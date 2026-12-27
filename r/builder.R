@@ -49,7 +49,7 @@ builder_needs <- list(VS = "VISIT", EG = "VISIT", QS = "VISIT", OverallResponse 
 # What a study may be asked to hold. The page holds the same limits.
 builder_limits <- list(
   participants = c(20L, 500L),
-  sites = c(2L, 100L),
+  sites = c(1L, 100L),
   months = c(3L, 12L),
   outlier_intensity = c(0.25, 3)
 )

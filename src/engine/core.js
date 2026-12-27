@@ -15,7 +15,7 @@ const isText = (value) => typeof value === 'string' && value.trim() !== '';
 /** The limits of each number; r/builder.R holds the same. */
 export const LIMITS = Object.freeze({
   participants: Object.freeze({ min: 20, max: 500 }),
-  sites: Object.freeze({ min: 2, max: 100 }),
+  sites: Object.freeze({ min: 1, max: 100 }),
   months: Object.freeze({ min: 3, max: 12 })
 });
 

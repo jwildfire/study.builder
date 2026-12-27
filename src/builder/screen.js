@@ -48,6 +48,10 @@ export const STAGES = Object.freeze([
   Object.freeze({ id: 'simulate', label: 'Simulate the study and build its layers' })
 ]);
 
+/** Said under the number of sites when it is one. */
+const ONE_SITE_SAID =
+  'With one site there are no site comparisons: the site metrics measure that site against itself.';
+
 /** What pressing Build downloads the first time, in a sentence. */
 export function downloadsSaid(downloads = DOWNLOADS) {
   const total = Math.round(downloads.reduce((sum, entry) => sum + entry.megabytes, 0));
@@ -589,14 +593,35 @@ export function builderScreen(app) {
       field('Participants', input('participants', { type: 'number', ...participants }), 0, {
         hint: `${participants.min} to ${participants.max}`
       }),
-      field('Sites', input('sites', { type: 'number', ...sites }), 0, {
-        hint: `${sites.min} to ${sites.max}`
-      }),
+      sitesField(sites),
       field('Months', input('months', { type: 'number', ...months }), 0, {
         hint: `${months.min} to ${months.max}`
       })
     );
     return trial;
+  }
+
+  /**
+   * The number of sites, and at one site a line that says what that leaves out:
+   * gsm's site metrics measure each site against all of them, so one site is
+   * measured against itself.
+   */
+  function sitesField(sites) {
+    const wrap = field('Sites', input('sites', { type: 'number', ...sites }), 0, {
+      hint: `${sites.min} to ${sites.max}`
+    });
+    if (Number(String(s.form.sites).trim()) === 1) {
+      const control = wrap.querySelector('input');
+      const said = el('span', 'sb-hint', ONE_SITE_SAID);
+      said.id = id('note-one-site');
+      said.dataset.note = 'one-site';
+      control.setAttribute(
+        'aria-describedby',
+        [control.getAttribute('aria-describedby'), said.id].filter(Boolean).join(' ')
+      );
+      wrap.append(said);
+    }
+    return wrap;
   }
 
   /** The ready-made protocols and a file: how a protocol comes into the form. */
